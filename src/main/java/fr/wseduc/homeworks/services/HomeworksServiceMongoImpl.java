@@ -51,13 +51,12 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 				QueryBuilder.start("owner.userId").is(user.getUserId()).get(),
 				QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get()).get());
 
-		// Projection
 		JsonObject projection = new JsonObject();
 		projection.putNumber("pages", 0).putNumber("created", 0);
 
 		JsonObject sort = new JsonObject().putNumber("modified", -1);
 
-		mongo.find(collection, MongoQueryBuilder.build(query), sort,projection, MongoDbResult.validResultsHandler(handler));
+		mongo.find(collection, MongoQueryBuilder.build(query), sort, projection, MongoDbResult.validResultsHandler(handler));
 	}
 
 	public void updateHomework(String id, String title, String thumbnail, Handler<Either<String, JsonObject>> handler) {

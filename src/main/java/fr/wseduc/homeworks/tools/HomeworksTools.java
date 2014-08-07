@@ -20,6 +20,5 @@ public class HomeworksTools {
 			}
 		}
 		continuation.run();
-		
 	}
 }

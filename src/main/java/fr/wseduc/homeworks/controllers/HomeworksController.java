@@ -6,6 +6,7 @@ import fr.wseduc.homeworks.services.HomeworksService;
 import fr.wseduc.homeworks.services.HomeworksServiceMongoImpl;
 import fr.wseduc.homeworks.tools.HomeworksTools;
 import fr.wseduc.rs.*;
+import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
 import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.request.RequestUtils;
@@ -84,7 +85,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Incoming request
 	 */
 	@Get("/list")
-	@SecuredAction(read_only)
+	@SecuredAction(value = read_only, type = ActionType.RESOURCE)
 	public void listHomeworks(final HttpServerRequest request) {
 		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
 			public void handle(final UserInfos user) {
@@ -101,7 +102,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Incoming request
 	 */
 	@Put("/:id")
-	@SecuredAction(modify)
+	@SecuredAction(value = modify, type = ActionType.RESOURCE)
 	public void updateHomeworks(final HttpServerRequest request) {
 		RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
 			public void handle(JsonObject data) {
@@ -126,7 +127,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Incoming request
 	 */
 	@Delete("/:id")
-	@SecuredAction(modify)
+	@SecuredAction(value = modify, type = ActionType.RESOURCE)
 	public void deleteHomeworks(final HttpServerRequest request) {
 		homeworks_service.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
 	}
