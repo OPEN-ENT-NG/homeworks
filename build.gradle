@@ -3,6 +3,7 @@ apply from: "gradle/vertx.gradle"
 dependencies {
 	provided "fr.wseduc:processor:$processorVersion"
 	compile "fr.wseduc:web-utils:$webUtilsVersion"
+	compile "org.entcore:common:$entCoreVersion"
 }
 
 javadoc {
@@ -13,7 +14,7 @@ javadoc {
 
 repositories {
     maven {
-        url "http://maven.web-education.net:8081/nexus/content/groups/public"
+        url "http://maven.web-education.net/nexus/content/groups/public"
     }
 }
 
@@ -30,6 +31,11 @@ def configurePom(def pom) {
 				name 'Camille Wintz'
 				email 'camille.wintz@web-education.net'
 			}
+			developer {
+				id 'jelb'
+				name 'Julien Elbaz'
+				email 'julien.elbaz@web-education.net'
+			}
 		}
 
 		scm {
@@ -41,4 +47,3 @@ def configurePom(def pom) {
 		}
 	}
 }
-

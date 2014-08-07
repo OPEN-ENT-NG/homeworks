@@ -1,29 +1,134 @@
 package fr.wseduc.homeworks.controllers;
 
-
+import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
+import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
+import fr.wseduc.homeworks.services.HomeworksService;
+import fr.wseduc.homeworks.services.HomeworksServiceMongoImpl;
+import fr.wseduc.homeworks.tools.HomeworksTools;
+import fr.wseduc.rs.*;
 import fr.wseduc.security.SecuredAction;
-import fr.wseduc.webutils.Controller;
-import org.vertx.java.core.Vertx;
+import fr.wseduc.webutils.Either;
+import fr.wseduc.webutils.request.RequestUtils;
+
+import org.entcore.common.mongodb.MongoDbControllerHelper;
+import org.entcore.common.user.UserInfos;
+import org.entcore.common.user.UserUtils;
+import org.vertx.java.core.Handler;
 import org.vertx.java.core.http.HttpServerRequest;
-import org.vertx.java.core.http.RouteMatcher;
-import org.vertx.java.platform.Container;
+import org.vertx.java.core.json.JsonArray;
+import org.vertx.java.core.json.JsonObject;
 
-import java.util.Map;
-
-public class HomeworksController extends Controller {
-
-	public HomeworksController(Vertx vertx, Container container, RouteMatcher rm,
-			Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
-		super(vertx, container, rm, securedActions);
+public class HomeworksController extends MongoDbControllerHelper {
+	
+	//Computation service
+	private final HomeworksService homeworks_service;
+	
+	//Permissions
+	private final String 
+		read_only 			= "homeworks.view",
+		modify 				= "homeworks.create";
+				
+	/**
+	 * Creates a new homeworks controller.
+	 * @param collection Name of the collection stored in the mongoDB database.
+	 */
+	public HomeworksController(String collection) {
+		super(collection);
+		homeworks_service = new HomeworksServiceMongoImpl(collection);
 	}
 
-	@SecuredAction("homeworks.view")
-	public void view(HttpServerRequest request) {
+	/**
+	 * Displays the homeworks home view.
+	 * @param request Incoming request
+	 */
+	@Get("")
+	@SecuredAction(read_only)
+	//Homeworks home page
+	public void get(HttpServerRequest request) {
 		renderView(request);
 	}
 
-	@SecuredAction("homeworks.create")
-	public void createView(HttpServerRequest request) {
-		renderView(request);
+	/**
+	 * Creates a new blank homework notebook, relying on the title and the icon.
+	 * @param request Incoming request
+	 */
+	@Post("")
+	@SecuredAction(modify)
+	public void createHomework(final HttpServerRequest request) {
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if (user != null) {
+					RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
+						public void handle(JsonObject data) {
+							final String thumbnail 	= data.getString("thumbnail"),
+										 title 		= data.getString("title");
+							
+							Runnable executeCreation = new Runnable() {
+								public void run() {
+									homeworks_service.createHomework(user, title, thumbnail, defaultResponseHandler(request));
+								}
+							};
+							
+							//If thumbnail or title are empty or null, send a badRequest
+							//Else : create a new homework notebook
+							HomeworksTools.badRequestOnEmptiness(request, executeCreation, title);
+						}
+					});
+				}
+			}
+		});
 	}
+	
+	/**
+	 * Lists every homework notebook associated with the user.
+	 * @param request Incoming request
+	 */
+	@Get("/list")
+	@SecuredAction(read_only)
+	public void listHomeworks(final HttpServerRequest request) {
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if (user != null) {
+					Handler<Either<String, JsonArray>> handler = arrayResponseHandler(request);
+					homeworks_service.listHomeworks(user, handler);
+				}
+			}
+		});
+	}
+	
+	/**
+	 * Updates a single homework notebook given its id, and new values for the title / thumbail.
+	 * @param request Incoming request
+	 */
+	@Put("/:id")
+	@SecuredAction(modify)
+	public void updateHomeworks(final HttpServerRequest request) {
+		RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
+			public void handle(JsonObject data) {
+
+				final String id 		= request.params().get("id"),
+							 thumbnail 	= data.getString("thumbnail"),
+							 title 		= data.getString("title");
+
+				Runnable executeUpdate = new Runnable() {
+					public void run() {
+						homeworks_service.updateHomework(id, title, thumbnail, defaultResponseHandler(request));
+					}
+				};
+				
+				HomeworksTools.badRequestOnEmptiness(request, executeUpdate, title);
+			}
+		});
+	}
+	
+	/**
+	 * Deletes a single homework notebook based on its id.
+	 * @param request Incoming request
+	 */
+	@Delete("/:id")
+	@SecuredAction(modify)
+	public void deleteHomeworks(final HttpServerRequest request) {
+		homeworks_service.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
+	}
+	
 }
