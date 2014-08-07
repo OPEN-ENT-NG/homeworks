@@ -32,10 +32,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		
 		JsonObject newHomework = new JsonObject();
 		newHomework.putString("title", title);
-		
-		if(thumbnail != null && !thumbnail.trim().isEmpty()){
-			newHomework.putString("thumbnail", thumbnail);
-		}
+		newHomework.putString("thumbnail", (thumbnail == null || thumbnail.trim().isEmpty()) ? "" : thumbnail);
 
 		super.create(newHomework, user, handler);
 	}
@@ -62,12 +59,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	public void updateHomework(String id, String title, String thumbnail, Handler<Either<String, JsonObject>> handler) {
 		JsonObject data = new JsonObject();
 		data.putString("title", title);
-		
-		if(thumbnail == null){
-			data.putString("thumbnail", "");
-		} else {
-			data.putString("thumbnail", thumbnail.trim());
-		}
+		data.putString("thumbnail", thumbnail == null ? "" : thumbnail);
 		
 		super.update(id, data, handler);	
 	}

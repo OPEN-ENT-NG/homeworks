@@ -45,7 +45,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Get("")
 	@SecuredAction(read_only)
 	//Homeworks home page
-	public void get(HttpServerRequest request) {
+	public void view(HttpServerRequest request) {
 		renderView(request);
 	}
 
@@ -70,7 +70,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 								}
 							};
 							
-							//If thumbnail or title are empty or null, send a badRequest
+							//If the title is empty or null, send a badRequest
 							//Else : create a new homework notebook
 							HomeworksTools.badRequestOnEmptiness(request, executeCreation, title);
 						}
@@ -85,7 +85,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Incoming request
 	 */
 	@Get("/list")
-	@SecuredAction(value = read_only, type = ActionType.RESOURCE)
+	@SecuredAction(value = read_only, type = ActionType.AUTHENTICATED)
 	public void listHomeworks(final HttpServerRequest request) {
 		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
 			public void handle(final UserInfos user) {
@@ -98,7 +98,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	}
 	
 	/**
-	 * Updates a single homework notebook given its id, and new values for the title / thumbail.
+	 * Updates a single homework notebook given its id, and new values for the title / thumbnail.
 	 * @param request Incoming request
 	 */
 	@Put("/:id")

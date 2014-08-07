@@ -1,7 +1,7 @@
 Behaviours.register('homeworks', {
 	rights: {
 		workflow: {
-			view: 'fr.wseduc.homeworks.controllers.HomeworksController|get',
+			view: 'fr.wseduc.homeworks.controllers.HomeworksController|view',
 			create: 'fr.wseduc.homeworks.controllers.HomeworksController|createHomework'
 		}
 	},
