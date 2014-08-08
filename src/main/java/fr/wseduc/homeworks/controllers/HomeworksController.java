@@ -123,6 +123,28 @@ public class HomeworksController extends MongoDbControllerHelper {
 	}
 	
 	/**
+	 * Puts a notebook into the trash bin.
+	 * @param request Client request containing the id of the notebook.
+	 */
+	@Put("/:id/trash")
+	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	public void trashHomeworks(final HttpServerRequest request) {
+		final String id = request.params().get("id");
+		homeworks_service.trashHomework(id, defaultResponseHandler(request));
+	}
+	
+	/**
+	 * Recovers a notebook from the trash bin.
+	 * @param request Client request containing the id of the notebook.
+	 */
+	@Put("/:id/recover")
+	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	public void recoverHomeworks(final HttpServerRequest request) {
+		final String id = request.params().get("id");
+		homeworks_service.recoverHomework(id, defaultResponseHandler(request));
+	}
+	
+	/**
 	 * Deletes a single homework notebook based on its id.
 	 * @param request Incoming request
 	 */
