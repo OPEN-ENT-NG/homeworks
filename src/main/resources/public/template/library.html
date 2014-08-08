@@ -1,11 +1,11 @@
-<div class="row">
+<div class="row" ng-controller="FolderController">
 	<div class="row">
 		<h1 class="four cell" data-reload>
 			<a><i class="homeworks"></i><span translate content="homeworks.title"></span></a>
 		</h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
-				<button>
+				<button workflow="homeworks.create">
 					<i class="add"></i><span translate content="create"></span>
 				</button>
 			</div>
@@ -21,23 +21,21 @@
 			<nav class="vertical">
 				<ul>
 					<li>
-						<a translate content="homeworks.mine"/>
+						<a ng-click="listMine()" translate content="homeworks.mine"/>
 					</li>
 					<li>
-						<a translate content="homeworks.shared"/>
+						<a ng-click="listShared()" translate content="homeworks.shared"/>
 					</li>
 					<li>
-						<a translate content="homeworks.trash"/>
+						<a ng-click="listDeleted()" translate content="homeworks.trash"/>
 					</li>
 				</ul>
 			</nav>
-			<section class="eight cell">
-				<div class="row">
-					<i role="display-list"/>
-					<i role="display-icons"/>
-				</div>
-			</section>
 		</section>
+		<section class="eight cell">
+			<div ng-include="template.containers.list" class="row"></div>
+		</section>
+
 	</div>
 
 	<section class="toggle-buttons"w>

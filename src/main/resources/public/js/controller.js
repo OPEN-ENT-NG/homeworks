@@ -1,31 +1,36 @@
-function HomeworksController($scope, template){
+routes.define(function($routeProvider){
+	$routeProvider
+		.when('/view-homeworks/:id', {
+			action: 'viewScrapbook'
+		})
+		.otherwise({
+			action: 'defaultView'
+		})
+})
+
+function HomeworksController($scope, template, route){
 	$scope.template = template;
-	$scope.currentTextbook = {};
 
-	model.on('textbooks.sync', function(){
-		if(model.textbooks.mixed.length() > 1 || model.me.workflow.homeworks.create){
-			model.me.workflow.homeworks.library = true;
+	route({
+		defaultView: function(){
+			template.open('main', 'library')
 		}
-		if(model.me.workflow.homeworks.library){
-			template.open('main', 'library');
-		}
-		else{
-			$scope.currentTextbook = model.textbooks.shared.first();
-			if($scope.currentTextbook === undefined){
-				template.open('main', 'no-textbook');
-			}
-			else{
-				template.open('main', 'viewer');
-			}
-		}
-		$scope.$apply();
-	});
-}
-
-function LibraryController($scope){
+	})
 
 }
 
-function TextbookController($scope){
+function FolderController($scope, template){
+
+	$scope.listMine = function(){
+		template.open('list', 'table-list')
+	}
+
+	$scope.listShared = function(){
+		template.open('list', 'table-list')
+	}
+
+	$scope.listDeleted = function(){
+		template.open('list', 'table-list')
+	}
 
 }

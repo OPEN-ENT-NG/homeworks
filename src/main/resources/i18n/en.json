@@ -1,6 +1,9 @@
 {
-	"template.title" 		: "Homeworks notebook",
+	"template.title" 		: "Assignment notebooks",
 	"homeworks.mine"		: "My notebooks",
 	"homeworks.shared"		: "Shared notebooks",
-	"homeworks.trash"		: "Deleted notebooks"
+	"homeworks.trash"		: "Deleted notebooks",
+	"title"					: "Title",
+	"from"					: "By",
+	"date"					: "Date"
 }
