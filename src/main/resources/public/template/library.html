@@ -1,20 +1,53 @@
-<nav class="vertical four cell">
-	<ul>
-		<li>
-			<a>Mes cahiers de texte</a>
-		</li>
-		<li>
-			<a>Cahiers de texte partagés avec moi</a>
-		</li>
-		<li>
-			<a>Corbeille</a>
-		</li>
-	</ul>
-</nav>
-
-<section class="eight cell">
+<div class="row">
 	<div class="row">
-		<i role="display-list"></i>
-		<i role="display-icons"></i>
+		<h1 class="four cell" data-reload>
+			<a><i class="homeworks"></i><span translate content="homeworks.title"></span></a>
+		</h1>
+		<nav class="contextual-buttons eight cell">
+			<div class="action-buttons">
+				<button>
+					<i class="add"></i><span translate content="create"></span>
+				</button>
+			</div>
+			<div class="display-buttons">
+				<i class="show-list"/>
+				<i class="show-icons"/>
+			</div>
+		</nav>
 	</div>
-</section>
+
+	<div class="row">
+		<section class="vertical four cell">
+			<nav class="vertical">
+				<ul>
+					<li>
+						<a translate content="homeworks.mine"/>
+					</li>
+					<li>
+						<a translate content="homeworks.shared"/>
+					</li>
+					<li>
+						<a translate content="homeworks.trash"/>
+					</li>
+				</ul>
+			</nav>
+			<section class="eight cell">
+				<div class="row">
+					<i role="display-list"/>
+					<i role="display-icons"/>
+				</div>
+			</section>
+		</section>
+	</div>
+
+	<section class="toggle-buttons"w>
+		<div class="toggle block-container">
+			<div class="row">
+				<button class="cell" translate content="edit"/>
+				<button class="cell" translate content="remove"/>
+				<button class="cell" translate content="share"/>
+			</div>
+		</div>
+	</section>
+
+</div class="row">

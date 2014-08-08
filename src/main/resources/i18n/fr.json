@@ -1,3 +1,6 @@
 {
-	"template.title": "Template"
+	"homeworks.title"		: "Cahier de texte",
+	"homeworks.mine"		: "Mes cahiers de texte",
+	"homeworks.shared"		: "Cahiers partagés avec moi",
+	"homeworks.trash"		: "Corbeille"
 }
