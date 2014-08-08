@@ -1,12 +1,7 @@
-function Homework(){
+function Notebook(){}
 
-}
-
-function Textbook(){
-	this.collection(Homework);
-}
 
 model.build = function(){
 	model.me.workflow.load(['homeworks']);
-	this.makeModels([Homework, Textbook]);
+	this.makeModels([Notebook]);
 };

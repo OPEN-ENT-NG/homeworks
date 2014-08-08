@@ -12,7 +12,7 @@
     		</tr>
 		</thead>
 		<tbody>
-    		<tr>
+    		<tr ng-repeat="notebook in notebookList">
     			<td class="action-cell"><input type="checkbox"/></td>
     			<td class="action-cell">
     				<div class="twelve cell">
@@ -20,13 +20,13 @@
     				</div>
     			</td>
     			<td>
-                    <a>Placeholder homeworks title</a>
+                    <a>[[notebook.title]]</a>
                 </td>
     			<td>
-                    <a>Placeholder owner name</a>
+                    <a>[[notebook.owner.displayName]]</a>
                 </td>
     			<td>
-                    Placeholder date
+                    [[longDate(notebook.modified.$date)]]
                 </td>
     		</tr>
 		</tbody>
