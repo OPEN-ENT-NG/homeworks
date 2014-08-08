@@ -12,7 +12,7 @@
     		</tr>
 		</thead>
 		<tbody>
-    		<tr ng-repeat="notebook in notebookList">
+    		<tr ng-repeat="notebook in notebookList.all | filter: filterNotebooks">
     			<td class="action-cell"><input type="checkbox"/></td>
     			<td class="action-cell">
     				<div class="twelve cell">

@@ -1,3 +1,6 @@
+/**
+	Application routes.
+**/
 routes.define(function($routeProvider){
 	$routeProvider
 		.when('/view-homeworks/:id', {
@@ -8,7 +11,13 @@ routes.define(function($routeProvider){
 		})
 })
 
+/**
+	Wrapper controller
+	------------------
+	Main controller.
+**/
 function HomeworksController($scope, template, route){
+
 	$scope.template = template;
 
 	route({
@@ -16,31 +25,44 @@ function HomeworksController($scope, template, route){
 			template.open('main', 'library')
 		}
 	})
-}
-
-function FolderController($scope, model, template){
-
-	$scope.notebookList = {}
-
-	$scope.listMine = function(){
-		http().get("homeworks/list").done(function(data){
-			$scope.notebookList = data
-			$scope.$apply('notebookList')
-		})
-		template.open('list', 'table-list')
-	}
-
-	$scope.listShared = function(){
-		this.notebookList = {}
-		template.open('list', 'table-list')
-	}
-
-	$scope.listDeleted = function(){
-		this.notebookList = {}
-		template.open('list', 'table-list')
-	}
 
 	$scope.longDate = function(dateStr){
 		return moment(dateStr.split(' ')[0]).format('DD MMMM YYYY')
 	}
+
+}
+
+/**
+	FolderController
+	----------------
+	Homework notebooks are split in 3 "folders" :
+		- Ownermade
+		- Shared
+		- Deleted
+	This controller helps dealing with these 3 views.
+**/
+function FolderController($scope, model, template){
+
+	$scope.notebookList = model.notebooks
+	$scope.filterNotebooks = function(item){ false }
+
+	http().get("homeworks/list").done(function(data){
+		$scope.notebookList.load(data)
+	})
+
+	$scope.listMine = function(){
+		$scope.filterNotebooks = function(item){
+			item.owner.userId === model.me.userId
+		}
+		template.open('list', 'table-list')
+	}
+
+	$scope.listShared = function(){
+		template.open('list', 'table-list')
+	}
+
+	$scope.listDeleted = function(){
+		template.open('list', 'table-list')
+	}
+
 }
