@@ -45,30 +45,66 @@ function FolderController($scope, model, template){
 
 	$scope.notebookList = model.notebooks
 	$scope.filterNotebooks = {}
+	$scope.select = { all: false }
 
+	//Notebook listing //
+	/////////////////////
+		//Owner//
 	$scope.listMine = function(){
 		$scope.notebookList.sync()
 		$scope.filterNotebooks = {
 			"owner.userId": model.me.userId,
-			"trashed" : "0"
+			"trashed": "0"
 		}
 		template.open('list', 'table-list')
 	}
-
+		//Shared//
 	$scope.listShared = function(){
 		$scope.notebookList.sync()
 		$scope.filterNotebooks = {
-			"shared" : [model.me.userId]
+			"shared": [model.me.userId]
+		}
+		template.open('list', 'table-list')
+	}
+		//Deleted//
+	$scope.listDeleted = function(){
+		$scope.notebookList.sync()
+		$scope.filterNotebooks = {
+			"trashed": "1"
 		}
 		template.open('list', 'table-list')
 	}
 
-	$scope.listDeleted = function(){
-		$scope.notebookList.sync()
-		$scope.filterNotebooks = {
-			"trashed" : "1"
+	//Deep filtering an Object based on another Object properties
+	//Supports "dot notation" for accessing nested objects ({a {b: 1}} can be filtered using {"a.b": 1})
+	var deepObjectFilter = function(object, filter){
+		for(prop in filter){
+			var splitted_prop 	= prop.split(".")
+			var obj_value 		= object
+			var filter_value 	= filter[prop]
+			for(i = 0; i < splitted_prop.length; i++){
+				obj_value 		= obj_value[splitted_prop[i]]
+			}
+			if(filter_value instanceof Object && obj_value instanceof Object){
+				if(!deepObjectFilter(obj_value, filter_value))
+					return false
+			} else if(obj_value !== filter_value)
+				return false
 		}
-		template.open('list', 'table-list')
+		return true
+	}
+	var notebookObjectFiltering = function(item){ return deepObjectFilter(item, $scope.filterNotebooks) }
+	var selectMultiple = function(items){
+		_.forEach(items, function(item){ item.selected = true })
+	}
+
+	$scope.switchAll = function(){
+		if($scope.select.all){
+			selectMultiple($scope.notebookList.select(notebookObjectFiltering))
+		}
+		else{
+			$scope.notebookList.deselectAll();
+		}
 	}
 
 }

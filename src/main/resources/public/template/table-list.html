@@ -3,7 +3,7 @@
 		<thead>
     		<tr>
     			<th>
-    				<input type="checkbox"/>
+    				<input type="checkbox" ng-model="select.all" ng-change="switchAll()"/>
     			</th>
     			<th/>
     			<th translate content="title"/>
@@ -12,11 +12,11 @@
     		</tr>
 		</thead>
 		<tbody>
-    		<tr ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true">
-    			<td class="action-cell"><input type="checkbox"/></td>
+    		<tr ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true" ng-class="{ checked: notebook.selected }">
+    			<td class="action-cell"><input type="checkbox" ng-model="notebook.selected"/></td>
     			<td class="action-cell">
     				<div class="twelve cell">
-    					Placeholder image
+    					<img class="twelve" src="/img/notebook-default.png"/>
     				</div>
     			</td>
     			<td>
