@@ -9,6 +9,12 @@
 	"date"								: "Date",
 	"homeworks.placeholder.title" 		: "Veuillez saisir le titre de votre cahier",
 	"homeworks.edit.properties"			: "Modifier les propriétés",
-	"homeworks.title.missing"			: "Veuillez saisir un titre"
-
+	"homeworks.title.missing"			: "Veuillez saisir un titre",
+	"homeworks.notify.saved"			: "Le cahier a été sauvegardé",
+	"homeworks.notify.modified"			: "Le cahier a été modifié",
+	"homeworks.notify.deleted"			: "Le cahier a été supprimé",
+	"homeworks.notify.shared"			: "Le cahier a été partagé",
+	"homeworks.notify.trashed"			: "Le cahier a été mis à la corbeille",
+	"homeworks.notify.restored"			: "Le cahier a été restauré",
+	"unsetImage"						: "Supprimer l'image"
 }

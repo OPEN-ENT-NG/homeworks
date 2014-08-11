@@ -1,7 +1,7 @@
 <div class="row" ng-controller="FolderController">
 	<div class="row">
 		<h1 class="four cell" data-reload>
-			<a><i class="homeworks"></i><span translate content="homeworks.title"></span></a>
+			<a><i class="homeworks"></i><span translate content="homeworks.title"><span translate content="homeworks.title"></span></a>
 		</h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
@@ -41,7 +41,8 @@
 	<section class="toggle-buttons" ng-class="{ hide: notebookList.selection().length === 0 }">
 		<div class="toggle block-container">
 			<div class="row">
-				<button class="cell" translate content="edit" 				ng-if="notebookList.selection().length === 1"/>
+				<button class="cell" translate content="edit" 				ng-if="notebookList.selection().length === 1"
+						ng-click="editInfos()"/>
 				<button class="cell" translate content="remove"
 						ng-click="notebookList.remove()"/>
 				<button class="cell" translate content="restore" 			ng-if="notebookList.folder === 'trash'"

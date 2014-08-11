@@ -118,16 +118,28 @@ function FolderController($scope, model, template){
 		}
 	}
 
-	// Notebook creation //
+	//////////////////////////////////////
+	// Notebook creation & modification //
+	//////////////////////////////////////
 
 	$scope.newNotebook = function(){
-		template.open('list', 'notebook-infos');
+		template.open('list', 'notebook-infos')
 		$scope.notebook = new Notebook()
 	}
 
+	$scope.editInfos = function(){
+		template.open('list', 'notebook-infos')
+		$scope.notebook = $scope.notebookList.selection()[0]
+	}
+
+	$scope.removeIcon = function(){
+		$scope.notebook.thumbnail = ""
+	}
+
+
 	$scope.saveInfos = function(){
 		if(!$scope.notebook.title){
-			notify.error('homeworks.title.missing');
+			notify.error('homeworks.title.missing')
 			return;
 		}
 		if($scope.notebook._id){
@@ -138,12 +150,11 @@ function FolderController($scope, model, template){
 		}
 
 		$scope.listMine()
-	};
+	}
 
 	$scope.closeInfos = function(){
 		$scope.listMine()
 	}
-
 
 	//Default view displayed on opening
 	DEFAULT_VIEW()

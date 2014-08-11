@@ -1,22 +1,26 @@
+////////////////////
 //  [NOTEBOOKS]   //
+
 function Notebook(){}
 Notebook.prototype.API_PATH = "/homeworks"
 
-Notebook.prototype.delete 	= function(){ return http().delete	(this.API_PATH + '/' + this._id) }
-Notebook.prototype.trash 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/trash') }
-Notebook.prototype.restore 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/recover') }
+Notebook.prototype.delete 	= function(){ return http().delete	(this.API_PATH + '/' + this._id).done(function(){ notify.info('homeworks.notify.deleted') }) }
+Notebook.prototype.trash 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/trash').done(function(){ notify.info('homeworks.notify.trashed') }) }
+Notebook.prototype.restore 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/recover').done(function(){ notify.info('homeworks.notify.restored') }) }
 
 Notebook.prototype.create = function(){
 	notebook = this
 	return http().postJson(this.API_PATH, {
   		"title": 		notebook.title,
-		"thumbnail": 	(typeof notebook.thumbnail === "undefined" ? "" : notebook.thumbnail)
-	})
+		"thumbnail": 	(notebook.thumbnail === undefined ? "" : notebook.thumbnail)
+	}).done(function(){ notify.info('homeworks.notify.saved') })
 }
 Notebook.prototype.update = function(){
-
+	return http().putJson(this.API_PATH + '/' + this._id, this).done(function(){ notify.info('homeworks.notify.modified') })
 }
+
 //  [/NOTEBOOKS]  //
+////////////////////
 
 model.build = function(){
 	model.me.workflow.load(['homeworks'])
@@ -31,19 +35,30 @@ model.build = function(){
 		},
 		remove: function(){
 			collection = this
+			var parsedCount = 0
 			this.selection().forEach(function(item){
 				if(collection.folder === 'trash'){
-					item.delete().done(function(){ collection.sync() })
+					item.delete().done(function(){
+						if(++parsedCount === collection.selection().length)
+							collection.sync()
+					})
 				}
 				else{
-					item.trash().done(function(){ collection.sync() })
+					item.trash().done(function(){
+						if(++parsedCount === collection.selection().length)
+							collection.sync()
+					})
 				}
 			})
 		},
 		restore: function(){
 			collection = this
+			var parsedCount = 0
 			this.selection().forEach(function(item){
-				item.restore().done(function(){ collection.sync() })
+				item.restore().done(function(){
+					if(++parsedCount === collection.selection().length)
+						collection.sync()
+				})
 			})
 		}
 	})
