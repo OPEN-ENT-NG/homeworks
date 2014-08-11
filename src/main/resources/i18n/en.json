@@ -8,5 +8,6 @@
 	"from"								: "By",
 	"date"								: "Date",
 	"homeworks.placeholder.title" 		: "Enter a title",
-	"homeworks.edit.properties"			: "Edit properties"
+	"homeworks.edit.properties"			: "Edit properties",
+	"homeworks.title.missing"			: "Please enter a title"
 }

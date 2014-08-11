@@ -8,6 +8,7 @@
 	"from"								: "De",
 	"date"								: "Date",
 	"homeworks.placeholder.title" 		: "Veuillez saisir le titre de votre cahier",
-	"homeworks.edit.properties"			: "Modifier les propriétés"
+	"homeworks.edit.properties"			: "Modifier les propriétés",
+	"homeworks.title.missing"			: "Veuillez saisir un titre"
 
 }

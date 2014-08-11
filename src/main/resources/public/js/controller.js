@@ -118,11 +118,34 @@ function FolderController($scope, model, template){
 		}
 	}
 
+	// Notebook creation //
+
 	$scope.newNotebook = function(){
 		template.open('list', 'notebook-infos');
 		$scope.notebook = new Notebook()
 	}
 
+	$scope.saveInfos = function(){
+		if(!$scope.notebook.title){
+			notify.error('homeworks.title.missing');
+			return;
+		}
+		if($scope.notebook._id){
+			$scope.notebook.update()
+		}
+		else{
+			$scope.notebook.create()
+		}
+
+		$scope.listMine()
+	};
+
+	$scope.closeInfos = function(){
+		$scope.listMine()
+	}
+
+
+	//Default view displayed on opening
 	DEFAULT_VIEW()
 
 }

@@ -1,10 +1,21 @@
 //  [NOTEBOOKS]   //
 function Notebook(){}
-Notebook.prototype.API_PATH = "/homeworks/"
+Notebook.prototype.API_PATH = "/homeworks"
 
-Notebook.prototype.delete 	= function(){ return http().delete	(this.API_PATH + this._id) }
-Notebook.prototype.trash 	= function(){ return http().put		(this.API_PATH + this._id + '/trash') }
-Notebook.prototype.restore 	= function(){ return http().put		(this.API_PATH + this._id + '/recover') }
+Notebook.prototype.delete 	= function(){ return http().delete	(this.API_PATH + '/' + this._id) }
+Notebook.prototype.trash 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/trash') }
+Notebook.prototype.restore 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/recover') }
+
+Notebook.prototype.create = function(){
+	notebook = this
+	return http().postJson(this.API_PATH, {
+  		"title": 		notebook.title,
+		"thumbnail": 	(typeof notebook.thumbnail === "undefined" ? "" : notebook.thumbnail)
+	})
+}
+Notebook.prototype.update = function(){
+
+}
 //  [/NOTEBOOKS]  //
 
 model.build = function(){
