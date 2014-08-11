@@ -1,10 +1,13 @@
 {
-	"homeworks.title"		: "Cahier de texte",
-	"homeworks.mine"		: "Mes cahiers de texte",
-	"homeworks.shared"		: "Cahiers partagés avec moi",
-	"homeworks.trash"		: "Corbeille",
-	"homeworks.copy"		: "Copier dans mes cahiers",
-	"title"					: "Titre",
-	"from"					: "De",
-	"date"					: "Date"
+	"homeworks.title"					: "Cahier de texte",
+	"homeworks.mine"					: "Mes cahiers de texte",
+	"homeworks.shared"					: "Cahiers partagés avec moi",
+	"homeworks.trash"					: "Corbeille",
+	"homeworks.copy"					: "Copier dans mes cahiers",
+	"title"								: "Titre",
+	"from"								: "De",
+	"date"								: "Date",
+	"homeworks.placeholder.title" 		: "Veuillez saisir le titre de votre cahier",
+	"homeworks.edit.properties"			: "Modifier les propriétés"
+
 }

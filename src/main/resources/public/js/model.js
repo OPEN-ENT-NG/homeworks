@@ -1,7 +1,10 @@
 //  [NOTEBOOKS]   //
-function Notebook(){
+function Notebook(){}
+Notebook.prototype.API_PATH = "/homeworks/"
 
-}
+Notebook.prototype.delete 	= function(){ return http().delete	(this.API_PATH + this._id) }
+Notebook.prototype.trash 	= function(){ return http().put		(this.API_PATH + this._id + '/trash') }
+Notebook.prototype.restore 	= function(){ return http().put		(this.API_PATH + this._id + '/recover') }
 //  [/NOTEBOOKS]  //
 
 model.build = function(){
@@ -16,22 +19,21 @@ model.build = function(){
 			}.bind(this))
 		},
 		remove: function(){
-			folder = this.folder
+			collection = this
 			this.selection().forEach(function(item){
-				if(folder === 'trash'){
-					http().delete('/homeworks/' + item._id);
+				if(collection.folder === 'trash'){
+					item.delete().done(function(){ collection.sync() })
 				}
 				else{
-					http().put('/homeworks/' + item._id + '/trash');
+					item.trash().done(function(){ collection.sync() })
 				}
 			})
-			this.sync()
 		},
 		restore: function(){
+			collection = this
 			this.selection().forEach(function(item){
-				http().put('/homeworks/' + item._id + '/recover');
+				item.restore().done(function(){ collection.sync() })
 			})
-			this.sync()
 		}
 	})
 

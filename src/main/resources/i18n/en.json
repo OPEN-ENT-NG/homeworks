@@ -1,10 +1,12 @@
 {
-	"template.title" 		: "Assignment notebooks",
-	"homeworks.mine"		: "My notebooks",
-	"homeworks.shared"		: "Shared notebooks",
-	"homeworks.trash"		: "Deleted notebooks",
-	"homeworks.copy"		: "Copy to my notebooks",
-	"title"					: "Title",
-	"from"					: "By",
-	"date"					: "Date"
+	"template.title" 					: "Assignment notebooks",
+	"homeworks.mine"					: "My notebooks",
+	"homeworks.shared"					: "Shared notebooks",
+	"homeworks.trash"					: "Deleted notebooks",
+	"homeworks.copy"					: "Copy to my notebooks",
+	"title"								: "Title",
+	"from"								: "By",
+	"date"								: "Date",
+	"homeworks.placeholder.title" 		: "Enter a title",
+	"homeworks.edit.properties"			: "Edit properties"
 }

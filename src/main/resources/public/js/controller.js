@@ -47,6 +47,8 @@ function FolderController($scope, model, template){
 	$scope.filterNotebooks = {}
 	$scope.select = { all: false }
 
+	var DEFAULT_VIEW = function(){ $scope.listMine() }
+
 	/////////////////////
 	//Notebook listing //
 	/////////////////////
@@ -115,5 +117,12 @@ function FolderController($scope, model, template){
 			$scope.notebookList.deselectAll();
 		}
 	}
+
+	$scope.newNotebook = function(){
+		template.open('list', 'notebook-infos');
+		$scope.notebook = new Notebook()
+	}
+
+	DEFAULT_VIEW()
 
 }
