@@ -47,11 +47,20 @@ function FolderController($scope, model, template){
 	$scope.filterNotebooks = {}
 	$scope.select = { all: false }
 
+	/////////////////////
 	//Notebook listing //
 	/////////////////////
+
+	var refreshListing = function(folder){
+		$scope.select.all = false
+		$scope.notebookList.sync()
+		if(typeof folder === "string")
+			$scope.notebookList.folder = folder
+	}
+
 		//Owner//
 	$scope.listMine = function(){
-		$scope.notebookList.sync()
+		refreshListing("mine")
 		$scope.filterNotebooks = {
 			"owner.userId": model.me.userId,
 			"trashed": "0"
@@ -60,7 +69,7 @@ function FolderController($scope, model, template){
 	}
 		//Shared//
 	$scope.listShared = function(){
-		$scope.notebookList.sync()
+		refreshListing("shared")
 		$scope.filterNotebooks = {
 			"shared": [model.me.userId]
 		}
@@ -68,7 +77,7 @@ function FolderController($scope, model, template){
 	}
 		//Deleted//
 	$scope.listDeleted = function(){
-		$scope.notebookList.sync()
+		refreshListing("trash")
 		$scope.filterNotebooks = {
 			"trashed": "1"
 		}

@@ -13,10 +13,12 @@
 		</thead>
 		<tbody>
     		<tr ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true" ng-class="{ checked: notebook.selected }">
-    			<td class="action-cell"><input type="checkbox" ng-model="notebook.selected"/></td>
+    			<td class="action-cell">
+					<input type="checkbox" ng-model="notebook.selected"/>
+				</td>
     			<td class="action-cell">
     				<div class="twelve cell">
-    					<img class="twelve" src="/img/notebook-default.png"/>
+    					<img class="twelve" src="/img/notebook-default.png">placeholder image</img>
     				</div>
     			</td>
     			<td>

@@ -3,6 +3,7 @@
 	"homeworks.mine"		: "My notebooks",
 	"homeworks.shared"		: "Shared notebooks",
 	"homeworks.trash"		: "Deleted notebooks",
+	"homeworks.copy"		: "Copy to my notebooks",
 	"title"					: "Title",
 	"from"					: "By",
 	"date"					: "Date"

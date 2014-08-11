@@ -21,13 +21,13 @@
 			<nav class="vertical">
 				<ul>
 					<li>
-						<a ng-click="listMine()" translate content="homeworks.mine"/>
+						<a ng-click="listMine()" 	translate content="homeworks.mine" 		ng-class="{ selected: notebookList.folder === 'mine' }"/>
 					</li>
 					<li>
-						<a ng-click="listShared()" translate content="homeworks.shared"/>
+						<a ng-click="listShared()" 	translate content="homeworks.shared" 	ng-class="{ selected: notebookList.folder === 'shared' }"/>
 					</li>
 					<li>
-						<a ng-click="listDeleted()" translate content="homeworks.trash"/>
+						<a ng-click="listDeleted()" translate content="homeworks.trash" 	ng-class="{ selected: notebookList.folder === 'trash' }"/>
 					</li>
 				</ul>
 			</nav>
@@ -38,12 +38,16 @@
 
 	</div>
 
-	<section class="toggle-buttons"w>
+	<section class="toggle-buttons" ng-class="{ hide: notebookList.selection().length === 0 }">
 		<div class="toggle block-container">
 			<div class="row">
-				<button class="cell" translate content="edit"/>
-				<button class="cell" translate content="remove"/>
-				<button class="cell" translate content="share"/>
+				<button class="cell" translate content="edit" 				ng-if="notebookList.selection().length === 1"/>
+				<button class="cell" translate content="remove"
+						ng-click="notebookList.remove()"/>
+				<button class="cell" translate content="restore" 			ng-if="notebookList.folder === 'trash'"
+						ng-click="notebookList.restore()"/>
+				<button class="cell" translate content="share" 				ng-if="notebookList.folder === 'mine'"/>
+				<button class="cell" translate content="homeworks.copy" 	ng-if="notebookList.folder === 'shared'"/>
 			</div>
 		</div>
 	</section>

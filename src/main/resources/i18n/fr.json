@@ -3,6 +3,7 @@
 	"homeworks.mine"		: "Mes cahiers de texte",
 	"homeworks.shared"		: "Cahiers partagés avec moi",
 	"homeworks.trash"		: "Corbeille",
+	"homeworks.copy"		: "Copier dans mes cahiers",
 	"title"					: "Titre",
 	"from"					: "De",
 	"date"					: "Date"
