@@ -44,24 +44,31 @@ function HomeworksController($scope, template, route){
 function FolderController($scope, model, template){
 
 	$scope.notebookList = model.notebooks
-	$scope.filterNotebooks = function(item){ false }
+	$scope.filterNotebooks = {}
 
 	http().get("homeworks/list").done(function(data){
 		$scope.notebookList.load(data)
 	})
 
 	$scope.listMine = function(){
-		$scope.filterNotebooks = function(item){
-			item.owner.userId === model.me.userId
+		$scope.filterNotebooks = {
+			"owner.userId": model.me.userId,
+			"trashed" : "0"
 		}
 		template.open('list', 'table-list')
 	}
 
 	$scope.listShared = function(){
+		$scope.filterNotebooks = {
+			"shared" : [model.me.userId]
+		}
 		template.open('list', 'table-list')
 	}
 
 	$scope.listDeleted = function(){
+		$scope.filterNotebooks = {
+			"trashed" : "1"
+		}
 		template.open('list', 'table-list')
 	}
 
