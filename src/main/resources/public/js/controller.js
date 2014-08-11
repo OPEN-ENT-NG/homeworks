@@ -46,11 +46,8 @@ function FolderController($scope, model, template){
 	$scope.notebookList = model.notebooks
 	$scope.filterNotebooks = {}
 
-	http().get("homeworks/list").done(function(data){
-		$scope.notebookList.load(data)
-	})
-
 	$scope.listMine = function(){
+		$scope.notebookList.sync()
 		$scope.filterNotebooks = {
 			"owner.userId": model.me.userId,
 			"trashed" : "0"
@@ -59,6 +56,7 @@ function FolderController($scope, model, template){
 	}
 
 	$scope.listShared = function(){
+		$scope.notebookList.sync()
 		$scope.filterNotebooks = {
 			"shared" : [model.me.userId]
 		}
@@ -66,6 +64,7 @@ function FolderController($scope, model, template){
 	}
 
 	$scope.listDeleted = function(){
+		$scope.notebookList.sync()
 		$scope.filterNotebooks = {
 			"trashed" : "1"
 		}
