@@ -28,7 +28,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	private final String 
 		read_only 			= "homeworks.view",
 		modify 				= "homeworks.create";
-				
+			
 	/**
 	 * Creates a new homeworks controller.
 	 * @param collection Name of the collection stored in the mongoDB database.
@@ -48,6 +48,10 @@ public class HomeworksController extends MongoDbControllerHelper {
 	public void view(HttpServerRequest request) {
 		renderView(request);
 	}
+	
+	//////////////
+	//// CRUD ////
+	//////////////
 
 	/**
 	 * Creates a new blank homework notebook, relying on the title and the icon.
@@ -123,6 +127,20 @@ public class HomeworksController extends MongoDbControllerHelper {
 	}
 	
 	/**
+	 * Deletes a single homework notebook based on its id.
+	 * @param request Incoming request
+	 */
+	@Delete("/:id")
+	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	public void deleteHomeworks(final HttpServerRequest request) {
+		homeworks_service.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
+	}
+	
+	///////////////////
+	//// TRASH BIN ////
+	///////////////////
+	
+	/**
 	 * Puts a notebook into the trash bin.
 	 * @param request Client request containing the id of the notebook.
 	 */
@@ -144,14 +162,37 @@ public class HomeworksController extends MongoDbControllerHelper {
 		homeworks_service.recoverHomework(id, defaultResponseHandler(request));
 	}
 	
+	/////////////////
+	//// SHARING ////
+	/////////////////
+	
 	/**
-	 * Deletes a single homework notebook based on its id.
-	 * @param request Incoming request
+	 * Lists sharing rights.
+	 * @param request Client request containing the id of the notebook.
 	 */
-	@Delete("/:id")
-	@SecuredAction(value = modify, type = ActionType.RESOURCE)
-	public void deleteHomeworks(final HttpServerRequest request) {
-		homeworks_service.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
+	@Get("/share/json/:id")
+	@SecuredAction(value = read_only, type = ActionType.RESOURCE)
+	public void listRights(final HttpServerRequest request) {
+		super.shareJson(request, true);
 	}
 	
+	/**
+	 * Adds sharing rights.
+	 * @param request Client request containing the id of the notebook.
+	 */
+	@Put("/share/json/:id")
+	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	public void addRights(final HttpServerRequest request) {
+		super.shareJsonSubmit(request, null, true);
+	}
+	
+	/**
+	 * Drops sharing rights.
+	 * @param request Client request containing the id of the notebook.
+	 */
+	@Put("/share/remove/:id")
+	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	public void dropRights(final HttpServerRequest request) {
+		super.removeShare(request, true);
+	}
 }

@@ -16,5 +16,7 @@
 	"homeworks.notify.shared"			: "The notebook has been shared",
 	"homeworks.notify.trashed"			: "The notebook has been moved to the trash bin",
 	"homeworks.notify.restored"			: "The notebook has been restored",
-	"unsetImage"						: "Remove image"
+	"unsetImage"						: "Remove image",
+	"homeworks.create"					: "Contribute",
+	"homeworks.read"					: "Read"
 }

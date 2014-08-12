@@ -82,8 +82,5 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	public void deleteHomework(String id, Handler<Either<String, JsonObject>> handler) {
 		super.delete(id, handler);
 	}
-
-	
-	
 	
 }

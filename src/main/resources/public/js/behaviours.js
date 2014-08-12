@@ -7,7 +7,7 @@ Behaviours.register('homeworks', {
 	},
 	dependencies: {
 		workflow: {
-			//create: 'org.entcore.workspace.service.WorkspaceService|addDocument'
+			create: 'org.entcore.workspace.service.WorkspaceService|addDocument'
 		}
 	}
 });

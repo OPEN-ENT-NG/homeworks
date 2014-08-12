@@ -16,5 +16,7 @@
 	"homeworks.notify.shared"			: "Le cahier a été partagé",
 	"homeworks.notify.trashed"			: "Le cahier a été mis à la corbeille",
 	"homeworks.notify.restored"			: "Le cahier a été restauré",
-	"unsetImage"						: "Supprimer l'image"
+	"unsetImage"						: "Supprimer l'image",
+	"homeworks.create"					: "Modification",
+	"homeworks.view"					: "Lecture seule"
 }
