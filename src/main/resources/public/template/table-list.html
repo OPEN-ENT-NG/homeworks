@@ -1,18 +1,24 @@
 <article class="list-view">
 	<table class="twelve">
-		<thead>
+		<thead class="tableheader">
     		<tr>
     			<th>
     				<input type="checkbox" ng-model="select.all" ng-change="switchAll()"/>
     			</th>
     			<th/>
-    			<th translate content="title"/>
-    			<th translate content="from"/>
-    			<th translate content="date"/>
+    			<th>
+					<a translate content="title" ng-click="orderBy('title')"></a>
+				</th>
+    			<th>
+					<a translate content="from" ng-click="orderBy('owner.displayName')"></a>
+				</th>
+    			<th>
+					<a translate content="date" ng-click="orderBy('modified.$date')"></a>
+				</th>
     		</tr>
 		</thead>
 		<tbody>
-    		<tr ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true" ng-class="{ checked: notebook.selected }">
+    		<tr ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true | orderBy:ordering" ng-class="{ checked: notebook.selected }">
     			<td class="action-cell">
 					<input type="checkbox" ng-model="notebook.selected"/>
 				</td>

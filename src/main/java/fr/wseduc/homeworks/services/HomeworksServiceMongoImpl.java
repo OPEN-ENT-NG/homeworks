@@ -17,6 +17,10 @@ import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.webutils.Either;
 
+/**
+ * MongoDB implementation of the homework notebooks REST service. 
+ * Methods are self-explanatory. (CRUD)
+ */
 public class HomeworksServiceMongoImpl extends MongoDbCrudService implements HomeworksService{
 
 	private final String collection;

@@ -7,6 +7,9 @@ import org.vertx.java.core.json.JsonObject;
 
 import fr.wseduc.webutils.Either;
 
+/**
+ * Generic REST service for homework notebooks backend handling.
+ */
 public interface HomeworksService {
 
 	//CRUD

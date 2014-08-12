@@ -54,6 +54,7 @@ function FolderController($scope, $rootScope, model, template){
 	$scope.notebookList = model.notebooks
 	$scope.filterNotebooks = {}
 	$scope.select = { all: false }
+	$scope.ordering = 'title'
 
 	var DEFAULT_VIEW = function(){ $scope.listMine() }
 
@@ -80,6 +81,7 @@ function FolderController($scope, $rootScope, model, template){
 	}
 		//Shared//
 	$scope.listShared = function(){
+		//TODO : the following filtering object is wrong - need better method
 		$scope.filterNotebooks = {
 			"shared": [model.me.userId]
 		}
@@ -123,6 +125,10 @@ function FolderController($scope, $rootScope, model, template){
 		else{
 			$scope.notebookList.deselectAll();
 		}
+	}
+
+	$scope.orderBy = function(what){
+		$scope.ordering = ($scope.ordering === what ? '-' + what : what)
 	}
 
 	//////////////////////////////////////

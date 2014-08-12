@@ -19,6 +19,9 @@ import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
 
+/**
+ * Vert.x back end controller for the [Homework notebooks] application.
+ */
 public class HomeworksController extends MongoDbControllerHelper {
 	
 	//Computation service
@@ -27,7 +30,10 @@ public class HomeworksController extends MongoDbControllerHelper {
 	//Permissions
 	private final String 
 		read_only 			= "homeworks.view",
-		modify 				= "homeworks.create";
+		modify 				= "homeworks.create",
+		manage_ressource	= "homeworks.manager",
+		contrib_ressource	= "homeworks.contrib",
+		view_ressource		= "homeworks.read";
 			
 	/**
 	 * Creates a new homeworks controller.
@@ -106,7 +112,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Incoming request
 	 */
 	@Put("/:id")
-	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void updateHomeworks(final HttpServerRequest request) {
 		RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
 			public void handle(JsonObject data) {
@@ -131,7 +137,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Incoming request
 	 */
 	@Delete("/:id")
-	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void deleteHomeworks(final HttpServerRequest request) {
 		homeworks_service.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
 	}
@@ -145,7 +151,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Client request containing the id of the notebook.
 	 */
 	@Put("/:id/trash")
-	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void trashHomeworks(final HttpServerRequest request) {
 		final String id = request.params().get("id");
 		homeworks_service.trashHomework(id, defaultResponseHandler(request));
@@ -156,7 +162,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Client request containing the id of the notebook.
 	 */
 	@Put("/:id/recover")
-	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void recoverHomeworks(final HttpServerRequest request) {
 		final String id = request.params().get("id");
 		homeworks_service.recoverHomework(id, defaultResponseHandler(request));
@@ -171,7 +177,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Client request containing the id of the notebook.
 	 */
 	@Get("/share/json/:id")
-	@SecuredAction(value = read_only, type = ActionType.RESOURCE)
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void listRights(final HttpServerRequest request) {
 		super.shareJson(request, true);
 	}
@@ -181,7 +187,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Client request containing the id of the notebook.
 	 */
 	@Put("/share/json/:id")
-	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void addRights(final HttpServerRequest request) {
 		super.shareJsonSubmit(request, null, true);
 	}
@@ -191,7 +197,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * @param request Client request containing the id of the notebook.
 	 */
 	@Put("/share/remove/:id")
-	@SecuredAction(value = modify, type = ActionType.RESOURCE)
+	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void dropRights(final HttpServerRequest request) {
 		super.removeShare(request, true);
 	}
