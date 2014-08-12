@@ -18,16 +18,24 @@ routes.define(function($routeProvider){
 **/
 function HomeworksController($scope, template, route){
 
-	$scope.template = template;
+	$scope.template = template
 
 	route({
 		defaultView: function(){
-			template.open('main', 'library')
+			$scope.openView('main', 'library')
 		}
 	})
 
 	$scope.longDate = function(dateStr){
 		return moment(dateStr.split(' ')[0]).format('DD MMMM YYYY')
+	}
+
+	$scope.openView = function(container, view){
+		template.open(container, view)
+		if(container === "lightbox")
+			ui.showLightbox()
+		else
+			ui.hideLightbox()
 	}
 
 }
@@ -41,7 +49,7 @@ function HomeworksController($scope, template, route){
 		- Deleted
 	This controller helps dealing with these 3 views.
 **/
-function FolderController($scope, model, template){
+function FolderController($scope, $rootScope, model, template){
 
 	$scope.notebookList = model.notebooks
 	$scope.filterNotebooks = {}
@@ -58,32 +66,31 @@ function FolderController($scope, model, template){
 		$scope.notebookList.sync()
 		if(typeof folder === "string")
 			$scope.notebookList.folder = folder
+		if(!template.contains('list', 'table-list') && !template.contains('list', 'icons-list'))
+			$scope.openView('list', 'table-list')
 	}
 
 		//Owner//
 	$scope.listMine = function(){
-		refreshListing("mine")
 		$scope.filterNotebooks = {
 			"owner.userId": model.me.userId,
 			"trashed": "0"
 		}
-		template.open('list', 'table-list')
+		refreshListing("mine")
 	}
 		//Shared//
 	$scope.listShared = function(){
-		refreshListing("shared")
 		$scope.filterNotebooks = {
 			"shared": [model.me.userId]
 		}
-		template.open('list', 'table-list')
+		refreshListing("shared")
 	}
 		//Deleted//
 	$scope.listDeleted = function(){
-		refreshListing("trash")
 		$scope.filterNotebooks = {
 			"trashed": "1"
 		}
-		template.open('list', 'table-list')
+		refreshListing("trash")
 	}
 
 	//Deep filtering an Object based on another Object properties
@@ -119,17 +126,17 @@ function FolderController($scope, model, template){
 	}
 
 	//////////////////////////////////////
-	// Notebook creation & modification //
+	// Notebook creation /modification //
 	//////////////////////////////////////
 
 	$scope.newNotebook = function(){
-		template.open('list', 'notebook-infos')
+		$scope.openView('list', 'notebook-infos')
 		$scope.notebook = new Notebook()
 	}
 
 	$scope.editInfos = function(){
-		template.open('list', 'notebook-infos')
 		$scope.notebook = $scope.notebookList.selection()[0]
+		$scope.openView('list', 'notebook-infos')
 	}
 
 	$scope.removeIcon = function(){
@@ -154,6 +161,11 @@ function FolderController($scope, model, template){
 
 	$scope.closeInfos = function(){
 		$scope.listMine()
+	}
+
+	$scope.shareNotebook = function(){
+		$rootScope.sharedNotebook = $scope.notebookList.selection()[0]
+		$scope.openView('lightbox', 'share')
 	}
 
 	//Default view displayed on opening

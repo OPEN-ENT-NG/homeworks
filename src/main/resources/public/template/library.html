@@ -10,8 +10,12 @@
 				</button>
 			</div>
 			<div class="display-buttons">
-				<i class="show-list"/>
-				<i class="show-icons"/>
+				<i class="show-list"
+				   ng-class="{ selected: template.contains('list', 'table-list') }"
+				   ng-click="openView('list', 'table-list')"></i>
+				<i class="show-icons"
+				   ng-class="{ selected: template.contains('list', 'icons-list') }"
+				   ng-click="openView('list', 'icons-list')"></i>
 			</div>
 		</nav>
 	</div>
@@ -47,7 +51,8 @@
 						ng-click="notebookList.remove()"/>
 				<button class="cell" translate content="restore" 			ng-if="notebookList.folder === 'trash'"
 						ng-click="notebookList.restore()"/>
-				<button class="cell" translate content="share" 				ng-if="notebookList.folder === 'mine'"/>
+				<button class="cell" translate content="share" 				ng-if="notebookList.folder === 'mine'"
+						ng-click="shareNotebook()"/>
 				<button class="cell" translate content="homeworks.copy" 	ng-if="notebookList.folder === 'shared'"/>
 			</div>
 		</div>

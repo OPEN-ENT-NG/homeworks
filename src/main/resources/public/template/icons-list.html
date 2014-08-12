@@ -1,0 +1,24 @@
+<article class="icons-view">
+	<header>&nbsp;</header>
+	<div class="icons-view">
+		<div ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true" class="element reduce-block-six">
+			<div class="img container">
+				<div>
+                    <img class="twelve" skin-src="/img/illustrations/notebook-default.png" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>
+                    <img class="twelve" ng-src="[[notebook.thumbnail]]?thumbnail=20x20" ng-if="notebook.thumbnail !== undefined && notebook.thumbnail.trim().length > 0" />
+				</div>
+
+			</div>
+			<input type="checkbox" ng-model="notebook.selected" />
+			<legend>
+				<a class="medium-text">
+					<i ng-if="notebook.shared !== undefined && notebook.shared.length > 0 && notebookList.folder !== 'trash'" class="shared inline"></i>
+					[[notebook.title]]
+				</a>
+				<a href="/userbook/annuaire#[[notebook.owner]]"><strong class="small-text">[[notebook.ownerName]]</strong></a>
+			</legend>
+
+		</div>
+		<div class="clear"></div>
+	</div>
+</article>
