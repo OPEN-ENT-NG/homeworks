@@ -7,21 +7,6 @@ import org.entcore.common.mongodb.MongoDbConf;
 import fr.wseduc.homeworks.controllers.HomeworksController;
 
 public class Homeworks extends BaseServer {
-
-	/*
-	@Override
-	public void start() {
-		super.start();
-
-		HomeworksController controller = new HomeworksController(vertx, container, rm, securedActions);
-		controller.get("", "view");
-		controller.get("/create", "createView");
-
-		SecurityHandler.addFilter(
-				new ActionFilter(controller.securedUriBinding(), container.config(), vertx)
-		);
-	}
-	*/
 	
 	public final static String HOMEWORKS_COLLECTION = "homeworks";
 	

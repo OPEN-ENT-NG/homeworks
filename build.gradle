@@ -18,6 +18,10 @@ repositories {
     }
 }
 
+configurations.all {
+	resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
+}
+
 def configurePom(def pom) {
 	pom.project {
 		description 'Homeworks (ent-core)'

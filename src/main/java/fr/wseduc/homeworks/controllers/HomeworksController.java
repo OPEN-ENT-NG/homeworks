@@ -15,6 +15,7 @@ import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 import org.vertx.java.core.Handler;
+import org.vertx.java.core.VoidHandler;
 import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
@@ -25,10 +26,10 @@ import org.vertx.java.core.json.JsonObject;
 public class HomeworksController extends MongoDbControllerHelper {
 	
 	//Computation service
-	private final HomeworksService homeworks_service;
+	private final HomeworksService homeworksService;
 	
 	//Permissions
-	private final String 
+	private static final String 
 		read_only 			= "homeworks.view",
 		modify 				= "homeworks.create",
 		manage_ressource	= "homeworks.manager",
@@ -41,7 +42,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 */
 	public HomeworksController(String collection) {
 		super(collection);
-		homeworks_service = new HomeworksServiceMongoImpl(collection);
+		homeworksService = new HomeworksServiceMongoImpl(collection);
 	}
 
 	/**
@@ -50,7 +51,6 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 */
 	@Get("")
 	@SecuredAction(read_only)
-	//Homeworks home page
 	public void view(HttpServerRequest request) {
 		renderView(request);
 	}
@@ -74,9 +74,9 @@ public class HomeworksController extends MongoDbControllerHelper {
 							final String thumbnail 	= data.getString("thumbnail"),
 										 title 		= data.getString("title");
 							
-							Runnable executeCreation = new Runnable() {
-								public void run() {
-									homeworks_service.createHomework(user, title, thumbnail, defaultResponseHandler(request));
+							VoidHandler executeCreation = new VoidHandler() {
+								public void handle() {
+									homeworksService.createHomework(user, title, thumbnail, defaultResponseHandler(request));
 								}
 							};
 							
@@ -101,7 +101,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 			public void handle(final UserInfos user) {
 				if (user != null) {
 					Handler<Either<String, JsonArray>> handler = arrayResponseHandler(request);
-					homeworks_service.listHomeworks(user, handler);
+					homeworksService.listHomeworks(user, handler);
 				}
 			}
 		});
@@ -121,9 +121,9 @@ public class HomeworksController extends MongoDbControllerHelper {
 							 thumbnail 	= data.getString("thumbnail"),
 							 title 		= data.getString("title");
 
-				Runnable executeUpdate = new Runnable() {
-					public void run() {
-						homeworks_service.updateHomework(id, title, thumbnail, defaultResponseHandler(request));
+				VoidHandler executeUpdate = new VoidHandler() {
+					protected void handle() {
+						homeworksService.updateHomework(id, title, thumbnail, defaultResponseHandler(request));
 					}
 				};
 				
@@ -139,7 +139,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Delete("/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void deleteHomeworks(final HttpServerRequest request) {
-		homeworks_service.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
+		homeworksService.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
 	}
 	
 	///////////////////
@@ -154,7 +154,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void trashHomeworks(final HttpServerRequest request) {
 		final String id = request.params().get("id");
-		homeworks_service.trashHomework(id, defaultResponseHandler(request));
+		homeworksService.trashHomework(id, defaultResponseHandler(request));
 	}
 	
 	/**
@@ -165,7 +165,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void recoverHomeworks(final HttpServerRequest request) {
 		final String id = request.params().get("id");
-		homeworks_service.recoverHomework(id, defaultResponseHandler(request));
+		homeworksService.recoverHomework(id, defaultResponseHandler(request));
 	}
 	
 	/////////////////

@@ -51,7 +51,7 @@ function HomeworksController($scope, template, route){
 **/
 function FolderController($scope, $rootScope, model, template){
 
-	$scope.notebookList = model.notebooks
+	$scope.notebookList = model.notebookCollection.notebooks
 	$scope.filterNotebooks = {}
 	$scope.select = { all: false }
 	$scope.ordering = 'title'
@@ -161,7 +161,6 @@ function FolderController($scope, $rootScope, model, template){
 		else{
 			$scope.notebook.create()
 		}
-
 		$scope.listMine()
 	}
 
@@ -170,9 +169,13 @@ function FolderController($scope, $rootScope, model, template){
 	}
 
 	$scope.shareNotebook = function(){
-		$rootScope.sharedNotebook = $scope.notebookList.selection()[0]
+		$rootScope.sharedNotebooks = $scope.notebookList.selection()
 		$scope.openView('lightbox', 'share')
 	}
+
+	$rootScope.$on('share-updated', function(){
+		$scope.notebookList.sync()
+	})
 
 	//Default view displayed on opening
 	DEFAULT_VIEW()

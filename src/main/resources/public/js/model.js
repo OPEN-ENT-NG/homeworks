@@ -2,30 +2,31 @@
 //  [NOTEBOOKS]   //
 
 function Notebook(){}
-Notebook.prototype.API_PATH = "/homeworks"
+Notebook.prototype = {
+	API_PATH 	: "/homeworks",
 
-Notebook.prototype.delete 	= function(){ return http().delete	(this.API_PATH + '/' + this._id).done(function(){ notify.info('homeworks.notify.deleted') }) }
-Notebook.prototype.trash 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/trash').done(function(){ notify.info('homeworks.notify.trashed') }) }
-Notebook.prototype.restore 	= function(){ return http().put		(this.API_PATH + '/' + this._id + '/recover').done(function(){ notify.info('homeworks.notify.restored') }) }
-
-Notebook.prototype.create = function(){
-	notebook = this
-	return http().postJson(this.API_PATH, {
-  		"title": 		notebook.title,
-		"thumbnail": 	(notebook.thumbnail === undefined ? "" : notebook.thumbnail)
-	}).done(function(){ notify.info('homeworks.notify.saved') })
-}
-Notebook.prototype.update = function(){
-	return http().putJson(this.API_PATH + '/' + this._id, this).done(function(){ notify.info('homeworks.notify.modified') })
+	delete 		: function(){ return http().delete	(this.API_PATH + '/' + this._id).done(function(){ notify.info('homeworks.notify.deleted') }) },
+	trash 		: function(){ return http().put		(this.API_PATH + '/' + this._id + '/trash').done(function(){ notify.info('homeworks.notify.trashed') }) },
+	restore 	: function(){ return http().put		(this.API_PATH + '/' + this._id + '/recover').done(function(){ notify.info('homeworks.notify.restored') }) },
+	create 		: function(){
+		notebook = this
+		return http().postJson(this.API_PATH, {
+			"title": 		notebook.title,
+			"thumbnail": 	(notebook.thumbnail === undefined ? "" : notebook.thumbnail)
+		}).done(function(){ notify.info('homeworks.notify.saved') })
+	},
+	update 		: function(){
+		return http().putJson(this.API_PATH + '/' + this._id, this).done(function(){ notify.info('homeworks.notify.modified') })
+	}
 }
 
 //  [/NOTEBOOKS]  //
 ////////////////////
 
-model.build = function(){
-	model.me.workflow.load(['homeworks'])
-	this.makeModels([Notebook])
+//////////////////////////////
+//  [NOTEBOOK COLLECTION]   //
 
+function NotebookCollection(){
 	this.collection(Notebook, {
 		folder: 'mine',
 		sync: function(){
@@ -62,5 +63,14 @@ model.build = function(){
 			})
 		}
 	})
+}
 
+//  [/NOTEBOOK COLLECTION]  //
+//////////////////////////////
+
+model.build = function(){
+	model.me.workflow.load(['homeworks'])
+	this.makeModels([Notebook, NotebookCollection])
+
+	this.notebookCollection = new NotebookCollection()
 }

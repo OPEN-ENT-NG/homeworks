@@ -33,7 +33,6 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 
 	public void createHomework(UserInfos user, String title, String thumbnail, Handler<Either<String, JsonObject>> handler) {
-		
 		JsonObject newHomework = new JsonObject();
 		newHomework.putString("title", title);
 		newHomework.putString("thumbnail", (thumbnail == null || thumbnail.trim().isEmpty()) ? "" : thumbnail);
