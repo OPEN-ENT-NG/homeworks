@@ -28,6 +28,7 @@ Notebook.prototype = {
 
 function NotebookCollection(){
 	this.collection(Notebook, {
+		behaviours: 'homeworks',
 		folder: 'mine',
 		sync: function(){
 			http().get("homeworks/list").done(function(data){

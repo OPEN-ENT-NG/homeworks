@@ -5,7 +5,7 @@
 		</h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
-				<button workflow="homeworks.create" ng-click="newNotebook()">
+				<button workflow="homeworks.create" workflow="homeworks.create" ng-click="newNotebook()">
 					<i class="add"></i><span translate content="create"></span>
 				</button>
 			</div>
@@ -25,13 +25,21 @@
 			<nav class="vertical">
 				<ul>
 					<li>
-						<a ng-click="listMine()" 	translate content="homeworks.mine" 		ng-class="{ selected: notebookList.folder === 'mine' }"/>
+						<a workflow="homeworks.create"
+						   ng-click="listMine()"
+						   translate content="homeworks.mine"
+						   ng-class="{ selected: notebookList.folder === 'mine' }"/>
 					</li>
 					<li>
-						<a ng-click="listShared()" 	translate content="homeworks.shared" 	ng-class="{ selected: notebookList.folder === 'shared' }"/>
+						<a ng-click="listShared()"
+						   translate content="homeworks.shared"
+						   ng-class="{ selected: notebookList.folder === 'shared' }"/>
 					</li>
 					<li>
-						<a ng-click="listDeleted()" translate content="homeworks.trash" 	ng-class="{ selected: notebookList.folder === 'trash' }"/>
+						<a workflow="homeworks.create"
+						   ng-click="listDeleted()"
+						   translate content="homeworks.trash"
+						   ng-class="{ selected: notebookList.folder === 'trash' }"/>
 					</li>
 				</ul>
 			</nav>
@@ -45,16 +53,18 @@
 	<section class="toggle-buttons" ng-class="{ hide: notebookList.selection().length === 0 }">
 		<div class="toggle block-container">
 			<div class="row">
-				<button class="cell" translate content="edit" 				ng-if="notebookList.selection().length === 1"
-						ng-click="editInfos()"/>
-				<button class="cell" translate content="remove"
-						ng-click="notebookList.remove()"/>
-				<button class="cell" translate content="restore" 			ng-if="notebookList.folder === 'trash'"
-						ng-click="notebookList.restore()"/>
-				<button class="cell" translate content="share" 				ng-if="notebookList.folder === 'mine'"
-						ng-click="shareNotebook()"/>
-				<button class="cell" translate content="homeworks.copy" 	ng-if="notebookList.folder === 'shared'"/>
-			</div>
+				<behaviour name="contrib" resource="notebookList.selection()">
+					<button class="cell" translate content="edit" ng-if="notebookList.selection().length === 1" ng-click="editInfos()"/>
+				</behaviour>
+				<behaviour name="manager" resource="notebookList.selection()">
+					<button class="cell" translate content="remove" ng-click="notebookList.remove()"/>
+				</behaviour>
+				<behaviour name="manager" resource="notebookList.selection()">
+					<button class="cell" translate content="restore" ng-if="notebookList.folder === 'trash'" ng-click="notebookList.restore()"/>
+				</behaviour>
+				<behaviour name="manager" resource="notebookList.selection()">
+					<button class="cell" translate content="share" ng-if="notebookList.folder === 'mine'" ng-click="shareNotebook()"/>
+				</behaviour>
 		</div>
 	</section>
 

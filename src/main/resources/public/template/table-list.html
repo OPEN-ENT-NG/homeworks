@@ -20,7 +20,9 @@
 		<tbody>
     		<tr ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true | orderBy:ordering" ng-class="{ checked: notebook.selected }">
     			<td class="action-cell">
-					<input type="checkbox" ng-model="notebook.selected"/>
+					<behaviour name="contrib" resource="notebook">
+						<input type="checkbox" ng-model="notebook.selected"/>
+					</behaviour>
 				</td>
     			<td class="action-cell">
     				<div class="twelve cell">

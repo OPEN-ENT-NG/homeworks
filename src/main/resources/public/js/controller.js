@@ -31,11 +31,11 @@ function HomeworksController($scope, template, route){
 	}
 
 	$scope.openView = function(container, view){
-		template.open(container, view)
 		if(container === "lightbox")
 			ui.showLightbox()
 		else
 			ui.hideLightbox()
+		template.open(container, view)
 	}
 
 }
@@ -56,7 +56,12 @@ function FolderController($scope, $rootScope, model, template){
 	$scope.select = { all: false }
 	$scope.ordering = 'title'
 
-	var DEFAULT_VIEW = function(){ $scope.listMine() }
+	var DEFAULT_VIEW = function(){
+		if(model.me.workflow.homeworks['create'] !== true)
+			$scope.listShared()
+		else
+			$scope.listMine()
+	}
 
 	/////////////////////
 	//Notebook listing //
@@ -81,9 +86,8 @@ function FolderController($scope, $rootScope, model, template){
 	}
 		//Shared//
 	$scope.listShared = function(){
-		//TODO : the following filtering object is wrong - need better method
-		$scope.filterNotebooks = {
-			"shared": [model.me.userId]
+		$scope.filterNotebooks = function(item){
+			return item.owner.userId !== model.me.userId
 		}
 		refreshListing("shared")
 	}
@@ -161,11 +165,11 @@ function FolderController($scope, $rootScope, model, template){
 		else{
 			$scope.notebook.create()
 		}
-		$scope.listMine()
+		DEFAULT_VIEW()
 	}
 
 	$scope.closeInfos = function(){
-		$scope.listMine()
+		DEFAULT_VIEW()
 	}
 
 	$scope.shareNotebook = function(){

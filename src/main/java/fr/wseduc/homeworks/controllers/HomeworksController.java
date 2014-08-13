@@ -91,6 +91,20 @@ public class HomeworksController extends MongoDbControllerHelper {
 	}
 	
 	/**
+	 * Returns the data associated with a notebook.
+	 * @param request Incoming request containing the notebook id.
+	 */
+	@Get("/get/:id")
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
+	public void getHomework(final HttpServerRequest request) {
+		String id = request.params().get("id");
+		if(id.equals("list"))
+			listHomeworks(request);
+		else
+			homeworksService.getHomework(request.params().get("id"), defaultResponseHandler(request));
+	}
+	
+	/**
 	 * Lists every homework notebook associated with the user.
 	 * @param request Incoming request
 	 */
@@ -179,7 +193,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Get("/share/json/:id")
 	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void listRights(final HttpServerRequest request) {
-		super.shareJson(request, true);
+		super.shareJson(request, false);
 	}
 	
 	/**
@@ -189,7 +203,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/share/json/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void addRights(final HttpServerRequest request) {
-		super.shareJsonSubmit(request, null, true);
+		super.shareJsonSubmit(request, null, false);
 	}
 	
 	/**
@@ -199,6 +213,6 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/share/remove/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void dropRights(final HttpServerRequest request) {
-		super.removeShare(request, true);
+		super.removeShare(request, false);
 	}
 }
