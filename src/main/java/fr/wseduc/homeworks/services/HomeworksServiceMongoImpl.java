@@ -61,7 +61,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 	
 	public void getHomework(String id, Handler<Either<String, JsonObject>> handler) {
-		mongo.findOne(id, MongoQueryBuilder.build(QueryBuilder.start("owner.userId").is(id)), MongoDbResult.validResultHandler(handler));
+		mongo.findOne(collection, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler));
 	}
 
 	public void updateHomework(String id, String title, String thumbnail, Handler<Either<String, JsonObject>> handler) {
