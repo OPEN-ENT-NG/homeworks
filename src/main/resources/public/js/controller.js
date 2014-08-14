@@ -136,7 +136,8 @@ function FolderController($scope, $rootScope, model, template){
 	}
 
 	$scope.openNotebook = function(notebook){
-
+		$rootScope.notebook = notebook
+		$scope.openView('main', 'notebook')
 	}
 
 	//////////////////////////////////////
@@ -195,5 +196,5 @@ function FolderController($scope, $rootScope, model, template){
 	Used when viewing or modifying the contents of a single Notebook.
 **/
 function NotebookController($scope, template, route){
-
+	$scope.openView('notebookView', 'viewer')
 }

@@ -50,5 +50,7 @@
 	"group.class.Teacher"				: "Theachers from class {0}.",
 	"group.class.Personnel"				: "Personnel from class {0}.",
 	"group.class.Student"				: "Students from class {0}.",
-	"group.class.Relative"				: "Parents from class {0}."
+	"group.class.Relative"				: "Parents from class {0}.",
+	"homeworks.infos"					: "<a ng-href=\"/directory/annuaire#/user-view/[[notebook.owner]]\">[[notebook.ownerName]]</a>'s notebook. Published on [[longDate(notebook.modified)]]."
+
 }
