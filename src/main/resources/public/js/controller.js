@@ -80,7 +80,7 @@ function FolderController($scope, $rootScope, model, template){
 	$scope.listMine = function(){
 		$scope.filterNotebooks = {
 			"owner.userId": model.me.userId,
-			"trashed": "0"
+			"trashed": 0
 		}
 		refreshListing("mine")
 	}
@@ -94,7 +94,7 @@ function FolderController($scope, $rootScope, model, template){
 		//Deleted//
 	$scope.listDeleted = function(){
 		$scope.filterNotebooks = {
-			"trashed": "1"
+			"trashed": 1
 		}
 		refreshListing("trash")
 	}
@@ -135,6 +135,10 @@ function FolderController($scope, $rootScope, model, template){
 		$scope.ordering = ($scope.ordering === what ? '-' + what : what)
 	}
 
+	$scope.openNotebook = function(notebook){
+
+	}
+
 	//////////////////////////////////////
 	// Notebook creation /modification //
 	//////////////////////////////////////
@@ -160,12 +164,11 @@ function FolderController($scope, $rootScope, model, template){
 			return;
 		}
 		if($scope.notebook._id){
-			$scope.notebook.update()
+			$scope.notebook.update(DEFAULT_VIEW)
 		}
 		else{
-			$scope.notebook.create()
+			$scope.notebook.create(DEFAULT_VIEW)
 		}
-		DEFAULT_VIEW()
 	}
 
 	$scope.closeInfos = function(){
@@ -183,5 +186,14 @@ function FolderController($scope, $rootScope, model, template){
 
 	//Default view displayed on opening
 	DEFAULT_VIEW()
+
+}
+
+/**
+	NotebookController
+	----------------
+	Used when viewing or modifying the contents of a single Notebook.
+**/
+function NotebookController($scope, template, route){
 
 }

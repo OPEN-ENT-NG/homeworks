@@ -8,15 +8,18 @@ Notebook.prototype = {
 	delete 		: function(){ return http().delete	(this.API_PATH + '/' + this._id).done(function(){ notify.info('homeworks.notify.deleted') }) },
 	trash 		: function(){ return http().put		(this.API_PATH + '/' + this._id + '/trash').done(function(){ notify.info('homeworks.notify.trashed') }) },
 	restore 	: function(){ return http().put		(this.API_PATH + '/' + this._id + '/recover').done(function(){ notify.info('homeworks.notify.restored') }) },
-	create 		: function(){
+	create 		: function(hook){
 		notebook = this
 		return http().postJson(this.API_PATH, {
 			"title": 		notebook.title,
 			"thumbnail": 	(notebook.thumbnail === undefined ? "" : notebook.thumbnail)
-		}).done(function(){ notify.info('homeworks.notify.saved') })
+		}).done(function(){ notify.info('homeworks.notify.saved'); hook() })
 	},
-	update 		: function(){
-		return http().putJson(this.API_PATH + '/' + this._id, this).done(function(){ notify.info('homeworks.notify.modified') })
+	update 		: function(hook){
+		return http().putJson(this.API_PATH + '/' + this._id, {
+			"title": 		this.title,
+			"thumbnail": 	this.thumbnail
+		}).done(function(){ notify.info('homeworks.notify.modified'); hook() })
 	}
 }
 

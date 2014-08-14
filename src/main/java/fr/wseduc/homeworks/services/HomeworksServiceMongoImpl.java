@@ -12,6 +12,7 @@ import org.vertx.java.core.json.JsonObject;
 
 import com.mongodb.DBObject;
 import com.mongodb.QueryBuilder;
+import com.mongodb.util.JSON;
 
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
@@ -32,13 +33,9 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		this.mongo = MongoDb.getInstance();
 	}
 
-	public void createHomework(UserInfos user, String title, String thumbnail, Handler<Either<String, JsonObject>> handler) {
-		JsonObject newHomework = new JsonObject();
-		newHomework.putString("title", title);
-		newHomework.putString("thumbnail", (thumbnail == null || thumbnail.trim().isEmpty()) ? "" : thumbnail);
-		newHomework.putString("trashed", "0");
-		
-		super.create(newHomework, user, handler);
+	public void createHomework(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		data.putNumber("trashed", 0);
+		super.create(data, user, handler);
 	}
 
 	public void listHomeworks(UserInfos user, Handler<Either<String, JsonArray>> handler) {	
@@ -53,41 +50,73 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 				QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get()).get());
 
 		JsonObject projection = new JsonObject();
-		projection.putNumber("pages", 0).putNumber("created", 0);
+		projection.putNumber("pages", 0);
 
-		JsonObject sort = new JsonObject().putNumber("modified", -1);
+		//Useless - data is sorted using angular
+		//JsonObject sort = new JsonObject().putNumber("modified", -1);
 
-		mongo.find(collection, MongoQueryBuilder.build(query), sort, projection, MongoDbResult.validResultsHandler(handler));
+		mongo.find(collection, MongoQueryBuilder.build(query), new JsonObject(), projection, MongoDbResult.validResultsHandler(handler));
 	}
 	
 	public void getHomework(String id, Handler<Either<String, JsonObject>> handler) {
 		mongo.findOne(collection, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler));
 	}
 
-	public void updateHomework(String id, String title, String thumbnail, Handler<Either<String, JsonObject>> handler) {
-		JsonObject data = new JsonObject();
-		data.putString("title", title);
+	public void updateHomework(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		String thumbnail = data.getString("thumbnail");
 		data.putString("thumbnail", thumbnail == null ? "" : thumbnail);
-		
 		super.update(id, data, handler);	
 	}
 	
 	public void trashHomework(String id, Handler<Either<String, JsonObject>> handler) {
 		JsonObject data = new JsonObject();
-		data.putString("trashed", "1");
+		data.putNumber("trashed", 1);
 		
 		super.update(id, data, handler);
 	}
 	
 	public void recoverHomework(String id, Handler<Either<String, JsonObject>> handler) {
 		JsonObject data = new JsonObject();
-		data.putString("trashed", "0");
+		data.putNumber("trashed", 0);
 		
 		super.update(id, data, handler);
 	}
 
 	public void deleteHomework(String id, Handler<Either<String, JsonObject>> handler) {
 		super.delete(id, handler);
+	}
+	
+	public void updateEntries(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		String date = data.getString("date");
+		ArrayList<String> dateArray = new ArrayList<String>();
+		ArrayList<DBObject> entriesArray = new ArrayList<DBObject>();
+	
+		dateArray.add(date);
+		for(Object obj : data.getArray("entries")) {
+			entriesArray.add((DBObject) JSON.parse(obj.toString()));
+		}
+		
+		//1st request to initialize the object within the "data" array if the date key is not present
+		
+		QueryBuilder criteriaBuilder = new QueryBuilder();
+		criteriaBuilder.put("_id").is(id);
+		criteriaBuilder.put("data.date").notIn(dateArray);
+		
+		QueryBuilder entry_query = QueryBuilder.start().put("date").is(date).put("entries").is(new ArrayList<String>());
+		QueryBuilder modifierBuilder = new QueryBuilder().put("$addToSet").is(QueryBuilder.start().put("data").is(entry_query.get()).get());
+		
+		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), MongoQueryBuilder.build(modifierBuilder));
+		
+		//2nd request to update the entries
+		
+		criteriaBuilder = new QueryBuilder();
+		criteriaBuilder.put("_id").is(id);
+		criteriaBuilder.put("data.date").is(date);
+		
+		modifierBuilder = new QueryBuilder();
+		modifierBuilder.put("$set").is(QueryBuilder.start().put("data.$.entries").is(entriesArray).get());
+		
+		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), MongoQueryBuilder.build(modifierBuilder), MongoDbResult.validResultHandler(handler));
 	}
 	
 }

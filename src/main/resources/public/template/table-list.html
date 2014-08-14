@@ -32,7 +32,9 @@
 					</div>
     			</td>
     			<td>
-                    <a>[[notebook.title]]</a>
+                    <a ng-click="openNotebook(notebook)">
+						[[notebook.title]]
+					</a>
                 </td>
     			<td>
                     <a href="/userbook/annuaire#[[notebook.owner]]">[[notebook.owner.displayName]]</a>

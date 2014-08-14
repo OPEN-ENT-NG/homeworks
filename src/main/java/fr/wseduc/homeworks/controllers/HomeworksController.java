@@ -4,7 +4,6 @@ import static org.entcore.common.http.response.DefaultResponseHandler.arrayRespo
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 import fr.wseduc.homeworks.services.HomeworksService;
 import fr.wseduc.homeworks.services.HomeworksServiceMongoImpl;
-import fr.wseduc.homeworks.tools.HomeworksTools;
 import fr.wseduc.rs.*;
 import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
@@ -15,7 +14,6 @@ import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 import org.vertx.java.core.Handler;
-import org.vertx.java.core.VoidHandler;
 import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
@@ -69,20 +67,9 @@ public class HomeworksController extends MongoDbControllerHelper {
 		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
 			public void handle(final UserInfos user) {
 				if (user != null) {
-					RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
+					RequestUtils.bodyToJson(request, pathPrefix + "create", new Handler<JsonObject>() {
 						public void handle(JsonObject data) {
-							final String thumbnail 	= data.getString("thumbnail"),
-										 title 		= data.getString("title");
-							
-							VoidHandler executeCreation = new VoidHandler() {
-								public void handle() {
-									homeworksService.createHomework(user, title, thumbnail, defaultResponseHandler(request));
-								}
-							};
-							
-							//If the title is empty or null, send a badRequest
-							//Else : create a new homework notebook
-							HomeworksTools.badRequestOnEmptiness(request, executeCreation, title);
+							homeworksService.createHomework(user, data, defaultResponseHandler(request));
 						}
 					});
 				}
@@ -128,20 +115,9 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/:id")
 	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void updateHomeworks(final HttpServerRequest request) {
-		RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
+		RequestUtils.bodyToJson(request, pathPrefix + "update", new Handler<JsonObject>() {
 			public void handle(JsonObject data) {
-
-				final String id 		= request.params().get("id"),
-							 thumbnail 	= data.getString("thumbnail"),
-							 title 		= data.getString("title");
-
-				VoidHandler executeUpdate = new VoidHandler() {
-					protected void handle() {
-						homeworksService.updateHomework(id, title, thumbnail, defaultResponseHandler(request));
-					}
-				};
-				
-				HomeworksTools.badRequestOnEmptiness(request, executeUpdate, title);
+				homeworksService.updateHomework(request.params().get("id"), data, defaultResponseHandler(request));
 			}
 		});
 	}
@@ -214,5 +190,19 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void dropRights(final HttpServerRequest request) {
 		super.removeShare(request, false);
+	}
+	
+	/////////////////
+	//// ENTRIES ////
+	/////////////////
+	
+	@Put("/:id/entries")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void modifyEntries(final HttpServerRequest request) {
+		RequestUtils.bodyToJson(request, pathPrefix + "entries", new Handler<JsonObject>() {
+			public void handle(JsonObject data) {
+				homeworksService.updateEntries(request.params().get("id"), data, defaultResponseHandler(request));
+			}
+		});
 	}
 }
