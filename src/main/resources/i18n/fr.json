@@ -51,7 +51,12 @@
 	"group.class.Personnel"				: "Tous les personnels de la classe {0}.",
 	"group.class.Student"				: "Tous les élèves de la classe {0}.",
 	"group.class.Relative"				: "Tous les parents de la classe {0}.",
-	"homeworks.infos"					: "Le cahier de <a ng-href=\"/directory/annuaire#/user-view/[[notebook.owner]]\">[[notebook.ownerName]]</a>. Publié le [[longDate(scrapbook.modified)]]."
-
+	"homeworks.infos"					: "Le cahier de <a ng-href=\"/directory/annuaire#/user-view/[[notebook.owner]]\">[[notebook.ownerName]]</a>. Publié le [[longDate(notebook.modified)]].",
+	"homeworks.monday"					: "Lundi",
+	"homeworks.tuesday"					: "Mardi",
+	"homeworks.wednesday"				: "Mercredi",
+	"homeworks.thursday"				: "Jeudi",
+	"homeworks.friday"					: "Vendredi",
+	"homeworks.saturday"				: "Samedi"
 
 }
