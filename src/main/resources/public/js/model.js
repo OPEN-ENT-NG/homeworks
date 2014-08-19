@@ -9,17 +9,29 @@ Notebook.prototype = {
 	trash 		: function(){ return http().put		(this.API_PATH + '/' + this._id + '/trash').done(function(){ notify.info('homeworks.notify.trashed') }) },
 	restore 	: function(){ return http().put		(this.API_PATH + '/' + this._id + '/recover').done(function(){ notify.info('homeworks.notify.restored') }) },
 	create 		: function(hook){
-		notebook = this
+		var notebook = this
 		return http().postJson(this.API_PATH, {
 			"title": 		notebook.title,
 			"thumbnail": 	(notebook.thumbnail === undefined ? "" : notebook.thumbnail)
 		}).done(function(){ notify.info('homeworks.notify.saved'); hook() })
 	},
-	update 		: function(hook){
+	update : function(hook){
+		var notebook = this
 		return http().putJson(this.API_PATH + '/' + this._id, {
-			"title": 		this.title,
-			"thumbnail": 	this.thumbnail
+			"title": 		notebook.title,
+			"thumbnail": 	notebook.thumbnail
 		}).done(function(){ notify.info('homeworks.notify.modified'); hook() })
+	},
+	get : function(hook){
+		var notebook = this
+		return http().get(this.API_PATH + "/get/" + this._id).done(function(data){
+			for (prop in data) {
+				if (data.hasOwnProperty(prop)){
+					notebook.data[prop] = data[prop]
+				}
+			}
+			hook()
+		})
 	}
 }
 

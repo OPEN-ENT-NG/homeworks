@@ -4,7 +4,7 @@
 routes.define(function($routeProvider){
 	$routeProvider
 		.when('/view-homeworks/:id', {
-			action: 'viewScrapbook'
+			action: 'viewNotebook'
 		})
 		.otherwise({
 			action: 'defaultView'
@@ -16,7 +16,7 @@ routes.define(function($routeProvider){
 	------------------
 	Main controller.
 **/
-function HomeworksController($scope, template, route){
+function HomeworksController($scope, template, route, date){
 
 	$scope.template = template
 
@@ -27,7 +27,7 @@ function HomeworksController($scope, template, route){
 	})
 
 	$scope.longDate = function(dateStr){
-		return moment(dateStr.split(' ')[0]).format('DD MMMM YYYY')
+		return date.create(dateStr.split(' ')[0]).format('DD MMMM YYYY')
 	}
 
 	$scope.openView = function(container, view){
@@ -192,9 +192,34 @@ function FolderController($scope, $rootScope, model, template){
 
 /**
 	NotebookController
-	----------------
-	Used when viewing or modifying the contents of a single Notebook.
+	------------------
+	Used to choose between week view (read only mode) and day view (modification mode).
 **/
 function NotebookController($scope, template, route){
 	$scope.openView('notebookView', 'viewer')
+}
+
+/**
+	WeekController
+	--------------
+	Used when viewing a single notebook and homeworks for the whole week.
+**/
+function WeekController($scope, $rootScope, date){
+	$scope.pickedDayOfWeek = new Date()
+	$scope.formatDate = function(dt){ return date.create(dt).format('Do/MM') }
+	$scope.getFormattedFirstOfWeek = function(dt){ return date.create(dt).startOf('week').format('Do MMMM') }
+	$scope.getFormattedLastOfWeek = function(dt){ return date.create(dt).endOf('week').format('Do MMMM') }
+
+	$scope.previousWeek = function(){
+		$scope.pickedDayOfWeek = date.create($scope.pickedDayOfWeek).startOf('week').weekday(-7)
+	}
+	$scope.nextWeek = function(){
+		$scope.pickedDayOfWeek = date.create($scope.pickedDayOfWeek).startOf('week').weekday(7)
+	}
+
+	$scope.filterHomeworks = function(item){
+		return date.create(item.date) >= date.create($scope.pickedDayOfWeek).startOf('week') && date.create(item.date) <= date.create($scope.pickedDayOfWeek).endOf('week')
+	}
+
+	$rootScope.notebook.get($rootScope.$apply)
 }

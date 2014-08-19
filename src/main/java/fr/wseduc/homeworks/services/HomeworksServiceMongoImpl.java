@@ -50,7 +50,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 				QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get()).get());
 
 		JsonObject projection = new JsonObject();
-		projection.putNumber("pages", 0);
+		projection.putNumber("data", 0);
 
 		//Useless - data is sorted using angular
 		//JsonObject sort = new JsonObject().putNumber("modified", -1);

@@ -1,9 +1,4 @@
-<!--header class="infos-block">
-	<h2>[[notebook.title]]</h2>
-	<em translate content="homeworks.infos"></em>
-</header-->
-
-<section class="notebook">
+<section class="notebook" ng-controller="WeekController">
 	<div id="header">
 		<h2>[[notebook.title]]</h2>
 		<em translate content="homeworks.infos"></em>
@@ -11,10 +6,121 @@
 	<div id="book_wrapper">
 		<div id="book">
 			<div id="topbar">
-				<h1>Test top</h1>
+				<div class="floatleft">
+					<h1 translate content="homeworks.weekTitle"></h1>
+				</div>
+				<div class="floatright">
+					<a ng-click="previousWeek()"><i class="arrow-left"></i></a>
+					<a ng-click="nextWeek()"><i class="arrow-right"></i></a>
+					<date-picker-icon class="floatright" ng-model="pickedDayOfWeek"></date-picker-icon>
+				</div>
 			</div>
 			<div id="content">
-
+				<div class="homeworksTable">
+					<div ng-repeat="homeworks in $root.notebook.data.data | filter:filterHomeworks | orderBy: 'date'">
+						<div ng-repeat="homework in homeworks.entries" class="homeworksLine">
+							<div class="homeworksSubject">
+								[[homework.title]]
+							</div>
+							<div class="homeworksDate">
+								[[formatDate(homeworks.date)]]
+							</div>
+							<div class="homeworksContent">
+								[[homework.value]]
+							</div>
+						</div>
+					</div>
+					<!--div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">15/08</div>
+						<div class="homeworksContent"><p>Visiter le Louvre.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test 2</div>
+						<div class="homeworksDate">16/08</div>
+						<div class="homeworksContent"><p>Aller chez le coiffeur.</p><p>Manger une pomme ?</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test 3</div>
+						<div class="homeworksDate">17/08</div>
+						<div class="homeworksContent"><p>Penser aux fractions.</p><p>Chercher qui est Victor Hugo.</p><p>Où est Charlie ?</p><p>Quelle est la capitale de la Bolivie ?</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test 4</div>
+						<div class="homeworksDate">18/08</div>
+						<div class="homeworksContent"><p>Pas grand chose.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test 5</div>
+						<div class="homeworksDate">19/08</div>
+						<div class="homeworksContent"><p>Dictée notée. Attention aux accents !</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test 6</div>
+						<div class="homeworksDate">20/08</div>
+						<div class="homeworksContent"><p>Amener les affaires de judo.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p><p>Test.</p><p>Test.</p><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p></div>
+					</div>
+					<div class="homeworksLine">
+						<div class="homeworksSubject">Matière test</div>
+						<div class="homeworksDate">XX/XX</div>
+						<div class="homeworksContent"><p>Test.</p><p>Test.</p><p>Test.</p></div>
+					</div-->
+				</div>
 			</div>
 		</div>
 		<div id="side">

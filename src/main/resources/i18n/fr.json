@@ -57,6 +57,6 @@
 	"homeworks.wednesday"				: "Mercredi",
 	"homeworks.thursday"				: "Jeudi",
 	"homeworks.friday"					: "Vendredi",
-	"homeworks.saturday"				: "Samedi"
-
+	"homeworks.saturday"				: "Samedi",
+	"homeworks.weekTitle"				: "Semaine du [[getFormattedFirstOfWeek(pickedDayOfWeek)]] au [[getFormattedLastOfWeek(pickedDayOfWeek)]]"
 }
