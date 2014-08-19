@@ -1,0 +1,46 @@
+<section class="notebook" ng-controller="DayController">
+    <div id="header">
+        <h2>[[notebook.title]]</h2>
+        <em translate content="homeworks.infos"></em>
+    </div>
+    <div id="book_wrapper">
+        <div id="book">
+            <div id="topbar">
+                <div class="floatleft">
+                    <h1>[[formatTitle($root.pickedDay)]]</h1>
+                </div>
+                <div class="floatright">
+                    <a ng-click="backToWeek()"><i class="close-2x"></i></a>
+                </div>
+            </div>
+            <div id="content">
+                <div class="homeworksTable">
+                    <div ng-repeat="homeworks in parsedData = ($root.notebook.data.data | filter:filterHomeworks | orderBy: 'date')">
+                        <div ng-repeat="homework in homeworks.entries" class="homeworksLine">
+                            <div class="homeworksSubject">
+                                [[homework.title]]
+                            </div>
+                            <div class="homeworksDate">
+                                [[formatDate(homeworks.date)]]
+                            </div>
+                            <div class="homeworksContent">
+                                [[homework.value]]
+                            </div>
+                        </div>
+                    </div>
+                    <div ng-show="!parsedData || parsedData.length === 0" style="width: 800px">
+                        <!-- empty placeholder in case the data list is empty in order not to have a blank space -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="side">
+            <div class="day" id="monday"><div class="rotated"><a translate content="homeworks.monday"ng-click="viewDay(0)"></a></div></div>
+            <div class="day" id="tuesday"><div class="rotated"><a translate content="homeworks.tuesday" ng-click="viewDay(1)"></a></div></div>
+            <div class="day" id="wednesday"><div class="rotated"><a translate content="homeworks.wednesday" ng-click="viewDay(2)"></a></div></div>
+            <div class="day" id="thursday"><div class="rotated"><a translate content="homeworks.thursday" ng-click="viewDay(3)"></a></div></div>
+            <div class="day" id="friday"><div class="rotated"><a translate content="homeworks.friday" ng-click="viewDay(4)"></a></div></div>
+            <div class="day" id="saturday"><div class="rotated"><a translate content="homeworks.saturday" ng-click="viewDay(5)"></a></div></div>
+        </div>
+    </div>
+</section>

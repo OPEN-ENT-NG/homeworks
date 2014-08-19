@@ -16,7 +16,7 @@ routes.define(function($routeProvider){
 	------------------
 	Main controller.
 **/
-function HomeworksController($scope, template, route, date){
+function HomeworksController($scope, $rootScope, template, route, date){
 
 	$scope.template = template
 
@@ -26,7 +26,7 @@ function HomeworksController($scope, template, route, date){
 		}
 	})
 
-	$scope.longDate = function(dateStr){
+	$rootScope.longDate = function(dateStr){
 		return date.create(dateStr.split(' ')[0]).format('DD MMMM YYYY')
 	}
 
@@ -193,10 +193,15 @@ function FolderController($scope, $rootScope, model, template){
 /**
 	NotebookController
 	------------------
-	Used to choose between week view (read only mode) and day view (modification mode).
+	Used to choose between week view (read only mode) and day view (read or modification).
 **/
-function NotebookController($scope, template, route){
-	$scope.openView('notebookView', 'viewer')
+function NotebookController($scope, template, route, date){
+	$scope.formatInfos = function(dt){
+		return date.create(dt).format("dddd LL")
+	}
+
+	$scope.openView = function(container, view){ template.open(container, view) }
+	$scope.openView('notebookView', 'weekviewer')
 }
 
 /**
@@ -205,7 +210,7 @@ function NotebookController($scope, template, route){
 	Used when viewing a single notebook and homeworks for the whole week.
 **/
 function WeekController($scope, $rootScope, date){
-	$scope.pickedDayOfWeek = new Date()
+	$scope.pickedDayOfWeek = $rootScope.pickedDay ? $rootScope.pickedDay : new Date()
 	$scope.formatDate = function(dt){ return date.create(dt).format('ddd D') }
 	$scope.getFormattedFirstOfWeek = function(dt){ return date.create(dt).startOf('week').format('Do MMMM') }
 	$scope.getFormattedLastOfWeek = function(dt){ return date.create(dt).endOf('week').format('Do MMMM') }
@@ -221,5 +226,33 @@ function WeekController($scope, $rootScope, date){
 		return date.create(item.date) >= date.create($scope.pickedDayOfWeek).startOf('week') && date.create(item.date) <= date.create($scope.pickedDayOfWeek).endOf('week')
 	}
 
-	$rootScope.notebook.get($rootScope.$apply)
+	$scope.viewDay = function(day_nb){
+		$rootScope.pickedDay = date.create($scope.pickedDayOfWeek).startOf('day').weekday(day_nb)
+		$scope.openView('notebookView', 'dayviewer')
+	}
+
+	$rootScope.notebook.get(function(){ $scope.$apply() })
+}
+
+/**
+	WeekController
+	--------------
+	Used when viewing a single notebook and homeworks for the day.
+**/
+function DayController($scope, $rootScope, date){
+	$scope.formatTitle = function(dt){ return date.create(dt).format('dddd LL') }
+	$scope.formatDate = function(dt){ return date.create(dt).format('ddd D') }
+
+	$scope.filterHomeworks = function(item){
+		return date.create(item.date).startOf('day').diff(date.create($rootScope.pickedDay).startOf('day')) === 0
+	}
+
+	$scope.viewDay = function(day_nb){
+		$rootScope.pickedDay = date.create($rootScope.pickedDay).weekday(day_nb)
+	}
+
+	$scope.backToWeek = function(){
+		$scope.openView('notebookView', 'weekviewer')
+	}
+
 }

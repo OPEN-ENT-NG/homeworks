@@ -15,7 +15,7 @@
 					<i ng-if="notebook.shared !== undefined && notebook.shared.length > 0 && notebookList.folder !== 'trash'" class="shared inline"></i>
 					[[notebook.title]]
 				</a>
-				<a href="/userbook/annuaire#[[notebook.owner]]"><strong class="small-text">[[notebook.ownerName]]</strong></a>
+				<a href="/userbook/annuaire#[[notebook.owner.userId]]"><strong class="small-text">[[notebook.owner.displayName]]</strong></a>
 			</legend>
 
 		</div>
