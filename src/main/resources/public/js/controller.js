@@ -206,7 +206,7 @@ function NotebookController($scope, template, route){
 **/
 function WeekController($scope, $rootScope, date){
 	$scope.pickedDayOfWeek = new Date()
-	$scope.formatDate = function(dt){ return date.create(dt).format('Do/MM') }
+	$scope.formatDate = function(dt){ return date.create(dt).format('ddd D') }
 	$scope.getFormattedFirstOfWeek = function(dt){ return date.create(dt).startOf('week').format('Do MMMM') }
 	$scope.getFormattedLastOfWeek = function(dt){ return date.create(dt).endOf('week').format('Do MMMM') }
 

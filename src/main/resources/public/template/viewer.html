@@ -17,7 +17,7 @@
 			</div>
 			<div id="content">
 				<div class="homeworksTable">
-					<div ng-repeat="homeworks in $root.notebook.data.data | filter:filterHomeworks | orderBy: 'date'">
+					<div ng-repeat="homeworks in parsedData = ($root.notebook.data.data | filter:filterHomeworks | orderBy: 'date')">
 						<div ng-repeat="homework in homeworks.entries" class="homeworksLine">
 							<div class="homeworksSubject">
 								[[homework.title]]
@@ -29,6 +29,9 @@
 								[[homework.value]]
 							</div>
 						</div>
+					</div>
+					<div ng-show="!parsedData || parsedData.length === 0" style="width: 800px">
+						<!-- empty placeholder in case the data list is empty in order not to have a blank space -->
 					</div>
 				</div>
 			</div>
