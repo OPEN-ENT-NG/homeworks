@@ -200,8 +200,7 @@ function NotebookController($scope, template, route, date){
 		return date.create(dt).format("dddd LL")
 	}
 
-	$scope.openView = function(container, view){ template.open(container, view) }
-	$scope.openView('notebookView', 'weekviewer')
+	template.open('notebookView', 'weekviewer')
 }
 
 /**
@@ -228,7 +227,7 @@ function WeekController($scope, $rootScope, date){
 
 	$scope.viewDay = function(day_nb){
 		$rootScope.pickedDay = date.create($scope.pickedDayOfWeek).startOf('day').weekday(day_nb)
-		$scope.openView('notebookView', 'dayviewer')
+		template.open('notebookView', 'dayviewer')
 	}
 
 	$rootScope.notebook.get(function(){ $scope.$apply() })
@@ -252,7 +251,7 @@ function DayController($scope, $rootScope, date){
 	}
 
 	$scope.backToWeek = function(){
-		$scope.openView('notebookView', 'weekviewer')
+		template.open('notebookView', 'weekviewer')
 	}
 
 }
