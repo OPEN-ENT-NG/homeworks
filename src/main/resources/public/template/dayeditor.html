@@ -1,0 +1,64 @@
+<section class="notebook" ng-controller="DayController">
+    <div id="header">
+        <h2>[[notebook.title]]</h2>
+        <em translate content="homeworks.infos"></em>
+    </div>
+    <div id="book_wrapper">
+        <div id="book">
+            <div id="topbar">
+                <div class="floatleft">
+                    <h1>[[formatTitle($root.pickedDay)]]</h1>
+                </div>
+                <div class="floatright">
+                    <a ng-click="backToWeek()"><i class="close-2x"></i></a>
+                </div>
+            </div>
+            <div id="content">
+                <div class="homeworksTable">
+                    <div ng-repeat="homeworks in parsedData = (notebookData | filter:filterHomeworks | orderBy: 'date')">
+                        <div ng-repeat="homework in homeworks.entries" class="homeworksLine">
+                            <div class="homeworksSubject">
+                                <div style="display: table; height: 24px; float:left; margin-right: 1px">
+                                    <div style="display: table-cell; vertical-align: middle">
+                                        <a ng-click="deleteLine(homeworks, $index)"><i class="close"></i></a>
+                                    </div>
+                                </div>
+                                <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)" style="width: 177px;"></input>
+                            </div>
+                            <div class="homeworksDate">
+                                [[formatDate(homeworks.date)]]
+                            </div>
+                            <div class="homeworksContent">
+                                <html-inline-editor ng-model="homework.value" ng-change="$parent.saveChanges(homework, homeworks)"></html-inline-editor>
+                            </div>
+                        </div>
+                        <!-- Brand new homework -->
+                        <div ng-click="addLine(homeworks)" style="vertical-align: middle; border-radius: 20px;padding: 5px;text-align: center;background: rgba(200,230,0, 0.1);">
+                            <a style="color:black; font-weight: bold; font-size: 12px; margin-left: 5px">
+                                <i class="add-green" style="vertical-align: text-bottom; float:none; display: inline-block"></i>
+                                [[$parent.newLineTitle]]
+                            </a>
+                        </div>
+                    </div>
+                    <!-- empty placeholder in case the data list is empty in order not to have a blank space -->
+                    <div ng-show="!parsedData || parsedData.length === 0" style="width: 800px">
+                        <div ng-click="addFirstLine()" style="vertical-align: middle; border-radius: 20px;padding: 5px;text-align: center;background: rgba(200,230,0, 0.1);">
+                            <a style="color:black; font-weight: bold; font-size: 12px; margin-left: 5px">
+                                <i class="add-green" style="vertical-align: text-bottom; float:none; display: inline-block"></i>
+                                [[newLineTitle]]
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="side">
+            <div class="day" id="monday"><div class="rotated"><a translate content="homeworks.monday"ng-click="viewDay(0)"></a></div></div>
+            <div class="day" id="tuesday"><div class="rotated"><a translate content="homeworks.tuesday" ng-click="viewDay(1)"></a></div></div>
+            <div class="day" id="wednesday"><div class="rotated"><a translate content="homeworks.wednesday" ng-click="viewDay(2)"></a></div></div>
+            <div class="day" id="thursday"><div class="rotated"><a translate content="homeworks.thursday" ng-click="viewDay(3)"></a></div></div>
+            <div class="day" id="friday"><div class="rotated"><a translate content="homeworks.friday" ng-click="viewDay(4)"></a></div></div>
+            <div class="day" id="saturday"><div class="rotated"><a translate content="homeworks.saturday" ng-click="viewDay(5)"></a></div></div>
+        </div>
+    </div>
+</section>

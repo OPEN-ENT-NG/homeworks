@@ -51,12 +51,14 @@
 	"group.class.Personnel"				: "Personnel from class {0}.",
 	"group.class.Student"				: "Students from class {0}.",
 	"group.class.Relative"				: "Parents from class {0}.",
-	"homeworks.infos"					: "<a ng-href=\"/directory/annuaire#/user-view/[[$root.notebook.owner.userId]]\">[[$root.notebook.owner.displayName]]</a>'s notebook. Published on [[formatInfos($root.notebook.modified)]].",
+	"homeworks.infos"					: "<a ng-href=\"/directory/annuaire#/user-view/[[$root.notebook.owner.userId]]\">[[$root.notebook.owner.displayName]]</a>'s notebook. Last updated [[formatInfos($root.notebook.modified)]].",
 	"homeworks.monday"					: "Monday",
 	"homeworks.tuesday"					: "Tuesay",
 	"homeworks.wednesday"				: "Wednesday",
 	"homeworks.thursday"				: "Thursday",
 	"homeworks.friday"					: "Friday",
 	"homeworks.saturday"				: "Saturday",
-	"homeworks.weekTitle"				: "The week of [[getFormattedFirstOfWeek(pickedDayOfWeek)]] to [[getFormattedLastOfWeek(pickedDayOfWeek)]]"
+	"homeworks.weekTitle"				: "The week of [[getFormattedFirstOfWeek(pickedDayOfWeek)]] to [[getFormattedLastOfWeek(pickedDayOfWeek)]]",
+	"homeworks.titlePlaceholder"		: "Subject",
+	"homeworks.newLineTitle"			: "Add a new subject"
 }

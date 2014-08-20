@@ -200,17 +200,19 @@ function NotebookController($scope, template, route, date){
 		return date.create(dt).format("dddd LL")
 	}
 
+	$scope.formatDate = function(dt){ return date.create(dt).format('ddd D') }
+
 	template.open('notebookView', 'weekviewer')
 }
 
 /**
 	WeekController
 	--------------
-	Used when viewing a single notebook and homeworks for the whole week.
+	Used when viewing homeworks for the whole week.
 **/
 function WeekController($scope, $rootScope, date){
 	$scope.pickedDayOfWeek = $rootScope.pickedDay ? $rootScope.pickedDay : new Date()
-	$scope.formatDate = function(dt){ return date.create(dt).format('ddd D') }
+
 	$scope.getFormattedFirstOfWeek = function(dt){ return date.create(dt).startOf('week').format('Do MMMM') }
 	$scope.getFormattedLastOfWeek = function(dt){ return date.create(dt).endOf('week').format('Do MMMM') }
 
@@ -227,20 +229,32 @@ function WeekController($scope, $rootScope, date){
 
 	$scope.viewDay = function(day_nb){
 		$rootScope.pickedDay = date.create($scope.pickedDayOfWeek).startOf('day').weekday(day_nb)
-		template.open('notebookView', 'dayviewer')
+
+		var resource = $rootScope.notebook
+		var behaviourName = 'contrib'
+
+		var cannotModify = (resource instanceof Array && _.find(resource, function(resource){ return !resource.myRights || resource.myRights[behaviourName] === undefined; }) !== undefined) ||
+					(resource instanceof Model && (!resource.myRights || !resource.myRights[behaviourName]));
+
+		if(!cannotModify)
+			template.open('notebookView', 'dayeditor')
+		else
+			template.open('notebookView', 'dayviewer')
 	}
 
 	$rootScope.notebook.get(function(){ $scope.$apply() })
 }
 
 /**
-	WeekController
+	DayController
 	--------------
-	Used when viewing a single notebook and homeworks for the day.
+	Used when viewing /modifying homeworks for a single day.
 **/
 function DayController($scope, $rootScope, date){
 	$scope.formatTitle = function(dt){ return date.create(dt).format('dddd LL') }
-	$scope.formatDate = function(dt){ return date.create(dt).format('ddd D') }
+	$scope.notebookData = $rootScope.notebook.data.data
+	$scope.placeholderTitle = lang.translate('homeworks.titlePlaceholder')
+	$scope.newLineTitle = lang.translate('homeworks.newLineTitle')
 
 	$scope.filterHomeworks = function(item){
 		return date.create(item.date).startOf('day').diff(date.create($rootScope.pickedDay).startOf('day')) === 0
@@ -252,6 +266,31 @@ function DayController($scope, $rootScope, date){
 
 	$scope.backToWeek = function(){
 		template.open('notebookView', 'weekviewer')
+	}
+
+	$scope.deleteLine = function(homeworks, index){
+		homeworks.entries.splice(index, 1)
+	}
+
+	$scope.addFirstLine = function(){
+		$rootScope.notebook.data.data.push({
+			date: date.create($rootScope.pickedDay).format("YYYY-MM-DD"),
+			entries: [{
+				title:"",
+				value:""
+			}]
+		})
+	}
+	$scope.addLine = function(homeworks){
+		homeworks.entries.push({
+			title:"",
+			value:""
+		})
+	}
+
+	$scope.saveChanges = function(item_changed, homeworks){
+		if(item_changed.title && item_changed.value)
+			http().putJson("/homeworks/" + $rootScope.notebook._id + "/entries", homeworks)
 	}
 
 }
