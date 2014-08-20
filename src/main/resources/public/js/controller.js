@@ -270,6 +270,7 @@ function DayController($scope, $rootScope, date){
 
 	$scope.deleteLine = function(homeworks, index){
 		homeworks.entries.splice(index, 1)
+		http().putJson("/homeworks/" + $rootScope.notebook._id + "/entries", homeworks)
 	}
 
 	$scope.addFirstLine = function(){
