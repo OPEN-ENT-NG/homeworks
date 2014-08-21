@@ -100,7 +100,7 @@ function FolderController($scope, $rootScope, model, template){
 	}
 
 	//Deep filtering an Object based on another Object properties
-	//Supports "dot notation" for accessing nested objects ({a {b: 1}} can be filtered using {"a.b": 1})
+	//Supports "dot notation" for accessing nested objects, ex: ({a {b: 1}} can be filtered using {"a.b": 1})
 	var deepObjectFilter = function(object, filter){
 		for(prop in filter){
 			var splitted_prop 	= prop.split(".")
@@ -124,7 +124,7 @@ function FolderController($scope, $rootScope, model, template){
 
 	$scope.switchAll = function(){
 		if($scope.select.all){
-			selectMultiple($scope.notebookList.select(notebookObjectFiltering))
+			selectMultiple($scope.notebookList.filter(notebookObjectFiltering).filter(function(item){ return item.myRights.contrib !== undefined }))
 		}
 		else{
 			$scope.notebookList.deselectAll();
