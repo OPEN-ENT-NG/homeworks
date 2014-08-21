@@ -4,7 +4,7 @@
         <em translate content="homeworks.infos"></em>
     </div>
     <div id="book_wrapper">
-        <div id="book" ng-style="{ 'background-color': notebookBackground }">
+        <div id="book" ng-style="{ 'background-color': notebookBackground }" style="padding-right: 5px">
             <div id="topbar">
                 <div class="floatleft">
                     <h1>[[formatTitle($root.pickedDay)]]</h1>
@@ -18,12 +18,12 @@
                     <div ng-repeat="homeworks in parsedData = (notebookData | filter:filterHomeworks | orderBy: 'date')">
                         <div ng-repeat="homework in homeworks.entries" class="homeworksLine">
                             <div class="homeworksSubject">
-                                <div style="display: table; height: 24px; float:left; margin-right: 1px">
+                                <div style="display: table; height: 24px; width: 15px; float:left; margin-right: 1px">
                                     <div style="display: table-cell; vertical-align: middle">
                                         <a ng-click="deleteLine(homeworks, $index)"><i class="close"></i></a>
                                     </div>
                                 </div>
-                                <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)" style="width: 177px;"></input>
+                                <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)" style="width: 175px;"></input>
                             </div>
                             <div class="homeworksDate">
                                 [[formatDate(homeworks.date)]]
