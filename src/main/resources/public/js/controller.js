@@ -201,6 +201,17 @@ function NotebookController($scope, template, route, date){
 	}
 
 	$scope.formatDate = function(dt){ return date.create(dt).format('ddd D') }
+	$scope.notebookBackground = "white"
+	$scope.backgroundDay = function(day_nb){
+		switch(day_nb){
+			case 0: return "rgb(51, 196, 23)"
+			case 1: return "rgb(174, 0, 189)"
+			case 2: return "rgb(1, 173, 232)"
+			case 3: return "red"
+			case 4: return "orange"
+			case 5: return "yellow"
+		}
+	}
 
 	template.open('notebookView', 'weekviewer')
 }
@@ -215,6 +226,7 @@ function WeekController($scope, $rootScope, date){
 
 	$scope.getFormattedFirstOfWeek = function(dt){ return date.create(dt).startOf('week').format('Do MMMM') }
 	$scope.getFormattedLastOfWeek = function(dt){ return date.create(dt).endOf('week').format('Do MMMM') }
+	$scope.notebookBackground = "white"
 
 	$scope.previousWeek = function(){
 		$scope.pickedDayOfWeek = date.create($scope.pickedDayOfWeek).startOf('week').weekday(-7)
@@ -252,15 +264,20 @@ function WeekController($scope, $rootScope, date){
 **/
 function DayController($scope, $rootScope, date){
 	$scope.formatTitle = function(dt){ return date.create(dt).format('dddd LL') }
+	if(!$rootScope.notebook.data.data){
+		$rootScope.notebook.data.data = []
+	}
 	$scope.notebookData = $rootScope.notebook.data.data
 	$scope.placeholderTitle = lang.translate('homeworks.titlePlaceholder')
 	$scope.newLineTitle = lang.translate('homeworks.newLineTitle')
+	$scope.notebookBackground = $scope.backgroundDay(date.create($rootScope.pickedDay).weekday())
 
 	$scope.filterHomeworks = function(item){
 		return date.create(item.date).startOf('day').diff(date.create($rootScope.pickedDay).startOf('day')) === 0
 	}
 
 	$scope.viewDay = function(day_nb){
+		$scope.notebookBackground = $scope.backgroundDay(day_nb)
 		$rootScope.pickedDay = date.create($rootScope.pickedDay).weekday(day_nb)
 	}
 
