@@ -145,12 +145,16 @@ function FolderController($scope, $rootScope, model, template){
 	//////////////////////////////////////
 
 	$scope.newNotebook = function(){
-		$scope.openView('list', 'notebook-infos')
 		$scope.notebook = new Notebook()
+		$scope.notebookList.deselectAll()
+		$scope.select.all = false
+		$scope.openView('list', 'notebook-infos')
 	}
 
 	$scope.editInfos = function(){
 		$scope.notebook = $scope.notebookList.selection()[0]
+		$scope.notebookList.deselectAll()
+		$scope.select.all = false
 		$scope.openView('list', 'notebook-infos')
 	}
 
