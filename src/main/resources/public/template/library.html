@@ -54,7 +54,7 @@
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="contrib" resource="notebookList.selection()">
-					<button class="cell" translate content="edit" ng-if="notebookList.selection().length === 1 && ng-if="notebookList.folder !== 'trash'" ng-click="editInfos()"/>
+					<button class="cell" translate content="edit" ng-if="notebookList.selection().length === 1 && notebookList.folder !== 'trash'" ng-click="editInfos()"/>
 				</behaviour>
 				<behaviour name="manager" resource="notebookList.selection()">
 					<button class="cell" translate content="share" ng-if="notebookList.folder === 'mine'" ng-click="shareNotebook()"/>
