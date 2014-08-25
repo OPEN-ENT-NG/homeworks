@@ -240,7 +240,7 @@ function WeekController($scope, $rootScope, date){
 	}
 
 	$scope.filterHomeworks = function(item){
-		return date.create(item.date) >= date.create($scope.pickedDayOfWeek).startOf('week') && date.create(item.date) <= date.create($scope.pickedDayOfWeek).endOf('week')
+		return item.entries.length > 0 && date.create(item.date) >= date.create($scope.pickedDayOfWeek).startOf('week') && date.create(item.date) <= date.create($scope.pickedDayOfWeek).endOf('week')
 	}
 
 	$scope.viewDay = function(day_nb){
@@ -277,7 +277,7 @@ function DayController($scope, $rootScope, date){
 	$scope.notebookBackground = $scope.backgroundDay(date.create($rootScope.pickedDay).weekday())
 
 	$scope.filterHomeworks = function(item){
-		return date.create(item.date).startOf('day').diff(date.create($rootScope.pickedDay).startOf('day')) === 0
+		return item.entries.length > 0 && date.create(item.date).startOf('day').diff(date.create($rootScope.pickedDay).startOf('day')) === 0
 	}
 
 	$scope.viewDay = function(day_nb){
