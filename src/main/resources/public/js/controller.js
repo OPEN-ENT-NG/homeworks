@@ -16,14 +16,23 @@ routes.define(function($routeProvider){
 	------------------
 	Main controller.
 **/
-function HomeworksController($scope, $rootScope, template, route, date){
+function HomeworksController($scope, $rootScope, model, template, route, date){
 
 	$scope.template = template
 
 	route({
 		defaultView: function(){
 			$scope.openView('main', 'library')
-		}
+		},
+        viewNotebook: function(params){
+            $scope.notebookList      = model.notebookCollection.notebooks
+            $rootScope.notebook      = new Notebook()
+            $rootScope.notebook.data = {}
+            $rootScope.notebook._id  = params.id
+            $rootScope.notebook.get(function(){
+                $scope.openView('main', 'notebook')
+            })
+        }
 	})
 
 	$rootScope.longDate = function(dateStr){
@@ -268,10 +277,10 @@ function WeekController($scope, $rootScope, date){
 **/
 function DayController($scope, $rootScope, date){
 	$scope.formatTitle = function(dt){ return date.create(dt).format('dddd LL') }
-	if(!$rootScope.notebook.data.data){
-		$rootScope.notebook.data.data = []
+	if(!$rootScope.notebook.data){
+		$rootScope.notebook.data = []
 	}
-	$scope.notebookData = $rootScope.notebook.data.data
+	$scope.notebookData = $rootScope.notebook.data
 	$scope.placeholderTitle = lang.translate('homeworks.titlePlaceholder')
 	$scope.newLineTitle = lang.translate('homeworks.newLineTitle')
 	$scope.notebookBackground = $scope.backgroundDay(date.create($rootScope.pickedDay).weekday())
@@ -295,7 +304,7 @@ function DayController($scope, $rootScope, date){
 	}
 
 	$scope.addFirstLine = function(){
-		$rootScope.notebook.data.data.push({
+		$rootScope.notebook.data.push({
 			date: date.create($rootScope.pickedDay).format("YYYY-MM-DD"),
 			entries: [{
 				title:"",

@@ -22,17 +22,17 @@ Notebook.prototype = {
 			"thumbnail": 	notebook.thumbnail
 		}).done(function(){ notify.info('homeworks.notify.modified'); hook() })
 	},
-	get : function(hook){
-		var notebook = this
-		return http().get(this.API_PATH + "/get/" + this._id).done(function(data){
-			for (prop in data) {
-				if (data.hasOwnProperty(prop)){
-					notebook.data[prop] = data[prop]
-				}
-			}
-			hook()
-		})
-	}
+    get : function(hook){
+        var notebook = this
+        return http().get(this.API_PATH + "/get/" + this._id).done(function(data){
+            for (prop in data) {
+                if (data.hasOwnProperty(prop)){
+                    notebook[prop] = data[prop]
+                }
+            }
+            hook()
+        })
+    }
 }
 
 //  [/NOTEBOOKS]  //

@@ -84,11 +84,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Get("/get/:id")
 	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void getHomework(final HttpServerRequest request) {
-		String id = request.params().get("id");
-		if(id.equals("list"))
-			listHomeworks(request);
-		else
-			homeworksService.getHomework(request.params().get("id"), defaultResponseHandler(request));
+		homeworksService.getHomework(request.params().get("id"), defaultResponseHandler(request));
 	}
 	
 	/**
@@ -179,7 +175,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/share/json/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void addRights(final HttpServerRequest request) {
-		super.shareJsonSubmit(request, null, false);
+		super.shareJsonSubmit(request, "notify-share.html", false);
 	}
 	
 	/**
