@@ -53,7 +53,7 @@
 	<section class="toggle-buttons" ng-class="{ hide: notebookList.selection().length === 0 }">
 		<div class="toggle block-container">
 			<div class="row">
-				<behaviour name="contrib" resource="notebookList.selection()">
+				<behaviour name="manager" resource="notebookList.selection()">
 					<button class="cell" translate content="edit" ng-if="notebookList.selection().length === 1 && notebookList.folder !== 'trash'" ng-click="editInfos()"/>
 				</behaviour>
 				<behaviour name="manager" resource="notebookList.selection()">

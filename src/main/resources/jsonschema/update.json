@@ -19,7 +19,7 @@
 					 	"items": {
 					 		"type": "object",
 					 		"additionalProperties": false,
-					 		"required": [ "title", "value" ],
+					 		"required": [ "value" ],
 					 		"properties": {
 					 			"title": { "type": "string" },
 					 			"value": { "type": "string" }

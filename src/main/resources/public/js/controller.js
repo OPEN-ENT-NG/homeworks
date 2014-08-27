@@ -321,7 +321,7 @@ function DayController($scope, $rootScope, date){
 	}
 
 	$scope.saveChanges = function(item_changed, homeworks){
-		if(item_changed.title && item_changed.value)
+		if(item_changed.value)
 			http().putJson("/homeworks/" + $rootScope.notebook._id + "/entries", homeworks)
 	}
 
