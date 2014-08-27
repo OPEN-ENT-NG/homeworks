@@ -163,8 +163,6 @@ function FolderController($scope, $rootScope, model, template){
 
 	$scope.editInfos = function(){
 		$scope.notebook = $scope.notebookList.selection()[0]
-		$scope.notebookList.deselectAll()
-		$scope.select.all = false
 		$scope.openView('list', 'notebook-infos')
 	}
 
@@ -172,6 +170,11 @@ function FolderController($scope, $rootScope, model, template){
 		$scope.notebook.thumbnail = ""
 	}
 
+	$scope.removeNotebooks = function(){
+		$scope.notebookList.remove()
+		if(template.contains('list', 'notebook-infos'))
+			$scope.closeInfos()
+	}
 
 	$scope.saveInfos = function(){
 		if(!$scope.notebook.title){
