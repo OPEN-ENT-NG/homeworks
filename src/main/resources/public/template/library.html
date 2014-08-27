@@ -9,7 +9,7 @@
 					<i class="add"></i><span translate content="create"></span>
 				</button>
 			</div>
-			<div class="display-buttons">
+			<div class="display-buttons" ng-if="template.contains('list', 'table-list') || template.contains('list', 'icons-list')">
 				<i class="show-list"
 				   ng-class="{ selected: template.contains('list', 'table-list') }"
 				   ng-click="openView('list', 'table-list')"></i>
