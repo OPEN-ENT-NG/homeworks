@@ -60,5 +60,5 @@
 	"homeworks.saturday"				: "Samedi",
 	"homeworks.weekTitle"				: "Semaine du [[getFormattedFirstOfWeek(pickedDayOfWeek)]] au [[getFormattedLastOfWeek(pickedDayOfWeek)]]",
 	"homeworks.titlePlaceholder"		: "Matière",
-	"homeworks.newLineTitle"			: "Ajouter une matière"
+	"homeworks.newLineTitle"			: "Ajouter une activité"
 }

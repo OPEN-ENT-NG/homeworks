@@ -30,6 +30,7 @@ function HomeworksController($scope, $rootScope, model, template, route, date){
             $rootScope.notebook.data = {}
             $rootScope.notebook._id  = params.id
             $rootScope.notebook.get(function(){
+				$rootScope.notebook.behaviours('homeworks')
                 $scope.openView('main', 'notebook')
             })
         }

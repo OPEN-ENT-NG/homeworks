@@ -48,6 +48,7 @@ function NotebookCollection(){
 		sync: function(){
 			http().get("homeworks/list").done(function(data){
 				this.load(data)
+				this.all.forEach(function(item){ delete item.data })
 			}.bind(this))
 		},
 		remove: function(){
