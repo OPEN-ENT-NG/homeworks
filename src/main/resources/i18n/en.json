@@ -61,5 +61,8 @@
 	"homeworks.weekTitle"				: "The week of [[getFormattedFirstOfWeek(pickedDayOfWeek)]] to [[getFormattedLastOfWeek(pickedDayOfWeek)]]",
 	"homeworks.titlePlaceholder"		: "Subject",
 	"homeworks.newLineTitle"			: "Add a new subject",
-	"homeworks.backToWeek"				: "Week view"
+	"homeworks.backToWeek"				: "Week view",
+	"homeworks.tooltip.previousWeek"	: "Previous week",
+	"homeworks.tooltip.nextWeek"		: "Next week",
+	"homeworks.tooltip.calendar"		: "Show calendar"
 }

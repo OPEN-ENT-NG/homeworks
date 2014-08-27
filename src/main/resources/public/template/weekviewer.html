@@ -10,9 +10,9 @@
 					<h1 translate content="homeworks.weekTitle"></h1>
 				</div>
 				<div class="floatright">
-					<a ng-click="previousWeek()"><i class="arrow-left"></i></a>
-					<a ng-click="nextWeek()"><i class="arrow-right"></i></a>
-					<date-picker-icon class="floatright" ng-model="pickedDayOfWeek"></date-picker-icon>
+					<a ng-click="previousWeek()"><i class="arrow-left" tooltip="homeworks.tooltip.previousWeek"></i></a>
+					<a ng-click="nextWeek()"><i class="arrow-right" tooltip="homeworks.tooltip.nextWeek"></i></a>
+					<date-picker-icon class="floatright" ng-model="pickedDayOfWeek" tooltip="homeworks.tooltip.calendar"></date-picker-icon>
 				</div>
 			</div>
 			<div id="content">

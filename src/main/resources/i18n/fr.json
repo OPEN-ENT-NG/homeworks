@@ -61,5 +61,8 @@
 	"homeworks.weekTitle"				: "Semaine du [[getFormattedFirstOfWeek(pickedDayOfWeek)]] au [[getFormattedLastOfWeek(pickedDayOfWeek)]]",
 	"homeworks.titlePlaceholder"		: "Matière",
 	"homeworks.newLineTitle"			: "Ajouter une activité",
-	"homeworks.backToWeek"				: "Vue semaine"
+	"homeworks.backToWeek"				: "Vue semaine",
+	"homeworks.tooltip.previousWeek"	: "Semaine précédente",
+	"homeworks.tooltip.nextWeek"		: "Semaine suivante",
+	"homeworks.tooltip.calendar"		: "Afficher le calendrier"
 }
