@@ -271,6 +271,8 @@ function WeekController($scope, $rootScope, date){
 			template.open('notebookView', 'dayviewer')
 	}
 
+	$scope.disableResizableElement = true
+
 	$rootScope.notebook.get(function(){ $scope.$apply() })
 }
 
@@ -316,6 +318,7 @@ function DayController($scope, $rootScope, date){
 			}]
 		})
 	}
+
 	$scope.addLine = function(homeworks){
 		homeworks.entries.push({
 			title:"",
@@ -326,6 +329,11 @@ function DayController($scope, $rootScope, date){
 	$scope.saveChanges = function(item_changed, homeworks){
 		if(item_changed.value)
 			http().putJson("/homeworks/" + $rootScope.notebook._id + "/entries", homeworks)
+	}
+
+	//Remove image resizing
+	if(template.contains('notebookView', 'dayviewer')){
+		$scope.disableResizableElement = true
 	}
 
 }
