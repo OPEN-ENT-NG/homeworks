@@ -6,9 +6,9 @@ var homeworksResources = {
 		right: "fr-wseduc-homeworks-controllers-HomeworksController|updateHomeworks"
 	},
 	manager: {
-		right: "fr-wseduc-homeworks-controllers-HomeworksController|addRights",
+		right: "fr-wseduc-homeworks-controllers-HomeworksController|addRights"
 	}
-}
+};
 
 Behaviours.register('homeworks', {
 	rights: {
@@ -17,11 +17,7 @@ Behaviours.register('homeworks', {
 			create: 'fr.wseduc.homeworks.controllers.HomeworksController|createHomework'
 		}
 	},
-	dependencies: {
-		workflow: {
-			create: 'org.entcore.workspace.service.WorkspaceService|addDocument'
-		}
-	},
+	dependencies: {},
 	resource: function(resource){
 		if(!resource.myRights){
 			resource.myRights = {};
@@ -46,5 +42,20 @@ Behaviours.register('homeworks', {
 	},
 	resourceRights: function(){
 		return ['read', 'contrib', 'manager']
+	},
+	loadResources: function(callback){
+		http().get('/homeworks/list').done(function(homeworks){
+			this.resources = _.map(_.where(homeworks, { trashed: 0 }), function(homework){
+				homework.icon = homework.icon || '/img/illustrations/notebook-default.png';
+				return {
+					title: homework.title,
+					owner: homework.owner,
+					icon: homework.icon,
+					path: '/homeworks#/view-homeworks/' + homework._id,
+					_id: homework._id
+				};
+			});
+			callback(this.resources);
+		}.bind(this));
 	}
 });
