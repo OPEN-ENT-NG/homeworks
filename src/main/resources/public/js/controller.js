@@ -32,7 +32,9 @@ function HomeworksController($scope, $rootScope, model, template, route, date){
             $rootScope.notebook.get(function(){
 				$rootScope.notebook.behaviours('homeworks')
                 $scope.openView('main', 'notebook')
-            })
+            }).error(function(){
+				$scope.openView('main', 'notfound')
+			})
         }
 	})
 
