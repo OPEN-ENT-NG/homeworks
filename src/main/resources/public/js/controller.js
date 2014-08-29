@@ -114,7 +114,7 @@ function FolderController($scope, $rootScope, model, template){
 	//Deep filtering an Object based on another Object properties
 	//Supports "dot notation" for accessing nested objects, ex: ({a {b: 1}} can be filtered using {"a.b": 1})
 	var deepObjectFilter = function(object, filter){
-		for(prop in filter){
+		for(var prop in filter){
 			var splitted_prop 	= prop.split(".")
 			var obj_value 		= object
 			var filter_value 	= filter[prop]
@@ -223,12 +223,12 @@ function NotebookController($scope, template, route, date){
 	$scope.notebookBackground = "white"
 	$scope.backgroundDay = function(day_nb){
 		switch(day_nb){
-			case 0: return "rgb(51, 196, 23)"
-			case 1: return "rgb(174, 0, 189)"
-			case 2: return "rgb(1, 173, 232)"
-			case 3: return "red"
-			case 4: return "orange"
-			case 5: return "yellow"
+			case 0: return "backgroundMonday"
+			case 1: return "backgroundTuesday"
+			case 2: return "backgroundWednesday"
+			case 3: return "backgroundThursday"
+			case 4: return "backgroundFriday"
+			case 5: return "backgroundSaturday"
 		}
 	}
 
