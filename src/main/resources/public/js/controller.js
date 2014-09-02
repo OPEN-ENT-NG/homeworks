@@ -136,7 +136,7 @@ function FolderController($scope, $rootScope, model, template){
 
 	$scope.switchAll = function(){
 		if($scope.select.all){
-			selectMultiple($scope.notebookList.filter(notebookObjectFiltering).filter(function(item){ return item.myRights.contrib !== undefined }))
+			selectMultiple($scope.notebookList.filter(notebookObjectFiltering).filter(function(item){ return item.myRights.manager !== undefined }))
 		}
 		else{
 			$scope.notebookList.deselectAll();

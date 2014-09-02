@@ -9,7 +9,9 @@
 				</div>
 
 			</div>
-			<input type="checkbox" ng-model="notebook.selected" />
+			<behaviour name="manager" resource="notebook">
+				<input type="checkbox" ng-model="notebook.selected" />
+			</behaviour>
 			<legend>
 				<a ng-click="openNotebook(notebook)" class="medium-text">
 					<i ng-if="notebook.shared !== undefined && notebook.shared.length > 0 && notebookList.folder !== 'trash'" class="shared inline"></i>
