@@ -3,7 +3,7 @@
 	"port" : 8024,
 	"app-name" : "Homeworks",
 	"app-address" : "/homeworks",
-	"app-icon" : "homeworks-large",
+	"app-icon" : "cahier-de-texte-large",
 	"mode": "dev",
 	"integration-mode" : "HTTP",
 	"app-registry.port" : 8012,
