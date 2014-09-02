@@ -18,12 +18,8 @@
                     <div ng-repeat="homeworks in parsedData = (notebookData | filter:filterHomeworks | orderBy: 'date')">
                         <div ng-repeat="homework in homeworks.entries" class="homeworksLine">
                             <div class="homeworksSubject">
-                                <div style="display: table; height: 24px; width: 15px; float:left; margin-right: 1px">
-                                    <div style="display: table-cell; vertical-align: middle">
-                                        <a ng-click="deleteLine(homeworks, $index)"><i class="close"></i></a>
-                                    </div>
-                                </div>
-                                <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)" style="width: 175px;"></input>
+                                <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)"></input>
+                                <a ng-click="deleteLine(homeworks, $index)"><i class="close right-magnet" style="height: 24px"></i></a>
                             </div>
                             <div class="homeworksDate">
                                 [[formatDate(homeworks.date)]]
