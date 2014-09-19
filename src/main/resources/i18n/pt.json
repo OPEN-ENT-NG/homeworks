@@ -60,5 +60,9 @@
 	"homeworks.saturday"				: "Sábado",
 	"homeworks.weekTitle"				: "Semana de [[getFormattedFirstOfWeek(pickedDayOfWeek)]] au [[getFormattedLastOfWeek(pickedDayOfWeek)]]",
 	"homeworks.titlePlaceholder"		: "Assunto",
-	"homeworks.newLineTitle"			: "Adicionar um assunto "
+	"homeworks.newLineTitle"			: "Adicionar um assunto ",
+	"homeworks.backToWeek"				: "Semana",
+	"homeworks.tooltip.previousWeek"	: "Semana passada",
+	"homeworks.tooltip.nextWeek"		: "Próxima semana",
+	"homeworks.tooltip.calendar"		: "Ver o calendário"
 }
