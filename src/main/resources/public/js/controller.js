@@ -69,15 +69,15 @@ function FolderController($scope, $rootScope, model, template){
 	$scope.ordering = 'title'
 
 	var DEFAULT_VIEW = function(){
-		if(model.me.workflow.homeworks['create'] !== true)
+		if(model.me.workflow.homeworks.create !== true)
 			$scope.listShared()
 		else
 			$scope.listMine()
 	}
 
-	/////////////////////
-	//Notebook listing //
-	/////////////////////
+	//////////////////////
+	// Notebook listing //
+	//////////////////////
 
 	var refreshListing = function(folder){
 		$scope.select.all = false
@@ -152,9 +152,9 @@ function FolderController($scope, $rootScope, model, template){
 		$scope.openView('main', 'notebook')
 	}
 
-	//////////////////////////////////////
+	/////////////////////////////////////
 	// Notebook creation /modification //
-	//////////////////////////////////////
+	/////////////////////////////////////
 
 	$scope.newNotebook = function(){
 		$scope.notebook = new Notebook()
@@ -326,6 +326,17 @@ function DayController($scope, $rootScope, date){
 			title:"",
 			value:""
 		})
+	}
+
+	$scope.createLine = function(){
+		if($scope.parsedData.length === 0 || $scope.parsedData[0].entries === undefined){
+			$scope.addFirstLine()
+		} else {
+			$scope.parsedData[0].entries.push({
+				title:"",
+				value:""
+			})
+		}
 	}
 
 	$scope.saveChanges = function(item_changed, homeworks){

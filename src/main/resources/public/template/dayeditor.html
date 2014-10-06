@@ -9,8 +9,11 @@
                 <div class="floatleft">
                     <h1>[[formatTitle($root.pickedDay)]]</h1>
                 </div>
+                <button ng-click="createLine()" style="margin-left: 10%">
+                    <i class="add"></i><span translate content="create"></span>
+                </button>
                 <div class="floatright">
-                    <button ng-click="backToWeek()" translate content="homeworks.backToWeek"></button>
+                    <a ng-click="backToWeek()" translate content="homeworks.backToWeek"></a>
                 </div>
             </div>
             <div id="content">
@@ -28,22 +31,9 @@
                                 <html-inline-editor ng-model="homework.value" ng-change="$parent.saveChanges(homework, homeworks)"></html-inline-editor>
                             </div>
                         </div>
-                        <!-- Brand new homework -->
-                        <div ng-click="addLine(homeworks)" style="vertical-align: middle; border-radius: 20px;padding: 5px;text-align: center;background: rgba(200,230,0, 0.1);">
-                            <a style="color:black; font-weight: bold; font-size: 12px; margin-left: 5px">
-                                <i class="add-green" style="vertical-align: text-bottom; float:none; display: inline-block"></i>
-                                [[$parent.newLineTitle]]
-                            </a>
-                        </div>
                     </div>
                     <!-- empty placeholder in case the data list is empty in order not to have a blank space -->
-                    <div ng-show="!parsedData || parsedData.length === 0" style="width: 800px">
-                        <div ng-click="addFirstLine()" style="vertical-align: middle; border-radius: 20px;padding: 5px;text-align: center;background: rgba(200,230,0, 0.1);">
-                            <a style="color:black; font-weight: bold; font-size: 12px; margin-left: 5px">
-                                <i class="add-green" style="vertical-align: text-bottom; float:none; display: inline-block"></i>
-                                [[newLineTitle]]
-                            </a>
-                        </div>
+                    <div ng-show="!parsedData || parsedData.length === 0" style="width: 793px;">
                     </div>
                 </div>
             </div>
