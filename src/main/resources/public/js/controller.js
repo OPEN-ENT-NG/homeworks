@@ -85,7 +85,7 @@ function FolderController($scope, $rootScope, model, template){
 		if(typeof folder === "string")
 			$scope.notebookList.folder = folder
 		if(!template.contains('list', 'table-list') && !template.contains('list', 'icons-list'))
-			$scope.openView('list', 'table-list')
+			$scope.openView('list', 'icons-list')
 	}
 
 		//Owner//
