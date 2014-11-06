@@ -2,6 +2,7 @@ package fr.wseduc.homeworks.controllers;
 
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
+import fr.wseduc.homeworks.Homeworks;
 import fr.wseduc.homeworks.services.HomeworksService;
 import fr.wseduc.homeworks.services.HomeworksServiceMongoImpl;
 import fr.wseduc.rs.*;
@@ -13,6 +14,8 @@ import fr.wseduc.webutils.request.RequestUtils;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
+import org.entcore.common.events.EventStore;
+import org.entcore.common.events.EventStoreFactory;
 import org.vertx.java.core.Handler;
 import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
@@ -25,6 +28,8 @@ public class HomeworksController extends MongoDbControllerHelper {
 	
 	//Computation service
 	private final HomeworksService homeworksService;
+	private EventStore eventStore;
+	private enum HomeworksEvent { ACCESS }
 	
 	//Permissions
 	private static final String 
@@ -41,6 +46,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	public HomeworksController(String collection) {
 		super(collection);
 		homeworksService = new HomeworksServiceMongoImpl(collection);
+		eventStore = EventStoreFactory.getFactory().getEventStore(Homeworks.class.getSimpleName());
 	}
 
 	/**
@@ -51,6 +57,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@SecuredAction(read_only)
 	public void view(HttpServerRequest request) {
 		renderView(request);
+		eventStore.createAndStoreEvent(HomeworksEvent.ACCESS.name(), request);
 	}
 	
 	//////////////
