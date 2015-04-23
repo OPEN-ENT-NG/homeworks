@@ -1,0 +1,17 @@
+    {
+          "name": "fr.wseduc~homeworks~0.3-SNAPSHOT",
+          "config": {
+            "main" : "fr.wseduc.homeworks.Homeworks",
+            "port" : 8024,
+            "app-name" : "Cahier de texte",
+            "app-address" : "/homeworks",
+            "app-icon" : "cahier-de-texte-large",
+            "app-displayName": "homeworks",
+            "ssl" : $ssl,
+            "integration-mode" : "HTTP",
+            "app-registry.port" : 8012,
+            "auto-redeploy": false,
+            "mode" : "${mode}",
+            "entcore.port" : 8009
+          }
+    }
