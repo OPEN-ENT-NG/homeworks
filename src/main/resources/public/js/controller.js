@@ -18,7 +18,8 @@ routes.define(function($routeProvider){
 **/
 function HomeworksController($scope, $rootScope, model, template, route, date){
 
-	$scope.template = template
+	$scope.template = template;
+	$scope.display = {};
 
 	route({
 		defaultView: function(){
@@ -44,9 +45,9 @@ function HomeworksController($scope, $rootScope, model, template, route, date){
 
 	$scope.openView = function(container, view){
 		if(container === "lightbox")
-			ui.showLightbox()
+			$scope.display.lightbox = true;
 		else
-			ui.hideLightbox()
+			$scope.display.lightbox = false;
 		template.open(container, view)
 	}
 
