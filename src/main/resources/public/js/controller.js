@@ -40,7 +40,7 @@ function HomeworksController($scope, $rootScope, model, template, route, date){
 	})
 
 	$rootScope.longDate = function(dateStr){
-		return date.create(dateStr.split(' ')[0]).format('DD MMMM YYYY')
+		return date.create(dateStr).format('DD MMMM YYYY')
 	}
 
 	$scope.openView = function(container, view){
