@@ -54,18 +54,26 @@
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" translate content="edit" ng-if="notebookList.selection().length === 1 && notebookList.folder !== 'trash'" ng-click="editInfos()"/>
+					<button class="cell" ng-if="notebookList.selection().length === 1 && notebookList.folder !== 'trash'" ng-click="editInfos()">
+						<i18n>properties</i18n>
+					</button>
 				</behaviour>
 				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" translate content="share" ng-if="notebookList.folder === 'mine' || notebookList.folder === 'shared'" ng-click="shareNotebook()"/>
+					<button class="cell" ng-if="notebookList.folder === 'mine' || notebookList.folder === 'shared'" ng-click="shareNotebook()">
+						<i18n>share</i18n>
+					</button>
 				</behaviour>
 				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" translate content="restore" ng-if="notebookList.folder === 'trash'" ng-click="notebookList.restore()"/>
+					<button class="cell" ng-if="notebookList.folder === 'trash'" ng-click="notebookList.restore()">
+						<i18n>restore</i18n>
+					</button>
 				</behaviour>
 				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" translate content="remove" ng-click="removeNotebooks()"/>
+					<button class="cell" ng-click="removeNotebooks()">
+						<i18n>remove</i18n>
+					</button>
 				</behaviour>
+			</div>
 		</div>
 	</section>
 
-</div class="row">
