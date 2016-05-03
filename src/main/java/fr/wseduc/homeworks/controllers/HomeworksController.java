@@ -25,20 +25,20 @@ import org.vertx.java.core.json.JsonObject;
  * Vert.x back end controller for the [Homework notebooks] application.
  */
 public class HomeworksController extends MongoDbControllerHelper {
-	
+
 	//Computation service
 	private final HomeworksService homeworksService;
 	private EventStore eventStore;
 	private enum HomeworksEvent { ACCESS }
-	
+
 	//Permissions
-	private static final String 
+	private static final String
 		read_only 			= "homeworks.view",
 		modify 				= "homeworks.create",
 		manage_ressource	= "homeworks.manager",
 		contrib_ressource	= "homeworks.contrib",
 		view_ressource		= "homeworks.read";
-			
+
 	/**
 	 * Creates a new homeworks controller.
 	 * @param collection Name of the collection stored in the mongoDB database.
@@ -59,7 +59,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 		renderView(request);
 		eventStore.createAndStoreEvent(HomeworksEvent.ACCESS.name(), request);
 	}
-	
+
 	//////////////
 	//// CRUD ////
 	//////////////
@@ -83,7 +83,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 			}
 		});
 	}
-	
+
 	/**
 	 * Returns the data associated with a notebook.
 	 * @param request Incoming request containing the notebook id.
@@ -93,7 +93,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	public void getHomework(final HttpServerRequest request) {
 		homeworksService.getHomework(request.params().get("id"), defaultResponseHandler(request));
 	}
-	
+
 	/**
 	 * Lists every homework notebook associated with the user.
 	 * @param request Incoming request
@@ -110,7 +110,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 			}
 		});
 	}
-	
+
 	/**
 	 * Updates a single homework notebook given its id, and new values for the title / thumbnail.
 	 * @param request Incoming request
@@ -124,7 +124,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 			}
 		});
 	}
-	
+
 	/**
 	 * Deletes a single homework notebook based on its id.
 	 * @param request Incoming request
@@ -134,11 +134,11 @@ public class HomeworksController extends MongoDbControllerHelper {
 	public void deleteHomeworks(final HttpServerRequest request) {
 		homeworksService.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
 	}
-	
+
 	///////////////////
 	//// TRASH BIN ////
 	///////////////////
-	
+
 	/**
 	 * Puts a notebook into the trash bin.
 	 * @param request Client request containing the id of the notebook.
@@ -149,7 +149,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 		final String id = request.params().get("id");
 		homeworksService.trashHomework(id, defaultResponseHandler(request));
 	}
-	
+
 	/**
 	 * Recovers a notebook from the trash bin.
 	 * @param request Client request containing the id of the notebook.
@@ -160,11 +160,11 @@ public class HomeworksController extends MongoDbControllerHelper {
 		final String id = request.params().get("id");
 		homeworksService.recoverHomework(id, defaultResponseHandler(request));
 	}
-	
+
 	/////////////////
 	//// SHARING ////
 	/////////////////
-	
+
 	/**
 	 * Lists sharing rights.
 	 * @param request Client request containing the id of the notebook.
@@ -174,7 +174,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	public void listRights(final HttpServerRequest request) {
 		super.shareJson(request, false);
 	}
-	
+
 	/**
 	 * Adds sharing rights.
 	 * @param request Client request containing the id of the notebook.
@@ -182,9 +182,25 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/share/json/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void addRights(final HttpServerRequest request) {
-		super.shareJsonSubmit(request, "notify-share.html", false);
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(UserInfos user) {
+				if(user == null){
+					badRequest(request);
+					return;
+				}
+
+				JsonObject params = new JsonObject()
+						.putString("uri", container.config().getString("host", "http://localhost:8090") +
+								"/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+						.putString("username", user.getUsername())
+						.putString("resourceUri", container.config().getString("host", "http://localhost:8090") +
+								pathPrefix + "#/view-homeworks/" + request.params().get("id"));
+
+				shareJsonSubmit(request, "homeworks.share", false, params, null);
+			}
+		});
 	}
-	
+
 	/**
 	 * Drops sharing rights.
 	 * @param request Client request containing the id of the notebook.
@@ -194,11 +210,11 @@ public class HomeworksController extends MongoDbControllerHelper {
 	public void dropRights(final HttpServerRequest request) {
 		super.removeShare(request, false);
 	}
-	
+
 	/////////////////
 	//// ENTRIES ////
 	/////////////////
-	
+
 	/**
 	 * Given a list of entries (homeworks with a title and a body), creates them or replaces the current value at a given date.
 	 * @param request Request containing the notebook id.
