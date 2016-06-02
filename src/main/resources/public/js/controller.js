@@ -236,6 +236,10 @@ function NotebookController($scope, template, route, date){
 			case 5: return "backgroundSaturday"
 		}
 	}
+    $scope.translateWeekDay = function(day_nb){
+        day = date.create($scope.pickedDayOfWeek).startOf('week').weekday(day_nb)
+        return day.format('dddd')
+    }
 
 	template.open('notebookView', 'weekviewer')
 }
