@@ -94,10 +94,10 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		super.delete(id, handler);
 	}
 
-	public void updateEntries(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
-		String date = data.getString("date");
-		ArrayList<String> dateArray = new ArrayList<String>();
-		ArrayList<DBObject> entriesArray = new ArrayList<DBObject>();
+	public void updateEntries(final String id, final JsonObject data, final Handler<Either<String, JsonObject>> handler) {
+		final String date = data.getString("date");
+		final ArrayList<String> dateArray = new ArrayList<String>();
+		final ArrayList<DBObject> entriesArray = new ArrayList<DBObject>();
 
 		dateArray.add(date);
 		for(Object obj : data.getArray("entries")) {
@@ -106,25 +106,36 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 		//1st request to initialize the object within the "data" array if the date key is not present
 
-		QueryBuilder criteriaBuilder = new QueryBuilder();
+		final QueryBuilder criteriaBuilder = new QueryBuilder();
 		criteriaBuilder.put("_id").is(id);
 		criteriaBuilder.put("data.date").notIn(dateArray);
 
-		QueryBuilder entry_query = QueryBuilder.start().put("date").is(date).put("entries").is(new ArrayList<String>());
-		QueryBuilder modifierBuilder = new QueryBuilder().put("$addToSet").is(QueryBuilder.start().put("data").is(entry_query.get()).get());
+		final QueryBuilder entry_query = QueryBuilder.start().put("date").is(date).put("entries").is(new ArrayList<String>());
+		final MongoUpdateBuilder modifierBuilder = new MongoUpdateBuilder();
+		modifierBuilder
+			.set("entriedModified", MongoDb.now())
+			.addToSet("data", MongoQueryBuilder.build(entry_query));
 
-		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), MongoQueryBuilder.build(modifierBuilder));
+		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifierBuilder.build(),
+				MongoDbResult.validResultHandler(new Handler<Either<String,JsonObject>>() {
+			public void handle(Either<String, JsonObject> event) {
+				if(event.isLeft()){
+					handler.handle(event);
+					return;
+				}
 
-		//2nd request to update the entries
+				//2nd request to update the entries
 
-		criteriaBuilder = new QueryBuilder();
-		criteriaBuilder.put("_id").is(id);
-		criteriaBuilder.put("data.date").is(date);
+				QueryBuilder criteriaBuilder = new QueryBuilder();
+				criteriaBuilder.put("_id").is(id);
+				criteriaBuilder.put("data.date").is(date);
 
-		modifierBuilder = new QueryBuilder();
-		modifierBuilder.put("$set").is(QueryBuilder.start().put("data.$.entries").is(entriesArray).get());
+				QueryBuilder modifierBuilder = new QueryBuilder();
+				modifierBuilder.put("$set").is(QueryBuilder.start().put("data.$.entries").is(entriesArray).get());
 
-		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), MongoQueryBuilder.build(modifierBuilder), MongoDbResult.validResultHandler(handler));
+				mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), MongoQueryBuilder.build(modifierBuilder), MongoDbResult.validResultHandler(handler));
+			}
+		}));
 	}
 
 }

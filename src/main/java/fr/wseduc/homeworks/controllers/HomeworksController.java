@@ -2,9 +2,17 @@ package fr.wseduc.homeworks.controllers;
 
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import fr.wseduc.homeworks.Homeworks;
 import fr.wseduc.homeworks.services.HomeworksService;
 import fr.wseduc.homeworks.services.HomeworksServiceMongoImpl;
+import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.rs.*;
 import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
@@ -17,6 +25,7 @@ import org.entcore.common.user.UserUtils;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.vertx.java.core.Handler;
+import org.vertx.java.core.VoidHandler;
 import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
@@ -222,10 +231,104 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/:id/entries")
 	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void modifyEntries(final HttpServerRequest request) {
-		RequestUtils.bodyToJson(request, pathPrefix + "entries", new Handler<JsonObject>() {
-			public void handle(JsonObject data) {
-				homeworksService.updateEntries(request.params().get("id"), data, defaultResponseHandler(request));
+		final String homeworkId = request.params().get("id");
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if(user == null){
+					badRequest(request);
+					return;
+				}
+
+				RequestUtils.bodyToJson(request, pathPrefix + "entries", new Handler<JsonObject>() {
+					public void handle(final JsonObject data) {
+						homeworksService.getHomework(homeworkId, new Handler<Either<String,JsonObject>>() {
+							public void handle(Either<String, JsonObject> event) {
+								if(event.isLeft()){
+									defaultResponseHandler(request).handle(event);;
+									return;
+								}
+
+								final JsonObject homework = event.right().getValue();
+								final Date lastUpdate = MongoDb.parseIsoDate(homework.getObject("entriedModified",
+										new JsonObject().putNumber("$date", 0l)));
+
+								final Calendar lastUpdateCal = Calendar.getInstance();
+								lastUpdateCal.setTime(lastUpdate);
+
+								final Calendar today = Calendar.getInstance();
+								today.set(Calendar.HOUR_OF_DAY, 0);
+								today.set(Calendar.MINUTE, 0);
+								today.set(Calendar.SECOND, 0);
+								today.set(Calendar.MILLISECOND, 0);
+
+								final boolean doNotify = lastUpdateCal.before(today);
+
+								homeworksService.updateEntries(homeworkId, data, new Handler<Either<String,JsonObject>>() {
+									public void handle(Either<String, JsonObject> event) {
+										if(event.isRight() && doNotify){
+											JsonArray sharedArray = homework.getArray("shared", new JsonArray());
+
+											final List<String> recipients = new ArrayList<>();
+											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
+
+											final JsonObject params = new JsonObject()
+												.putString("resourceUri", container.config().getString("host", "http://localhost:8090") +
+														pathPrefix + "#/view-homeworks/" + homework.getString("_id", ""))
+												.putString("resourceName", homework.getString("name", ""));
+
+											final VoidHandler finalHandler = new VoidHandler() {
+												protected void handle() {
+													if (remaining.decrementAndGet() < 1) {
+														notification.notifyTimeline(
+															request,
+															"homeworks.entries.modified",
+															user,
+															recipients,
+															homework.getString("_id", ""),
+															params);
+													}
+												}
+											};
+
+											for (Object j : sharedArray) {
+												JsonObject json = (JsonObject) j;
+												String userId = json.getString("userId");
+												if (userId != null) {
+													recipients.add(userId);
+													finalHandler.handle(null);
+												} else {
+													String groupId = json.getString("groupId");
+													if (groupId != null) {
+														UserUtils.findUsersInProfilsGroups(groupId, eb, user.getUserId(), false, new Handler<JsonArray>() {
+															@Override
+															public void handle(JsonArray event) {
+																if (event != null) {
+																	for (Object o : event) {
+																		if (!(o instanceof JsonObject)) continue;
+																		JsonObject j = (JsonObject) o;
+																		String id = j.getString("id");
+																		recipients.add(id);
+																	}
+																}
+																finalHandler.handle(null);
+															}
+														});
+													} else {
+														finalHandler.handle(null);
+													}
+												}
+											}
+										}
+
+										defaultResponseHandler(request).handle(event);
+									}
+								});
+							}
+						});
+					}
+				});
 			}
 		});
+
 	}
 }
