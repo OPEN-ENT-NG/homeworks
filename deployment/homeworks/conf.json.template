@@ -2,7 +2,7 @@
           "name": "fr.wseduc~homeworks~0.5-SNAPSHOT",
           "config": {
             "main" : "fr.wseduc.homeworks.Homeworks",
-            "port" : 8024,
+            "port" : 8224,
             "app-name" : "Cahier de texte",
             "app-address" : "/homeworks",
             "app-icon" : "cahier-de-texte-large",

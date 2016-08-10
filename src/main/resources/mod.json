@@ -1,6 +1,6 @@
 {
 	"main" : "fr.wseduc.homeworks.Homeworks",
-	"port" : 8024,
+	"port" : 8224,
 	"app-name" : "Homeworks",
 	"app-address" : "/homeworks",
 	"app-icon" : "cahier-de-texte-large",
