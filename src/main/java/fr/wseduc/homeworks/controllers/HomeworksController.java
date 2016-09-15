@@ -199,11 +199,9 @@ public class HomeworksController extends MongoDbControllerHelper {
 				}
 
 				JsonObject params = new JsonObject()
-						.putString("uri", getScheme(request) + "://" + getHost(request) +
-								"/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+						.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
 						.putString("username", user.getUsername())
-						.putString("resourceUri", getScheme(request) + "://" + getHost(request) +
-								pathPrefix + "#/view-homeworks/" + request.params().get("id"));
+						.putString("resourceUri", pathPrefix + "#/view-homeworks/" + request.params().get("id"));
 
 				shareJsonSubmit(request, "homeworks.share", false, params, null);
 			}
@@ -272,8 +270,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
 
 											final JsonObject params = new JsonObject()
-												.putString("resourceUri", getScheme(request) + "://" + getHost(request) +
-														pathPrefix + "#/view-homeworks/" + homework.getString("_id", ""))
+												.putString("resourceUri", pathPrefix + "#/view-homeworks/" + homework.getString("_id", ""))
 												.putString("resourceName", homework.getString("name", ""));
 
 											final VoidHandler finalHandler = new VoidHandler() {
