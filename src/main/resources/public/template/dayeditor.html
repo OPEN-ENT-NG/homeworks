@@ -21,14 +21,14 @@
                     <div ng-repeat="homeworks in parsedData = (notebookData | filter:filterHomeworks | orderBy: 'date')">
                         <div ng-repeat="homework in homeworks.entries" class="homeworksLine">
                             <div class="homeworksSubject">
-                                <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)"></input>
+                                <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)"/>
                                 <a ng-click="deleteLine(homeworks, $index)"><i class="close right-magnet" style="height: 24px"></i></a>
                             </div>
                             <div class="homeworksDate">
                                 [[formatDate(homeworks.date)]]
                             </div>
                             <div class="homeworksContent editor-media">
-                                <editor inline ng-model="homework.value" ng-change="saveChanges(homework, homeworks)"></editor>
+                                <editor inline ng-model="homework.value" ng-init="setEditorBlur($index, homework, homeworks)"></editor>
                             </div>
                         </div>
                     </div>
