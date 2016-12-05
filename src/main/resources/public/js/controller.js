@@ -358,10 +358,4 @@ function DayController($scope, $rootScope, date){
 		$scope.disableResizableElement = true
 	}
 
-    $scope.setEditorBlur = function(index, homework, homeworks){
-        $('editor div[contenteditable]').eq(index).on('blur', function(){
-            $scope.saveChanges(homework, homeworks)
-        })
-    }
-
 }
