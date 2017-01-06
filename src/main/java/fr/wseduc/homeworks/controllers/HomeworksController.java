@@ -242,12 +242,12 @@ public class HomeworksController extends MongoDbControllerHelper {
 						homeworksService.getHomework(homeworkId, new Handler<Either<String,JsonObject>>() {
 							public void handle(Either<String, JsonObject> event) {
 								if(event.isLeft()){
-									defaultResponseHandler(request).handle(event);;
+									defaultResponseHandler(request).handle(event);
 									return;
 								}
 
 								final JsonObject homework = event.right().getValue();
-								final Date lastUpdate = MongoDb.parseIsoDate(homework.getObject("entriedModified",
+								final Date lastUpdate = MongoDb.parseIsoDate(homework.getObject("entriesModified",
 										new JsonObject().putNumber("$date", 0l)));
 
 								final Calendar lastUpdateCal = Calendar.getInstance();

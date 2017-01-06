@@ -12,7 +12,6 @@ import org.vertx.java.core.json.JsonObject;
 
 import com.mongodb.DBObject;
 import com.mongodb.QueryBuilder;
-import com.mongodb.util.JSON;
 
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
@@ -97,12 +96,8 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	public void updateEntries(final String id, final JsonObject data, final Handler<Either<String, JsonObject>> handler) {
 		final String date = data.getString("date");
 		final ArrayList<String> dateArray = new ArrayList<String>();
-		final ArrayList<DBObject> entriesArray = new ArrayList<DBObject>();
-
+		final JsonArray entriesArray = data.getArray("entries");
 		dateArray.add(date);
-		for(Object obj : data.getArray("entries")) {
-			entriesArray.add((DBObject) JSON.parse(obj.toString()));
-		}
 
 		//1st request to initialize the object within the "data" array if the date key is not present
 
@@ -112,9 +107,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 		final QueryBuilder entry_query = QueryBuilder.start().put("date").is(date).put("entries").is(new ArrayList<String>());
 		final MongoUpdateBuilder modifierBuilder = new MongoUpdateBuilder();
-		modifierBuilder
-			.set("entriedModified", MongoDb.now())
-			.addToSet("data", MongoQueryBuilder.build(entry_query));
+		modifierBuilder.addToSet("data", MongoQueryBuilder.build(entry_query));
 
 		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifierBuilder.build(),
 				MongoDbResult.validResultHandler(new Handler<Either<String,JsonObject>>() {
@@ -130,10 +123,13 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 				criteriaBuilder.put("_id").is(id);
 				criteriaBuilder.put("data.date").is(date);
 
-				QueryBuilder modifierBuilder = new QueryBuilder();
-				modifierBuilder.put("$set").is(QueryBuilder.start().put("data.$.entries").is(entriesArray).get());
+				JsonObject modifier = new JsonObject();
+				modifier
+					.putObject("$set", new JsonObject()
+						.putArray("data.$.entries", entriesArray)
+						.putObject("entriesModified", MongoDb.now()));
 
-				mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), MongoQueryBuilder.build(modifierBuilder), MongoDbResult.validResultHandler(handler));
+				mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifier, MongoDbResult.validResultHandler(handler));
 			}
 		}));
 	}
