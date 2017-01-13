@@ -265,6 +265,10 @@ public class HomeworksController extends MongoDbControllerHelper {
 									public void handle(Either<String, JsonObject> event) {
 										if(event.isRight() && doNotify){
 											JsonArray sharedArray = homework.getArray("shared", new JsonArray());
+											final String owner = homework.getObject("owner", new JsonObject()).getString("userId", "");
+											if(!owner.equals(user.getUserId())){
+												sharedArray.add(new JsonObject().putString("userId", owner));
+											}
 
 											final List<String> recipients = new ArrayList<>();
 											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
