@@ -22,7 +22,7 @@
                         <div ng-repeat="homework in homeworks.entries" class="homeworksLine">
                             <div class="homeworksSubject">
                                 <input type="text" ng-model="homework.title" placeholder="[[$parent.placeholderTitle]]" complete-change="$parent.saveChanges(homework, homeworks)"/>
-                                <a ng-click="deleteLine(homeworks, $index)"><i class="close right-magnet" style="height: 24px"></i></a>
+                                <a ng-click="homework.showConfirmRemove = true"><i class="close right-magnet" style="height: 24px"></i></a>
                             </div>
                             <div class="homeworksDate">
                                 [[formatDate(homeworks.date)]]
@@ -30,6 +30,14 @@
                             <div class="homeworksContent editor-media">
                                 <editor inline ng-model="homework.value" on-change="saveChanges(homework, homeworks)"></editor>
                             </div>
+                            <lightbox show="homework.showConfirmRemove" on-close="homework.showConfirmRemove = false">
+                                <h2><i18n>remove</i18n></h2>
+                                <p><i18n>homeworks.remove.confirm</i18n></p>
+                                <div class="row">
+                                    <button class="right-magnet" ng-click="deleteLine(homeworks, $index)"><i18n>remove</i18n></button>
+                                    <button type="button" class="right-magnet cancel" ng-click="homework.showConfirmRemove = false;"><i18n>cancel</i18n></button>
+                                </div>
+                            </lightbox>
                         </div>
                     </div>
                     <!-- empty placeholder in case the data list is empty in order not to have a blank space -->

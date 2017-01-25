@@ -51,6 +51,7 @@
     "homeworks.tuesday": "Mardi",
     "homeworks.wednesday": "Mercredi",
     "homeworks.weekTitle": "Semaine du [[getFormattedFirstOfWeek(pickedDayOfWeek)]] au [[getFormattedLastOfWeek(pickedDayOfWeek)]]",
+    "homeworks.remove.confirm": "Confirmez-vous la suppression de cette activité ?",
     "import.file": "Importer",
     "loading": "Chargement",
     "root": "Racine",
