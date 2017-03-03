@@ -1,0 +1,57 @@
+<section class="notebook" ng-controller="DayController">
+    <div id="header">
+        <h2>[[notebook.current.title]]</h2>
+        <em><i18n>homeworks.infos</i18n></em>
+    </div>
+    <div id="book_wrapper">
+        <div id="book" ng-class="display.background">
+            <div id="topbar">
+                <div class="floatleft">
+                    <h1>[[formatTitle(display.pickedDay)]]</h1>
+                </div>
+                <button ng-click="createLine()" style="margin-left: 10%">
+                    <i class="add"></i><i18n>create</i18n>
+                </button>
+                <div class="floatright">
+                    <a ng-click="backToWeek()"><i18n>homeworks.backToWeek</i18n></a>
+                </div>
+            </div>
+            <div id="content">
+                <div class="homeworksTable">
+                    <div ng-repeat="homework in notebook.day.entries" class="homeworksLine">
+                        <div class="homeworksSubject">
+                            <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges(homework, homeworks)"/>
+                            <a ng-click="lightboxes.showConfirmRemove = true"><i class="close right-magnet"></i></a>
+                        </div>
+                        <div class="homeworksDate">
+                            [[formatDate(notebook.day.date)]]
+                        </div>
+                        <div class="homeworksContent editor-media">
+                            <editor inline ng-model="homework.value" on-change="saveChanges()"></editor>
+                        </div>
+                        <lightbox show="lightboxes.showConfirmRemove">
+                            <h2><i18n>remove</i18n></h2>
+                            <p><i18n>homeworks.remove.confirm</i18n></p>
+                            <div class="row">
+                                <button class="right-magnet" ng-click="deleteLine($index)">
+                                    <i18n>remove</i18n>
+                                </button>
+                                <button type="button" class="right-magnet cancel" ng-click="lightboxes.showConfirmRemove = false;">
+                                    <i18n>cancel</i18n>
+                                </button>
+                            </div>
+                        </lightbox>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="side">
+            <div class="day" id="monday" ng-click="viewDay(0)"><div class="rotated"><a>[[translateWeekDay(0)]]</a></div></div>
+            <div class="day" id="tuesday" ng-click="viewDay(1)"><div class="rotated"><a>[[translateWeekDay(1)]]</a></div></div>
+            <div class="day" id="wednesday" ng-click="viewDay(2)"><div class="rotated"><a>[[translateWeekDay(2)]]</a></div></div>
+            <div class="day" id="thursday" ng-click="viewDay(3)"><div class="rotated"><a>[[translateWeekDay(3)]]</a></div></div>
+            <div class="day" id="friday" ng-click="viewDay(4)"><div class="rotated"><a>[[translateWeekDay(4)]]</a></div></div>
+            <div class="day" id="saturday" ng-click="viewDay(5)"><div class="rotated"><a>[[translateWeekDay(5)]]</a></div></div>
+        </div>
+    </div>
+</section>

@@ -1,21 +1,21 @@
 <div class="row" ng-controller="FolderController">
 	<div class="row">
 		<h1 class="four cell" data-reload>
-			<a><i class="homeworks"></i><span translate content="homeworks.title"></span></a>
+			<a><i class="homeworks"></i><i18n>homeworks.title</i18n></a>
 		</h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
 				<button workflow="homeworks.create" workflow="homeworks.create" ng-click="newNotebook()">
-					<i class="add"></i><span translate content="create"></span>
+					<i class="add"></i><i18n>create</i18n>
 				</button>
 			</div>
-			<div class="display-buttons" ng-if="template.contains('list', 'table-list') || template.contains('list', 'icons-list')">
+			<div class="display-buttons" ng-if="template.contains('library/list', 'library/table-list') || template.contains('library/list', 'library/icons-list')">
 				<i class="show-list"
-				   ng-class="{ selected: template.contains('list', 'table-list') }"
-				   ng-click="openView('list', 'table-list')"></i>
+				   ng-class="{ selected: template.contains('library/list', 'library/table-list') }"
+				   ng-click="template.open('library/list', 'library/table-list')"></i>
 				<i class="show-icons"
-				   ng-class="{ selected: template.contains('list', 'icons-list') }"
-				   ng-click="openView('list', 'icons-list')"></i>
+				   ng-class="{ selected: template.contains('library/list', 'library/icons-list') }"
+				   ng-click="template.open('library/list', 'library/icons-list')"></i>
 			</div>
 		</nav>
 	</div>
@@ -27,53 +27,34 @@
 					<li>
 						<a workflow="homeworks.create"
 						   ng-click="listMine()"
-						   translate content="homeworks.mine"
-						   ng-class="{ selected: notebookList.folder === 'mine' }"/>
+						   ng-class="{ selected: notebook.list.folder === 'mine' }">
+						   <i18n>homeworks.mine</i18n>
+						</a>
 					</li>
 					<li>
 						<a ng-click="listShared()"
-						   translate content="homeworks.shared"
-						   ng-class="{ selected: notebookList.folder === 'shared' }"/>
+						   ng-class="{ selected: notebook.list.folder === 'shared' }">
+						   <i18n>homeworks.shared</i18n>
+						</a>
 					</li>
 					<li>
-						<a workflow="homeworks.create"
-						   ng-click="listDeleted()"
-						   translate content="homeworks.trash"
-						   ng-class="{ selected: notebookList.folder === 'trash' }"/>
+						<a ng-click="listDeleted()"
+						   ng-class="{ selected: notebook.list.folder === 'trash' }">
+						   <i18n>homeworks.trash</i18n>
+						</a>
 					</li>
 				</ul>
 			</nav>
 		</section>
 		<section class="eight cell">
-			<div ng-include="template.containers.list" class="row"></div>
+			<container template="library/list" class="row"></container>
 		</section>
-
 	</div>
 
-	<section class="toggle-buttons" ng-class="{ hide: notebookList.selection().length === 0 }">
-		<div class="toggle block-container">
-			<div class="row">
-				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" ng-if="notebookList.selection().length === 1 && notebookList.folder !== 'trash'" ng-click="editInfos()">
-						<i18n>properties</i18n>
-					</button>
-				</behaviour>
-				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" ng-if="notebookList.folder === 'mine' || notebookList.folder === 'shared'" ng-click="shareNotebook()">
-						<i18n>share</i18n>
-					</button>
-				</behaviour>
-				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" ng-if="notebookList.folder === 'trash'" ng-click="notebookList.restore()">
-						<i18n>restore</i18n>
-					</button>
-				</behaviour>
-				<behaviour name="manager" resource="notebookList.selection()">
-					<button class="cell" ng-click="removeNotebooks()">
-						<i18n>remove</i18n>
-					</button>
-				</behaviour>
-			</div>
-		</div>
-	</section>
+	<lightbox show="lightboxes.share">
+		<share-panel resources="notebook.list.notebooks.selected"></share-panel>
+	</lightbox>
 
+	<container template="library/toaster"></container>
+
+</div>

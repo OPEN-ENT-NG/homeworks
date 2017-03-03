@@ -1,7 +1,7 @@
 <article class="icons-view">
 	<header>&nbsp;</header>
 	<div class="icons-view">
-		<div ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true" class="element reduce-block-six" ng-class="{ selected: notebook.selected }">
+		<div ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true" class="element reduce-block-six" ng-class="{ selected: notebook.selected }">
 			<div ng-click="openNotebook(notebook)" class="img container">
 				<div>
                     <img class="twelve" skin-src="/img/illustrations/notebook-default.png" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>
@@ -9,9 +9,9 @@
 				</div>
 
 			</div>
-			<behaviour name="manager" resource="notebook">
+			<resources-right name="manager" resource="notebook">
 				<check-tool ng-model="notebook.selected" ng-click="$event.stopPropagation()" ></check-tool>
-			</behaviour>
+			</resources-right>
 			<i ng-if="notebook.shared !== undefined && notebook.shared.length > 0 && notebookList.folder !== 'trash'" class="shared inline"></i>
 			<legend>
 				<a ng-click="openNotebook(notebook)" class="medium-text">
@@ -19,8 +19,6 @@
 				</a>
 				<a href="/userbook/annuaire#[[notebook.owner.userId]]"><strong class="small-text">[[notebook.owner.displayName]]</strong></a>
 			</legend>
-
 		</div>
-		<div class="clear"></div>
 	</div>
 </article>

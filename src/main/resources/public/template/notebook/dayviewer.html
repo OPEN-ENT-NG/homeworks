@@ -1,33 +1,28 @@
 <section class="notebook" ng-controller="DayController">
     <div id="header">
-        <h2>[[notebook.title]]</h2>
+        <h2>[[notebook.current.title]]</h2>
         <em translate content="homeworks.infos"></em>
     </div>
     <div id="book_wrapper">
-        <div id="book" ng-class="notebookBackground">
+        <div id="book" ng-class="display.background">
             <div id="topbar">
                 <div class="floatleft">
-                    <h1>[[formatTitle($root.pickedDay)]]</h1>
+                    <h1>[[formatTitle(display.pickedDay)]]</h1>
                 </div>
                 <div class="floatright">
-                    <a ng-click="backToWeek()" translate content="homeworks.backToWeek"></a>
+                    <a ng-click="backToWeek()"><i18n>homeworks.backToWeek</i18n></a>
                 </div>
             </div>
             <div id="content">
                 <div class="homeworksTable">
-                    <div ng-repeat="homeworks in parsedData = (notebookData | filter:filterHomeworks | orderBy: 'date')">
-                        <div ng-repeat="homework in homeworks.entries" class="homeworksLine">
-                            <div class="homeworksSubject">
-                                [[homework.title]]
-                            </div>
-                            <div class="homeworksDate">
-                                [[formatDate(homeworks.date)]]
-                            </div>
-                            <div class="homeworksContent" bind-html="homework.value"></div>
+                    <div ng-repeat="entry in notebook.day.entries" class="homeworksLine">
+                        <div class="homeworksSubject">
+                            [[entry.title]]
                         </div>
-                    </div>
-                    <div ng-show="!parsedData || parsedData.length === 0" style="width: 793px;">
-                        <!-- empty placeholder in case the data list is empty in order not to have a blank space -->
+                        <div class="homeworksDate">
+                            [[formatDate(entry.date)]]
+                        </div>
+                        <div class="homeworksContent" bind-html="entry.value"></div>
                     </div>
                 </div>
             </div>

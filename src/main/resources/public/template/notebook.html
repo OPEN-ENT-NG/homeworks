@@ -1,8 +1,7 @@
 <h1 data-reload>
-    <a><i class="homeworks"></i><span translate content="homeworks.title"></span></a>
+    <a><i class="homeworks"></i><i18n>homeworks.title</i18n></a>
 </h1>
 
 <article ng-controller="NotebookController" class="twelve cell wrapper">
-	<div ng-include="template.containers.notebookView" class="reduce-block-six twelve cell"></div>
-	<div class="row"></div>
+	<container template="notebook/main" class="reduce-block-six twelve cell"></container>
 </article>

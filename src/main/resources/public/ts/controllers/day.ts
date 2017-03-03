@@ -1,0 +1,39 @@
+import { idiom, ng } from 'entcore';
+import { moment } from 'entcore/libs/moment/moment';
+import { Notebook } from '../model';
+
+export const dayController = ng.controller('DayController', ['$scope', ($scope) => {
+	$scope.formatTitle = dt => moment(dt).format('dddd LL');
+	$scope.newLineTitle = idiom.translate('homeworks.newLineTitle');
+	$scope.display.background = $scope.backgroundDay(moment($scope.display.pickedDay).weekday());
+
+	$scope.viewDay = function(day_nb){
+		$scope.display.background = $scope.backgroundDay(day_nb);
+		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
+		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
+	};
+
+	$scope.backToWeek = () => {
+		$scope.template.open('notebook/main', 'notebook/weekviewer');
+	};
+
+	$scope.deleteLine = async (index) => {
+		const notebook: Notebook = $scope.notebook.current;
+        notebook.deleteLine($scope.notebook.day, index);
+	};
+
+	$scope.createLine = () => {
+		if(!$scope.notebook.day){
+			$scope.notebook.day = $scope.notebook.current.addDay($scope.display.pickedDay);
+		} else {
+			$scope.notebook.day.entries.push({
+				title: "",
+				value: ""
+			});
+		}
+	};
+
+	$scope.saveChanges = async () =>{
+		await $scope.notebook.current.saveEntries($scope.notebook.day);
+	};
+}]);

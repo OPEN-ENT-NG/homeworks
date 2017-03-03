@@ -18,11 +18,11 @@
     		</tr>
 		</thead>
 		<tbody>
-    		<tr ng-repeat="notebook in notebookList.all | filter:filterNotebooks:true | orderBy:ordering" ng-class="{ checked: notebook.selected }">
+    		<tr ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true | orderBy:ordering" ng-class="{ checked: notebook.selected }">
     			<td class="icon">
-					<behaviour name="manager" resource="notebook">
+					<resource-right name="manager" resource="notebook">
 						<input type="checkbox" ng-model="notebook.selected"/>
-					</behaviour>
+					</resource-right>
 				</td>
     			<td class="icon">
     				<div class="twelve cell">
@@ -40,7 +40,7 @@
                     <a href="/userbook/annuaire#[[notebook.owner.userId]]">[[notebook.owner.displayName]]</a>
                 </td>
     			<td class="date">
-                    [[$root.longDate(notebook.modified.$date)]]
+                    [[longDate(notebook.modified.$date)]]
                 </td>
     		</tr>
 		</tbody>
