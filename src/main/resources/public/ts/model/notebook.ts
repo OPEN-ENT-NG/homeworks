@@ -1,6 +1,6 @@
 import { Rights, Shareable, notify, cleanJSON } from 'entcore';
 import { moment } from 'entcore/libs/moment/moment';
-import { Selection, Selectable, Mix } from 'toolkit';
+import { Selection, Selectable, Mix } from 'entcore-toolkit';
 import { Day, Entry } from './homework';
 import { NotebookCollection } from './notebookCollection';
 import http from 'axios';

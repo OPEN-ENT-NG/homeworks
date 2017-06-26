@@ -1,5 +1,5 @@
 import http from 'axios';
-import { Selection, Mix, Provider } from 'toolkit';
+import { Selection, Mix, Provider } from 'entcore-toolkit';
 import { Notebook } from './notebook';
 
 export class NotebookCollection {
