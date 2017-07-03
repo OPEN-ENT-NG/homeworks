@@ -66,7 +66,7 @@ export class Notebook implements Shareable, Selectable  {
 
     async deleteLine(day: Day, index: number){
         day.entries.splice(index, 1);
-		await http.put("/homeworks/" + this._id + "/entries", day);
+		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(day));
     }
 
     async saveEntries(day){
