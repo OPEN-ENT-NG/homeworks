@@ -9,9 +9,9 @@
 				</div>
 
 			</div>
-			<resources-right name="manager" resource="notebook">
+			<resource-right name="manager" resource="notebook">
 				<check-tool ng-model="notebook.selected" ng-click="$event.stopPropagation()" ></check-tool>
-			</resources-right>
+			</resource-right>
 			<i ng-if="notebook.shared !== undefined && notebook.shared.length > 0 && notebookList.folder !== 'trash'" class="shared inline"></i>
 			<legend>
 				<a ng-click="openNotebook(notebook)" class="medium-text">

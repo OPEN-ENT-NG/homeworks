@@ -34,6 +34,12 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 	$scope.shareNotebook = () => $scope.lightboxes.share = true;
 	$scope.removeIcon = () => $scope.notebook.current.thumbnail = "";
 
+	$scope.refreshIcons = async () => {
+		await $scope.notebook.list.unsync();
+		await $scope.notebook.list.sync();
+		$scope.$apply();
+	}
+
 	$scope.listMine = () => {
 		$scope.filterNotebooks = (item: Notebook) => item.owner.userId === model.me.userId && !item.trashed;
 		refreshListing("mine");

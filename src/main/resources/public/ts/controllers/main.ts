@@ -16,11 +16,6 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
         list: NotebookCollection
     };
 
-    $rootScope.$on('share-updated', () => {
-        $scope.notebook.list.unsync();
-		$scope.notebook.list.sync();
-	});
-
 	route({
 		defaultView: async () => {
             template.open('main', 'library');
