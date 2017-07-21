@@ -21,7 +21,7 @@
                     <div ng-repeat="homework in notebook.day.entries" class="homeworksLine">
                         <div class="homeworksSubject">
                             <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges(homework, homeworks)"/>
-                            <a ng-click="lightboxes.showConfirmRemove = true"><i class="close right-magnet"></i></a>
+                            <a ng-click="homework.showConfirmRemove = true"><i class="close right-magnet"></i></a>
                         </div>
                         <div class="homeworksDate">
                             [[formatDate(notebook.day.date)]]
@@ -29,14 +29,14 @@
                         <div class="homeworksContent editor-media">
                             <editor inline ng-model="homework.value" on-change="saveChanges()"></editor>
                         </div>
-                        <lightbox show="lightboxes.showConfirmRemove">
+                        <lightbox show="homework.showConfirmRemove">
                             <h2><i18n>remove</i18n></h2>
                             <p><i18n>homeworks.remove.confirm</i18n></p>
                             <div class="row">
                                 <button class="right-magnet" ng-click="deleteLine($index)">
                                     <i18n>remove</i18n>
                                 </button>
-                                <button type="button" class="right-magnet cancel" ng-click="lightboxes.showConfirmRemove = false;">
+                                <button type="button" class="right-magnet cancel" ng-click="homework.showConfirmRemove = false;">
                                     <i18n>cancel</i18n>
                                 </button>
                             </div>
