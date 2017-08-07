@@ -17,7 +17,7 @@
     "gulp-sourcemaps": "^1.6.0",
     "gulp-typescript": "2.12.2",
     "gulp-watch": "^4.3.5",
-    "infra-front": "github:entcore/infra-front#dev",
+    "infra-front": "github:entcore/infra-front#0.4.0",
     "merge2": "^1.0.2",
     "source-map-loader": "^0.1.5",
     "entcore-toolkit": "^1.0.1",
