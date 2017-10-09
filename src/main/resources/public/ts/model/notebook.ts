@@ -106,11 +106,12 @@ export class Notebook implements Shareable, Selectable  {
     }
 
 	async get(){
-        const response = await http.get(API_PATH + "/get/" + this._id)
+        let response: any = await http.get(API_PATH + "/get/" + this._id)
         for (const prop in response.data) {
-            if (response.hasOwnProperty(prop)){
+            if (response.data.hasOwnProperty(prop)){
                 this[prop] = response.data[prop]
             }
         }
+        this.rights.fromBehaviours();
     }
 }
