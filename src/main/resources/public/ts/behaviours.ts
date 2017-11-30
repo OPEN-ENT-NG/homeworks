@@ -21,7 +21,7 @@ let homeworksBehaviours = {
 	resourceRights: function(){
 		return ['read', 'contrib', 'manager']
 	},
-	loadResources: async function(callback){
+	loadResources: async function(){
 		let homeworks = await http.get('/homeworks/list');
 		homeworksBehaviours.resources = _.map(_.where(homeworks.data, { trashed: 0 }), (homework) => {
 			homework.icon = homework.icon || '/img/illustrations/notebook-default.png';
@@ -33,7 +33,7 @@ let homeworksBehaviours = {
 				_id: homework._id
 			};
 		});
-		callback(this.resources);
+		return this.resources;
 	}
 };
 
