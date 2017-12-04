@@ -1,5 +1,5 @@
-import { idiom, ng, $ } from 'entcore';
-import { moment } from 'entcore/libs/moment/moment';
+import { idiom, ng } from 'entcore';
+import { moment } from 'entcore';
 import { Notebook } from '../model';
 
 export const dayController = ng.controller('DayController', ['$scope', ($scope) => {

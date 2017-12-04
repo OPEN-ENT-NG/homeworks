@@ -1,5 +1,5 @@
 import { ng } from 'entcore';
-import { moment } from 'entcore/libs/moment/moment';
+import { moment } from 'entcore';
 import { Notebook } from '../model';
 
 export let weekController = ng.controller('WeekController', ['$scope', ($scope) => {

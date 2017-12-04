@@ -1,5 +1,5 @@
-import { model, Behaviours } from 'entcore/entcore'
-import { _ } from 'entcore/libs/underscore/underscore'
+import { model, Behaviours } from 'entcore'
+import { _ } from 'entcore'
 import http from 'axios'
 
 console.log('homeworks behaviours loaded')

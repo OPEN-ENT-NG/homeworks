@@ -1,4 +1,4 @@
-import { routes, ng } from 'entcore/entcore';
+import { routes, ng } from 'entcore';
 import { homeworksController, folderController, notebookController, weekController, dayController } from './controllers'
 
 routes.define(function($routeProvider){
