@@ -101,5 +101,17 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 		defaultView();
 	}
 
+	$scope.removeSelection = async () => {
+		await $scope.notebook.list.remove();
+		refreshListing(null);
+		$scope.$apply();
+	}
+
+	$scope.restoreSelection = async () => {
+		await $scope.notebook.list.restore();
+		$scope.listDeleted();
+		$scope.$apply();
+	}
+
 	defaultView();
 }])
