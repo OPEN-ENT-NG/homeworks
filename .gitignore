@@ -1,5 +1,8 @@
 /build
 /bin
+/bower_components
+/node_modules
+.vscode
 .DS_Store
 .classpath
 .project
