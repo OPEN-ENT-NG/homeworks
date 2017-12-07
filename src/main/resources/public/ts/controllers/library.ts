@@ -18,7 +18,7 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
         }
 	};
 
-	const refreshListing = (folder) => {
+	const refreshListing = async (folder) => {
 		$scope.select.all = false;
 		$scope.notebook.list.sync();
 		if(typeof folder === "string"){
@@ -27,6 +27,7 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 			
 		if(!template.contains('library/list', 'library/table-list') && !$scope.template.contains('library/list', 'library/icons-list')){
 			template.open('library/list', 'library/icons-list');
+			$scope.$apply();
 		}
 	}
 
