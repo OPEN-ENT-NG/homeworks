@@ -7,7 +7,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope) 
 	$scope.newLineTitle = idiom.translate('homeworks.newLineTitle');
 	$scope.display.background = $scope.backgroundDay(moment($scope.display.pickedDay).weekday());
 
-	$scope.viewDay = function(day_nb){
+	$scope.viewDay = async function(day_nb){
+		await $scope.saveChanges();
 		$scope.display.background = $scope.backgroundDay(day_nb);
 		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
 		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
@@ -34,6 +35,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope) 
 	};
 
 	$scope.saveChanges = async () =>{
-		await $scope.notebook.current.saveEntries($scope.notebook.day);
+		if ($scope.notebook.day && $scope.notebook.day.entries.length > 0)
+			await $scope.notebook.current.saveEntries($scope.notebook.day);
+		else return;
 	};
 }]);
