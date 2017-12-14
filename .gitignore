@@ -20,3 +20,6 @@
 **/dist
 **/.DS_Store
 **/view/*.html
+bower_components/
+node_modules/
+rev-manifest.json
