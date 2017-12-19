@@ -1,4 +1,4 @@
-import { idiom, ng } from 'entcore';
+import { idiom, ng, $ } from 'entcore';
 import { moment } from 'entcore/libs/moment/moment';
 import { Notebook } from '../model';
 
@@ -39,4 +39,14 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope) 
 			await $scope.notebook.current.saveEntries($scope.notebook.day);
 		else return;
 	};
+
+	// For Ipads, close editor on touching aside
+	$(document).on('click', (e) => {
+		if (e.target.contains(document.getElementsByTagName('editor')[0])) {
+			e.stopImmediatePropagation();
+			e.preventDefault();
+			console.log('Closing editor');
+			$('editor > .close-focus').trigger('click');
+		}
+	});
 }]);
