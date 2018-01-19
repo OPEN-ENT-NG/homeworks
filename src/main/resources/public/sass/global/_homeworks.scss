@@ -1,0 +1,229 @@
+
+.notebook {
+    #header {
+        margin-bottom: 15px;
+    }
+    #book_wrapper {
+        display: table;
+        height: 770px;
+        table-layout: fixed;
+        .date-picker-icon {
+            a {
+                position: static !important;
+            }
+        }
+    }
+    #book {
+        background-image: url(../../img/illustrations/homeworks_notebook.png);
+        background-repeat: no-repeat;
+        background-position: 0 -5px;
+        width: 875px;
+        padding-bottom: 12px;
+        position: relative;
+    }
+    #topbar {
+        padding-top: 10px;
+        height: 45px;
+        margin-left: 60px;
+        margin-right: 20px;
+        .floatleft {
+            float: left;
+        }
+        .floatright {
+            float: right;
+        }
+        h1{
+            width: 440px;
+        }
+    }
+    #content {
+        height: 680px;
+        overflow-y: scroll;
+        overflow-x: hidden;
+        margin-top: 10px;
+        margin-left: 60px;
+        width: 805px;
+    }
+    #side {
+        display: table-cell;
+        vertical-align: top;
+        .day {
+            width: 40px;
+            height: 122px;
+            border-radius: 0 25px 25px 0;
+            //border-right: 3px solid black;
+            margin-bottom: 5px;
+            font-family: KGJune;
+            text-transform: uppercase;
+            font-size: 25px;
+            .rotated {
+                transform: rotate(90deg);
+                -webkit-transform: rotate(90deg);
+                transform-origin: left top 0;
+                -webkit-transform-origin: left top 0;
+                text-align: center;
+                width: 124px;
+                height: 43px;
+                margin-left: 30px;
+            }
+            a {
+                color: black;
+            }
+        }
+        .weekday {
+            opacity: 0.7;
+        }
+        .weekday:hover {
+            opacity: 1;
+        }
+    }
+    .backgroundMonday {
+        background-color: $green;
+    }
+    #monday {
+        background: $green;
+    }
+    .backgroundTuesday {
+        background-color: $purple;
+    }
+    #tuesday {
+        background: $purple;
+    }
+    .backgroundWednesday {
+        background-color: $cyan;
+    }
+    #wednesday {
+        background: $cyan;
+    }
+    .backgroundThursday {
+        background-color: $red;
+    }
+    #thursday {
+        background: $red;
+    }
+    .backgroundFriday {
+        background-color: $orange;
+    }
+    #friday {
+        background: $orange;
+    }
+    .backgroundSaturday {
+        background-color: yellow;
+    }
+    #saturday {
+        background: yellow;
+    }
+    .homeworksTable {
+        display: table;
+        padding: 2px 0 0;
+        line-height: 24px;
+        background: url(../../img/illustrations/notebook_lines.png) repeat-y;
+        height: 670px;
+        width: 100%;
+        lightbox p {
+            padding-right: 15px;
+        }
+    }
+    .homeworksLine {
+        //display: table-row;
+        
+        &:last-child{
+            editor{
+                [contenteditable]{
+                    border-bottom: 2px dashed $primary !important;
+                }
+            }
+        }
+
+        .homeworksSubject {
+            max-width: 193px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            input {
+                color: inherit;
+                font: inherit;
+                background: transparent;
+                border: 0;
+                height: 24px;
+                width: 173px;
+                padding: 0;
+                margin: 0;
+                text-overflow: ellipsis;
+            }
+        }
+        .contextual-editor {
+            min-height: 24px;
+            border: 0;
+            padding: 0;
+            margin: 0;
+            height: auto;
+        }
+        audio {
+            height: 41px;
+        }
+        editor{
+            &:first-child{
+                margin-top: -2px;
+            }
+            margin-top: 0;
+            margin-bottom: 0;
+
+            &.focus {
+                div[contenteditable] {
+                    padding-top: 0;
+                }
+            }
+
+            > popover{
+                display: none !important;
+            }
+            editor-toolbar{
+                border-right: 1px solid #ddd;
+                border-top: 0;
+                border-bottom: 0;
+                .option{
+                    height: 33px;
+                }
+            }
+            [contenteditable]{
+                background: transparent;
+                min-height: 48px !important;
+                padding: 10px;
+                padding-top: 0;
+                padding-bottom: 0;
+                border: 2px dashed $primary !important;
+                border-bottom: none !important;
+            }
+        }
+    }
+    .homeworksLine.newLine {
+        background-color: rgba(250,250,0, 0.05);
+    }
+    .homeworksSubject {
+        display: table-cell;
+        width: 193px;
+        font-size: 15px;
+        font-weight: bold;
+        color: #2f8cc9;
+        vertical-align: top;
+    }
+    .homeworksDate {
+        display: table-cell;
+        width: 65px;
+        text-align: center;
+        vertical-align: top;
+    }
+    .homeworksContent {
+        display: table-cell;
+        width: 530px;
+        max-width: 530px;
+        vertical-align: top;
+        img {
+            vertical-align: text-bottom;
+        }
+        p {
+            margin: 0;
+            padding: 0;
+        }
+    }
+}

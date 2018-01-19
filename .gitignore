@@ -20,10 +20,6 @@
 **/dist
 **/.DS_Store
 **/view/*.html
-<<<<<<< HEAD
 bower_components/
 node_modules/
-=======
-node_modules
->>>>>>> build update
 rev-manifest.json
