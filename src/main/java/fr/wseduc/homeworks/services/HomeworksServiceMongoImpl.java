@@ -6,9 +6,9 @@ import java.util.List;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
+import io.vertx.core.Handler;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
 
 import com.mongodb.DBObject;
 import com.mongodb.QueryBuilder;
@@ -34,8 +34,8 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 
 	public void createHomework(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
-		data.putNumber("trashed", 0);
-		data.putString("name", data.getString("title"));
+		data.put("trashed", 0);
+		data.put("name", data.getString("title"));
 		super.create(data, user, handler);
 	}
 
@@ -51,10 +51,10 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 				QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get()).get());
 
 		JsonObject projection = new JsonObject();
-		projection.putNumber("data", 0);
+		projection.put("data", 0);
 
 		//Useless - data is sorted using angular
-		//JsonObject sort = new JsonObject().putNumber("modified", -1);
+		//JsonObject sort = new JsonObject().put("modified", -1);
 
 		mongo.find(collection, MongoQueryBuilder.build(query), new JsonObject(), projection, MongoDbResult.validResultsHandler(handler));
 	}
@@ -65,9 +65,9 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 	public void updateHomework(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 		String thumbnail = data.getString("thumbnail");
-		data.putString("thumbnail", thumbnail == null ? "" : thumbnail);
-		if(data.containsField("title"))
-			data.putString("name", data.getString("title"));
+		data.put("thumbnail", thumbnail == null ? "" : thumbnail);
+		if(data.containsKey("title"))
+			data.put("name", data.getString("title"));
 		super.update(id, data, handler);
 	}
 
@@ -84,7 +84,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 	public void recoverHomework(String id, Handler<Either<String, JsonObject>> handler) {
 		JsonObject data = new JsonObject();
-		data.putNumber("trashed", 0);
+		data.put("trashed", 0);
 
 		super.update(id, data, handler);
 	}
@@ -96,7 +96,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	public void updateEntries(final String id, final JsonObject data, final Handler<Either<String, JsonObject>> handler) {
 		final String date = data.getString("date");
 		final ArrayList<String> dateArray = new ArrayList<String>();
-		final JsonArray entriesArray = data.getArray("entries");
+		final JsonArray entriesArray = data.getJsonArray("entries");
 		dateArray.add(date);
 
 		//1st request to initialize the object within the "data" array if the date key is not present
@@ -125,9 +125,9 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 				JsonObject modifier = new JsonObject();
 				modifier
-					.putObject("$set", new JsonObject()
-						.putArray("data.$.entries", entriesArray)
-						.putObject("entriesModified", MongoDb.now()));
+					.put("$set", new JsonObject()
+						.put("data.$.entries", entriesArray)
+						.put("entriesModified", MongoDb.now()));
 
 				mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifier, MongoDbResult.validResultHandler(handler));
 			}

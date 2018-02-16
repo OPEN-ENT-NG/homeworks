@@ -24,11 +24,10 @@ import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.VoidHandler;
-import org.vertx.java.core.http.HttpServerRequest;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
+import io.vertx.core.Handler;
+import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
 
 /**
  * Vert.x back end controller for the [Homework notebooks] application.
@@ -199,9 +198,9 @@ public class HomeworksController extends MongoDbControllerHelper {
 				}
 
 				JsonObject params = new JsonObject()
-						.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
-						.putString("username", user.getUsername())
-						.putString("resourceUri", pathPrefix + "#/view-homeworks/" + request.params().get("id"));
+						.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+						.put("username", user.getUsername())
+						.put("resourceUri", pathPrefix + "#/view-homeworks/" + request.params().get("id"));
 
 				shareJsonSubmit(request, "homeworks.share", false, params, null);
 			}
@@ -247,8 +246,8 @@ public class HomeworksController extends MongoDbControllerHelper {
 								}
 
 								final JsonObject homework = event.right().getValue();
-								final Date lastUpdate = MongoDb.parseIsoDate(homework.getObject("entriesModified",
-										new JsonObject().putNumber("$date", 0l)));
+								final Date lastUpdate = MongoDb.parseIsoDate(homework.getJsonObject("entriesModified",
+										new JsonObject().put("$date", 0l)));
 
 								final Calendar lastUpdateCal = Calendar.getInstance();
 								lastUpdateCal.setTime(lastUpdate);
@@ -264,21 +263,21 @@ public class HomeworksController extends MongoDbControllerHelper {
 								homeworksService.updateEntries(homeworkId, data, new Handler<Either<String,JsonObject>>() {
 									public void handle(Either<String, JsonObject> event) {
 										if(event.isRight() && doNotify){
-											JsonArray sharedArray = homework.getArray("shared", new JsonArray());
-											final String owner = homework.getObject("owner", new JsonObject()).getString("userId", "");
+											JsonArray sharedArray = homework.getJsonArray("shared", new JsonArray());
+											final String owner = homework.getJsonObject("owner", new JsonObject()).getString("userId", "");
 											if(!owner.equals(user.getUserId())){
-												sharedArray.add(new JsonObject().putString("userId", owner));
+												sharedArray.add(new JsonObject().put("userId", owner));
 											}
 
 											final List<String> recipients = new ArrayList<>();
 											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
 
 											final JsonObject params = new JsonObject()
-												.putString("resourceUri", pathPrefix + "#/view-homeworks/" + homework.getString("_id", ""))
-												.putString("resourceName", homework.getString("name", ""));
+												.put("resourceUri", pathPrefix + "#/view-homeworks/" + homework.getString("_id", ""))
+												.put("resourceName", homework.getString("name", ""));
 
-											final VoidHandler finalHandler = new VoidHandler() {
-												protected void handle() {
+											final Handler<Void> finalHandler = new Handler<Void>() {
+												public void handle(Void v) {
 													if (remaining.decrementAndGet() < 1) {
 														notification.notifyTimeline(
 															request,
