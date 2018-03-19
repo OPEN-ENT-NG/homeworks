@@ -8,7 +8,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope) 
 	$scope.display.background = $scope.backgroundDay(moment($scope.display.pickedDay).weekday());
 
 	$scope.viewDay = async function(day_nb){
-		await $scope.saveChanges();
+		if ($scope.notebook.current.myRights.contrib)
+			await $scope.saveChanges();
 		$scope.display.background = $scope.backgroundDay(day_nb);
 		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
 		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
