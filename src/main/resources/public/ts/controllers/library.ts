@@ -20,7 +20,7 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 
 	const refreshListing = async (folder) => {
 		$scope.select.all = false;
-		await $scope.notebook.list.sync();
+		await $scope.notebook.list.sync(true);
 		if(typeof folder === "string"){
 			$scope.notebook.list.folder = folder;
 		}

@@ -16,10 +16,12 @@ export class NotebookCollection {
         this.notebooks.deselectAll();
     }
 
-    static async sync(){
+    static async sync(forceRefresh?: boolean){
         if(!this.provider){
             this.provider = new Provider<Notebook>("homeworks/list", Notebook);
         }
+        if (forceRefresh)
+            this.provider.refresh();
         let data = await this.provider.data();
         this.all.splice(0, this.all.length);
         data.forEach(d => {
