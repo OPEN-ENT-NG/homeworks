@@ -293,7 +293,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 											for (Object j : sharedArray) {
 												JsonObject json = (JsonObject) j;
 												String userId = json.getString("userId");
-												if (userId != null) {
+												if (userId != null && !userId.equals(user.getUserId())) {
 													recipients.add(userId);
 													finalHandler.handle(null);
 												} else {
