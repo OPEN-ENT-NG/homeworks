@@ -19,7 +19,7 @@
 **/temp
 **/dist
 **/.DS_Store
-**/view/*.html
+**/view
 bower_components/
 node_modules/
 rev-manifest.json
