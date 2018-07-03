@@ -18,6 +18,8 @@
             </div>
             <div id="content">
                 <div class="homeworksTable">
+                    <!-- Fix #19196 This span is needed to fix, until someone could find the real source of the probleme & fit it -->
+                    <span></span>
                     <div ng-repeat="homework in notebook.day.entries" class="homeworksLine">
                         <div class="homeworksSubject">
                             <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges(homework, homeworks)"/>
