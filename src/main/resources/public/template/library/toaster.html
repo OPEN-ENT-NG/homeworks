@@ -2,12 +2,12 @@
     <div class="toggle block-container">
         <div class="row">
             <resource-right name="manager" resource="notebook.list.notebooks.selected">
-                <button class="cell" ng-if="notebook.list.notebooks.selected.length === 1 && notebookList.folder !== 'trash'" ng-click="editInfos()">
+                <button class="cell" ng-if="notebook.list.notebooks.selected.length === 1 && notebook.list.folder !== 'trash'" ng-click="editInfos()">
                     <i18n>properties</i18n>
                 </button>
             </resource-right>
             <resource-right name="manager" resource="notebook.list.notebooks.selected">
-                <button class="cell" ng-if="notebook.list.folder === 'mine' || notebookList.folder === 'shared'" ng-click="shareNotebook()">
+                <button class="cell" ng-if="notebook.list.folder === 'mine' || notebook.list.folder === 'shared'" ng-click="shareNotebook()">
                     <i18n>share</i18n>
                 </button>
             </resource-right>
