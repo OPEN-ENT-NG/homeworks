@@ -1,5 +1,5 @@
     {
-          "name": "fr.wseduc~homeworks~1.3.2",
+          "name": "fr.wseduc~homeworks~1.3-SNAPSHOT",
           "config": {
             "main" : "fr.wseduc.homeworks.Homeworks",
             "port" : 8224,
