@@ -19,11 +19,7 @@ public class Homeworks extends BaseServer {
 		addController(new HomeworksController(HOMEWORKS_COLLECTION));
 		MongoDbConf.getInstance().setCollection(HOMEWORKS_COLLECTION);
 		setDefaultResourceFilter(new ShareAndOwner());
-		setRepositoryEvents(new MongoDbRepositoryEvents(){
-			public void exportResources(String exportId, String userId,
-					JsonArray groups, String exportPath, String locale,
-					String host, Handler<Boolean> handler) {}
-		});
+		setRepositoryEvents(new MongoDbRepositoryEvents(vertx));
 	}
 
 }
