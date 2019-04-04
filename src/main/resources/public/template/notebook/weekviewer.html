@@ -3,29 +3,37 @@
 		<h2>[[notebook.current.title]]</h2>
 		<em><i18n>homeworks.infos</i18n></em>
 	</div>
-	<div id="book_wrapper">
-		<div id="book" style="background-color: lightgray;">
+	<div id="book_wrapper" class="weekly-view">
+		<div id="book" style="background-color: #3889c1;">
 			<div id="topbar">
 				<div class="floatleft">
 					<h1><i18n>homeworks.weekTitle</i18n></h1>
 				</div>
 				<div class="floatright">
-					<a ng-click="previousWeek()"><i class="arrow-left" tooltip="homeworks.tooltip.previousWeek"></i></a>
-					<a ng-click="nextWeek()"><i class="arrow-right" tooltip="homeworks.tooltip.nextWeek"></i></a>
-					<date-picker-icon class="floatright" ng-model="display.pickedDayOfWeek" tooltip="homeworks.tooltip.calendar"></date-picker-icon>
+					<a ng-click="previousWeek()">
+						<i class="arrow-left" tooltip="homeworks.tooltip.previousWeek"></i>
+					</a>
+					<date-picker-icon ng-model="display.pickedDayOfWeek" ng-change="onPickedDayChanges()" tooltip="homeworks.tooltip.calendar"></date-picker-icon>
+					<a ng-click="nextWeek()">
+						<i class="arrow-right" tooltip="homeworks.tooltip.nextWeek"></i>
+					</a>
 				</div>
 			</div>
 			<div id="content">
 				<div class="homeworksTable">
-					<div ng-repeat="homeworks in notebook.current.data | filter:filterHomeworks | orderBy:'date'">
-						<div ng-repeat="homework in homeworks.entries" class="homeworksLine">
-							<div class="homeworksSubject">
-								[[homework.title]]
+					<div class="emptyscreen" ng-if="isEmptyWeek()">
+							<img class="emptyscreen-image" src="/homeworks/public/img/5illus-fil-nouveautes.svg">
+							<p class="emptyscreen-footer">
+								<i18n>homeworks.empty.week</i18n>
+							</p>
+						</div>
+					<div class="homeworksLine" ng-class="classForDate(homeworksByDate)" ng-repeat="homeworksByDate in getHomeworksByWeek()">
+						<div class="homeworksDate">[[formatLongDate(homeworksByDate.date)]]</div>
+						<div class="homeworksItem" ng-repeat="homeworkBySubject in homeworksByDate.homeworks">
+							<div class="homeworksSubject">[[homeworkBySubject.subject]]</div>
+							<div class="homeworksContent">
+								<div bind-html="homework.value" ng-repeat="homework in homeworkBySubject.homeworks"></div>
 							</div>
-							<div class="homeworksDate">
-								[[formatDate(homeworks.date)]]
-							</div>
-							<div class="homeworksContent" bind-html="homework.value"></div>
 						</div>
 					</div>
 				</div>

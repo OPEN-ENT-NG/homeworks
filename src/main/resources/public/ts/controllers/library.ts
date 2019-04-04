@@ -1,35 +1,82 @@
 import { ng, notify, template } from 'entcore';
-import { Notebook } from '../model';
-
-export let folderController = ng.controller('FolderController', ['$scope', 'model', ($scope, model) => {
+import { Notebook, NotebookCollection } from '../model';
+//Types
+interface FolderControllerScope {
+	select: { all: boolean }
+	ordering: string;
+	template: typeof template
+	lightboxes: { share: boolean }
+	notebook: {
+		current: Notebook,
+		list: typeof NotebookCollection
+	}
+	isSharedFolder(): boolean
+	isMineFolder(): boolean
+	isTrashFolder(): boolean;
+	isNotebookListEmpty(): boolean;
+	filterNotebooks(item: Notebook): boolean
+	listShared(): void
+	listMine(): void
+	closeInfos(): void
+	shareNotebook(): void
+	removeIcon(): void
+	refreshIcons(): void
+	listDeleted(): void
+	orderBy(order: string): void
+	restoreSelection(): void
+	removeSelection(): void
+	saveInfos(): void
+	editInfos(): void;
+	switchAll(): void
+	newNotebook(): void
+	shouldDisplayList(): boolean
+	openNotebook(notebook: Notebook): Promise<void>
+	$apply: any
+}
+type FolderType = "mine" | "shared" | "trash";
+//===Controller
+export let folderController = ng.controller('FolderController', ['$scope', 'model', ($scope: FolderControllerScope, model) => {
 	template.open('library/list', 'library/icons-list');
 	template.open('library/toaster', 'library/toaster');
-	
-	$scope.filterNotebooks = {};
+
+	$scope.filterNotebooks = {} as any;
 	$scope.select = { all: false };
 	$scope.ordering = 'title';
-
+	//===Private methods
 	const defaultView = () => {
-		if(model.me.workflow.homeworks.create !== true){
-            $scope.listShared();
-        }
-		else{
-            $scope.listMine();
-        }
+		if (model.me.workflow.homeworks.create !== true) {
+			$scope.listShared();
+		}
+		else {
+			$scope.listMine();
+		}
 	};
 
-	const refreshListing = async (folder) => {
+	const refreshListing = async (folder: FolderType = null) => {
 		$scope.select.all = false;
 		await $scope.notebook.list.sync(true);
-		if(typeof folder === "string"){
+		if (typeof folder === "string") {
 			$scope.notebook.list.folder = folder;
 		}
-		if(!template.contains('library/list', 'library/table-list') && !$scope.template.contains('library/list', 'library/icons-list')){
+		if (!template.contains('library/list', 'library/table-list') && !$scope.template.contains('library/list', 'library/icons-list')) {
 			template.open('library/list', 'library/icons-list');
 		}
 		$scope.$apply();
 	}
-
+	//===Public methods
+	$scope.shouldDisplayList = () => template.contains('library/list', 'library/table-list') || $scope.template.contains('library/list', 'library/icons-list');
+	$scope.isMineFolder = () => ($scope.notebook.list.folder as FolderType) == "mine";
+	$scope.isSharedFolder = () => ($scope.notebook.list.folder as FolderType) == "shared";
+	$scope.isTrashFolder = () => ($scope.notebook.list.folder as FolderType) == "trash";
+	$scope.isNotebookListEmpty = function () {
+		try {
+			const list = $scope.notebook.list.notebooks.all.filter($scope.filterNotebooks);
+			return list.length == 0;
+		} catch (e) {
+			//if any null => empty list
+			return true;
+		}
+	}
 	$scope.closeInfos = () => defaultView();
 	$scope.shareNotebook = () => $scope.lightboxes.share = true;
 	$scope.removeIcon = () => $scope.notebook.current.thumbnail = "";
@@ -51,18 +98,18 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 	};
 
 	$scope.listDeleted = () => {
-		$scope.filterNotebooks = (item: Notebook) => item.trashed;
+		$scope.filterNotebooks = ((item: Notebook) => item.trashed) as any;
 		refreshListing("trash");
 	}
 
 	$scope.switchAll = () => {
-		if($scope.select.all){
+		if ($scope.select.all) {
 			$scope.notebook.list.notebooks.all
 				.filter($scope.filterNotebooks)
-				.filter(item => item.myRights.manager !== undefined )
+				.filter(item => item.myRights.manager !== undefined)
 				.forEach(item => item.selected = true);
 		}
-		else{
+		else {
 			$scope.notebook.list.deselectAll()
 		}
 	}
@@ -91,11 +138,11 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 	};
 
 	$scope.saveInfos = async () => {
-		if(!$scope.notebook.current.title){
+		if (!$scope.notebook.current.title) {
 			notify.error('homeworks.title.missing');
 			return;
 		}
-		
+
 		await $scope.notebook.current.save();
 		defaultView();
 	}

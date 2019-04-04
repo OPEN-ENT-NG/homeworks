@@ -3,7 +3,7 @@
         <h2>[[notebook.current.title]]</h2>
         <em translate content="homeworks.infos"></em>
     </div>
-    <div id="book_wrapper">
+    <div id="book_wrapper" class="daily-view">
         <div id="book" ng-class="display.background">
             <div id="topbar">
                 <div class="floatleft">
@@ -15,12 +15,15 @@
             </div>
             <div id="content">
                 <div class="homeworksTable">
-                    <div ng-repeat="entry in notebook.day.entries" class="homeworksLine">
+                    <div class="emptyscreen" ng-if="isEmptyDay()">
+                        <img class="emptyscreen-image__mini" src="/homeworks/public/img/5illus-cahier-texte.svg">
+                        <p class="emptyscreen-footer">
+                            <i18n>homeworks.empty.day</i18n>
+                        </p>
+                    </div>
+                    <div class="homeworksLine" ng-repeat="entry in notebook.day.entries | orderBy:entryGetterFunc:true">
                         <div class="homeworksSubject">
                             [[entry.title]]
-                        </div>
-                        <div class="homeworksDate">
-                            [[formatDate(notebook.day.date)]]
                         </div>
                         <div class="homeworksContent" bind-html="entry.value"></div>
                     </div>
@@ -28,12 +31,12 @@
             </div>
         </div>
         <div id="side">
-            <div class="day" id="monday" ng-click="viewDay(0)"><div class="rotated"><a>[[translateWeekDay(0)]]</a></div></div>
-            <div class="day" id="tuesday" ng-click="viewDay(1)"><div class="rotated"><a>[[translateWeekDay(1)]]</a></div></div>
-            <div class="day" id="wednesday" ng-click="viewDay(2)"><div class="rotated"><a>[[translateWeekDay(2)]]</a></div></div>
-            <div class="day" id="thursday" ng-click="viewDay(3)"><div class="rotated"><a>[[translateWeekDay(3)]]</a></div></div>
-            <div class="day" id="friday" ng-click="viewDay(4)"><div class="rotated"><a>[[translateWeekDay(4)]]</a></div></div>
-            <div class="day" id="saturday" ng-click="viewDay(5)"><div class="rotated"><a>[[translateWeekDay(5)]]</a></div></div>
+            <div class="day" id="monday" ng-click="viewDay(0)" ng-class="selectedDayClass(0)"><div class="rotated"><a>[[translateWeekDay(0)]]</a></div></div>
+            <div class="day" id="tuesday" ng-click="viewDay(1)" ng-class="selectedDayClass(1)"><div class="rotated"><a>[[translateWeekDay(1)]]</a></div></div>
+            <div class="day" id="wednesday" ng-click="viewDay(2)" ng-class="selectedDayClass(2)"><div class="rotated"><a>[[translateWeekDay(2)]]</a></div></div>
+            <div class="day" id="thursday" ng-click="viewDay(3)" ng-class="selectedDayClass(3)"><div class="rotated"><a>[[translateWeekDay(3)]]</a></div></div>
+            <div class="day" id="friday" ng-click="viewDay(4)" ng-class="selectedDayClass(4)"><div class="rotated"><a>[[translateWeekDay(4)]]</a></div></div>
+            <div class="day" id="saturday" ng-click="viewDay(5)" ng-class="selectedDayClass(5)"><div class="rotated"><a>[[translateWeekDay(5)]]</a></div></div>
         </div>
     </div>
 </section>

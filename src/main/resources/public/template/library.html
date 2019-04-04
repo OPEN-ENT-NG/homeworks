@@ -1,21 +1,20 @@
 <div class="row" ng-controller="FolderController">
 	<div class="row">
 		<h1 class="four cell" data-reload>
-			<a><i class="homeworks"></i><i18n>homeworks.title</i18n></a>
+			<a><i class="homeworks"></i>
+				<i18n>homeworks.title</i18n>
+			</a>
 		</h1>
 		<nav class="contextual-buttons eight cell">
-			<div class="action-buttons">
+			<div class="action-buttons" ng-if="!isNotebookListEmpty()">
 				<button workflow="homeworks.create" workflow="homeworks.create" ng-click="newNotebook()">
-					<i class="add"></i><i18n>create</i18n>
+					<i class="add"></i>
+					<i18n>create</i18n>
 				</button>
 			</div>
 			<div class="display-buttons" ng-if="template.contains('library/list', 'library/table-list') || template.contains('library/list', 'library/icons-list')">
-				<i class="show-list"
-				   ng-class="{ selected: template.contains('library/list', 'library/table-list') }"
-				   ng-click="template.open('library/list', 'library/table-list')"></i>
-				<i class="show-icons"
-				   ng-class="{ selected: template.contains('library/list', 'library/icons-list') }"
-				   ng-click="template.open('library/list', 'library/icons-list')"></i>
+				<i class="show-list" ng-class="{ selected: template.contains('library/list', 'library/table-list') }" ng-click="template.open('library/list', 'library/table-list')"></i>
+				<i class="show-icons" ng-class="{ selected: template.contains('library/list', 'library/icons-list') }" ng-click="template.open('library/list', 'library/icons-list')"></i>
 			</div>
 		</nav>
 	</div>
@@ -25,28 +24,59 @@
 			<nav class="vertical">
 				<ul>
 					<li>
-						<a workflow="homeworks.create"
-						   ng-click="listMine()"
-						   ng-class="{ selected: notebook.list.folder === 'mine' }">
-						   <i18n>homeworks.mine</i18n>
+						<a workflow="homeworks.create" ng-click="listMine()" ng-class="{ selected: notebook.list.folder === 'mine' }">
+							<i18n>homeworks.mine</i18n>
 						</a>
 					</li>
 					<li>
-						<a ng-click="listShared()"
-						   ng-class="{ selected: notebook.list.folder === 'shared' }">
-						   <i18n>homeworks.shared</i18n>
+						<a ng-click="listShared()" ng-class="{ selected: notebook.list.folder === 'shared' }">
+							<i18n>homeworks.shared</i18n>
 						</a>
 					</li>
 					<li>
-						<a ng-click="listDeleted()"
-						   ng-class="{ selected: notebook.list.folder === 'trash' }">
-						   <i18n>homeworks.trash</i18n>
+						<a ng-click="listDeleted()" ng-class="{ selected: notebook.list.folder === 'trash' }">
+							<i18n>homeworks.trash</i18n>
 						</a>
 					</li>
 				</ul>
 			</nav>
 		</section>
-		<section class="eight cell">
+		<section class="eight cell" ng-if="shouldDisplayList()">
+			<div class="flex-row justify-center" ng-if="isNotebookListEmpty()">
+				<div class="emptyscreen" ng-if="isMineFolder()">
+					<h2 class="emptyscreen-header">
+						<i18n>homeworks.empty.mine.title</i18n>
+					</h2>
+					<img src="/homeworks/public/img/empty-screen.svg">
+					<p>
+						<i18n>homeworks.empty.mine.text</i18n>
+					</p>
+					<div class="centered">
+						<button class="homework__create" workflow="homeworks.create" workflow="homeworks.create" ng-click="newNotebook()">
+							<i class="add"></i>
+							<i18n>create</i18n>
+						</button>
+					</div>
+				</div>
+				<div class="emptyscreen" ng-if="isSharedFolder()">
+					<h2 class="emptyscreen-header">
+						<i18n>homeworks.empty.shared.title</i18n>
+					</h2>
+					<img class="emptyscreen-image" src="/homeworks/public/img/empty-screen.svg">
+					<p class="emptyscreen-footer">
+						<i18n>homeworks.empty.shared.text</i18n>
+					</p>
+				</div>
+				<div class="emptyscreen" ng-if="isTrashFolder()">
+					<h2 class="emptyscreen-header">
+						<i18n>homeworks.empty.trash.title</i18n>
+					</h2>
+					<img class="emptyscreen-image" src="/homeworks/public/img/illus-corbeille-exp2.svg">
+				</div>
+			</div>
+			<container template="library/list" class="row" ng-if="!isNotebookListEmpty()"></container>
+		</section>
+		<section class="eight cell" ng-if="!shouldDisplayList()">
 			<container template="library/list" class="row"></container>
 		</section>
 	</div>
