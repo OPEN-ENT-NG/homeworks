@@ -17,6 +17,7 @@ import fr.wseduc.rs.*;
 import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
 import fr.wseduc.webutils.Either;
+import fr.wseduc.webutils.I18n;
 import fr.wseduc.webutils.request.RequestUtils;
 
 import org.entcore.common.mongodb.MongoDbControllerHelper;
@@ -38,6 +39,8 @@ public class HomeworksController extends MongoDbControllerHelper {
 	private final HomeworksService homeworksService;
 	private EventStore eventStore;
 	private enum HomeworksEvent { ACCESS }
+
+	private final I18n i18n = I18n.getInstance();
 
 	//Permissions
 	private static final String
@@ -220,6 +223,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/share/resource/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void shareResource(final HttpServerRequest request) {
+		request.pause();
 		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
 			@Override
 			public void handle(final UserInfos user) {
@@ -230,12 +234,26 @@ public class HomeworksController extends MongoDbControllerHelper {
 						return;
 					}
 
-					JsonObject params = new JsonObject()
-							.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
-							.put("username", user.getUsername())
-							.put("resourceUri", pathPrefix + "#/view-homeworks/" + request.params().get("id"));
+					homeworksService.getHomework(id, new Handler<Either<String,JsonObject>>() {
+						public void handle(Either<String, JsonObject> event) {
+							if(event.isRight()){
+								final JsonObject homework = event.right().getValue();
 
-					shareResource(request, "homeworks.share", false, params, null);
+								JsonObject params = new JsonObject()
+									.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+									.put("username", user.getUsername())
+									.put("resourceUri", pathPrefix + "#/view-homeworks/" + id)
+									.put("pushNotif", new JsonObject().put("title", "homeworks.share").put("body",
+										user.getUsername() + " : "
+												//+ I18n.getInstance().translate("pushnotif.homeworks.shared", getHost(request), I18n.acceptLanguage(request))
+												//+ " "
+												+ homework.getString("name", "")));
+
+								request.resume();
+								shareResource(request, "homeworks.share", false, params, null);
+							}
+						}
+					});
 				}
 			}
 		});
@@ -298,7 +316,13 @@ public class HomeworksController extends MongoDbControllerHelper {
 
 											final JsonObject params = new JsonObject()
 												.put("resourceUri", pathPrefix + "#/view-homeworks/" + homework.getString("_id", ""))
-												.put("resourceName", homework.getString("name", ""));
+												.put("resourceName", homework.getString("name", ""))
+												.put("pushNotif", new JsonObject().put("title", "homeworks.entries.modified").put("body",
+														I18n.getInstance().translate("pushnotif.homeworks.modified1", getHost(request), I18n.acceptLanguage(request))
+																+ " "
+																+ homework.getString("name", "")
+																+ " "
+																+ I18n.getInstance().translate("pushnotif.homeworks.modified2", getHost(request), I18n.acceptLanguage(request))));
 
 											final Handler<Void> finalHandler = new Handler<Void>() {
 												public void handle(Void v) {

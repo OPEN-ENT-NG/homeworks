@@ -72,5 +72,8 @@
     "share.varyingrights": "Caution, you are going to modify the sharing rights on this folder. All documents and directories within the folder will be changed.",
     "template.title": "Assignment notebooks",
     "title": "Title",
-    "unsetImage": "Remove image"
+    "unsetImage": "Remove image",
+    "pushnotif.homeworks.shared": "shared with you the homework notebook",
+    "pushnotif.homeworks.modified1": "The homework notebook",
+    "pushnotif.homeworks.modified2": "has been modified"
 }
