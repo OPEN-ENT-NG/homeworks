@@ -8,7 +8,7 @@ export let notebookController = ng.controller('NotebookController', ['$scope', (
 	$scope.formatInfos = dt => moment(dt).format("dddd LL");
 	$scope.formatDate = dt => moment(dt).format('ddd D');
 	$scope.translateWeekDay = day_nb => {
-		let day = moment($scope.pickedDayOfWeek).startOf('week').weekday(day_nb).format('dddd');
+		let day = moment.weekdays(false,day_nb+1); //Iso weeks begin on Sunday so I added one to the index 			
 		return day.endsWith("-Feira") ? day.split("-")[0] : day; //Shorten portugueses days
 	}
 	    
