@@ -150,6 +150,7 @@ $panda-blue: #3889c1;
       padding: 0;
       margin: 0;
       text-overflow: ellipsis;
+      max-width: 95%; /*http://support.web-education.net/issues/23700#note-46*/
     }
   }
   .homeworksDate {
@@ -175,7 +176,7 @@ $panda-blue: #3889c1;
     }
     &.focus {
       div[contenteditable] {
-        padding-top: 0;
+        padding-top: 15px;/*http://support.web-education.net/issues/23700#change-145724*/
       }
     }
     > popover {
@@ -240,7 +241,7 @@ $panda-blue: #3889c1;
     }
     &.focus {
       div[contenteditable] {
-        padding-top: 0;
+        padding-top: 15px;/*http://support.web-education.net/issues/23700#change-145724*/
       }
     }
     > popover{
@@ -274,6 +275,7 @@ $panda-blue: #3889c1;
       padding: 0;
       margin: 0;
       text-overflow: ellipsis;
+      max-width: 95%; /*http://support.web-education.net/issues/23700#note-46*/
     }
   }
   .homeworksContent {

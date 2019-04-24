@@ -12,7 +12,7 @@ interface DayControllerScope {
 	display: { background?: number, pickedDay?: any }
 	newLineTitle: string;
 	template: any;
-	entryGetterFunc(e1:Entry):number
+	entryGetterFunc(e1: Entry): number
 	saveChanges(): void;
 	createLine(): void;
 	backToWeek(): void;
@@ -21,16 +21,19 @@ interface DayControllerScope {
 	backgroundDay(weekDay: number)
 	viewDay(dayNb: number): void;
 	deleteLine(index: number): void;
+	deleteEntry(entry: Entry): void;
+	onBlurTitle(event: any);
 	selectedDayClass(dayNb: number): string
 }
+
 //===Controller
 export const dayController = ng.controller('DayController', ['$scope', ($scope: DayControllerScope) => {
 	//===Public methods
 	$scope.formatTitle = dt => moment(dt).format('dddd LL');
 	$scope.newLineTitle = idiom.translate('homeworks.newLineTitle');
 	$scope.display.background = $scope.backgroundDay(moment($scope.display.pickedDay).weekday());
-	$scope.entryGetterFunc = function(e){
-		return $scope.notebook.day.entries.indexOf(e); 
+	$scope.entryGetterFunc = function (e) {
+		return $scope.notebook.day.entries.indexOf(e);
 	}
 	$scope.isEmptyDay = function () {
 		try {
@@ -61,6 +64,18 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		notebook.deleteLine($scope.notebook.day, index);
 	};
 
+	$scope.deleteEntry = function (entry) {
+		const notebook: Notebook = $scope.notebook.current;
+		notebook.deleteEntry($scope.notebook.day, entry);
+	}
+	$scope.onBlurTitle = function (event) {
+		$scope.saveChanges();
+		try {
+			event.target.setSelectionRange(0, 0);
+		} catch (e) {
+
+		}
+	}
 	$scope.createLine = () => {
 		if (!$scope.notebook.day) {
 			$scope.notebook.day = $scope.notebook.current.addDay($scope.display.pickedDay);

@@ -69,6 +69,11 @@ export class Notebook implements Shareable, Selectable  {
 		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(day));
     }
 
+    async deleteEntry(day: Day, entry: Entry){
+        day.entries = day.entries.filter(e=>e!==entry);
+		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(day));
+    }
+
     async saveEntries(day){
         await http.put("/homeworks/" + this._id + "/entries", cleanJSON(day))
     }

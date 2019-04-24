@@ -31,7 +31,7 @@
                           <i class="close right-magnet"></i>
                         </a>
                         <div class="homeworksSubject">
-                            <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges(homework, homeworks)"/>
+                            <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges()"/>
                         </div>
                         <div class="homeworksContent">
                             <editor inline ng-model="homework.value" on-change="saveChanges()"></editor>
@@ -40,7 +40,7 @@
                             <h2><i18n>remove</i18n></h2>
                             <p><i18n>homeworks.remove.confirm</i18n></p>
                             <div class="row">
-                                <button class="right-magnet" ng-click="deleteLine($index)">
+                                <button class="right-magnet" ng-click="deleteEntry(homework)">
                                     <i18n>remove</i18n>
                                 </button>
                                 <button type="button" class="right-magnet cancel" ng-click="homework.showConfirmRemove = false;">
