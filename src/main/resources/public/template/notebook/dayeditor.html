@@ -26,11 +26,11 @@
                     </div>
                     <!-- Fix #19196 This span is needed to fix, until someone could find the real source of the probleme & fit it -->
                     <span></span>
-                    <div class="homeworksLine" ng-repeat="homework in notebook.day.entries | orderBy:entryGetterFunc:true">
+                    <div class="homeworksLine" ng-repeat="homework in notebook.day.entries | orderBy:entryGetterFunc:false">
                         <a ng-click="homework.showConfirmRemove = true">
                           <i class="close right-magnet"></i>
                         </a>
-                        <div class="homeworksSubject">
+                        <div class="homeworksSubject" scroll-entry="homework.isnew">
                             <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges()"/>
                         </div>
                         <div class="homeworksContent">

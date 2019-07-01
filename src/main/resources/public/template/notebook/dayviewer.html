@@ -21,7 +21,7 @@
                             <i18n>homeworks.empty.day</i18n>
                         </p>
                     </div>
-                    <div class="homeworksLine" ng-repeat="entry in notebook.day.entries | orderBy:entryGetterFunc:true">
+                    <div class="homeworksLine" ng-repeat="entry in notebook.day.entries | orderBy:entryGetterFunc:false">
                         <div class="homeworksSubject">
                             [[entry.title]]
                         </div>

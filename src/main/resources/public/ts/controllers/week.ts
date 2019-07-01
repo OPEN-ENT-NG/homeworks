@@ -110,7 +110,8 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 	};
 
 	$scope.getHomeworksByWeek = function () {
-		return getFilteredHomeworksByDateAndSubject(true);
+		//#25115 keep natural sort
+		return getFilteredHomeworksByDateAndSubject(false);
 	}
 
 	$scope.filterHomeworks = function (item) {

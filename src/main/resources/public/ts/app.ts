@@ -1,5 +1,6 @@
 import { routes, ng } from 'entcore';
 import { homeworksController, folderController, notebookController, weekController, dayController } from './controllers'
+import { scrollEntry } from './directives/scrollEntry';
 
 routes.define(function($routeProvider){
 	$routeProvider
@@ -11,4 +12,5 @@ routes.define(function($routeProvider){
 		})
 });
 
+ng.directives.push(scrollEntry)
 ng.controllers.push(homeworksController, folderController, notebookController, weekController, dayController);

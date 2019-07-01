@@ -85,6 +85,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				value: ""
 			});
 		}
+		$scope.notebook.day.entries[$scope.notebook.day.entries.length-1].isnew = true;
 	};
 
 	$scope.saveChanges = async () => {

@@ -1,6 +1,7 @@
 export interface Entry{
     title: string;
     value: string;
+    isnew?:boolean
 }
 
 export interface Day{
