@@ -1,10 +1,18 @@
-export interface Entry{
+export interface SchemaValidEntry {
     title: string;
     value: string;
-    isnew?:boolean
 }
 
-export interface Day{
+export interface Entry extends SchemaValidEntry {
+    isnew?: boolean;
+}
+
+export interface SchemaValidDay {
+    entries: SchemaValidEntry[];
+    date: string;
+}
+
+export interface Day {
     entries: Entry[];
     date: string;
 }

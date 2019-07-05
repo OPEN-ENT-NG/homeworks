@@ -1,7 +1,6 @@
-import { Rights, Shareable, notify, cleanJSON } from 'entcore';
-import { moment } from 'entcore';
-import { Selection, Selectable, Mix } from 'entcore-toolkit';
-import { Day, Entry } from './homework';
+import { cleanJSON, moment, notify, Rights, Shareable } from 'entcore';
+import { Selectable } from 'entcore-toolkit';
+import { Day, Entry, SchemaValidDay, SchemaValidEntry } from './homework';
 import { NotebookCollection } from './notebookCollection';
 import http from 'axios';
 
@@ -53,7 +52,7 @@ export class Notebook implements Shareable, Selectable  {
         this.rights.fromBehaviours();
     }
 
-	async delete(){ 
+	async delete(){
         await http.delete (API_PATH + '/' + this._id);
         notify.info('homeworks.notify.deleted');
     }
@@ -66,16 +65,16 @@ export class Notebook implements Shareable, Selectable  {
 
     async deleteLine(day: Day, index: number){
         day.entries.splice(index, 1);
-		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(day));
+		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
     }
 
     async deleteEntry(day: Day, entry: Entry){
         day.entries = day.entries.filter(e=>e!==entry);
-		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(day));
+		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
     }
 
-    async saveEntries(day){
-        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(day))
+    async saveEntries(day: Day){
+        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
     }
 
 	async restore(){
@@ -119,4 +118,15 @@ export class Notebook implements Shareable, Selectable  {
         }
         this.rights.fromBehaviours();
     }
+}
+
+function formatDay(day: Day): SchemaValidDay {
+    return {
+        date: day.date,
+        entries: day.entries.map(formatEntry)
+    };
+}
+
+function formatEntry(entry: Entry): SchemaValidEntry {
+    return {title: entry.title, value: entry.value};
 }
