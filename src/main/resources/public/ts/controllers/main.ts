@@ -16,6 +16,9 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
         list: NotebookCollection
     };
 
+    // Url of the homepage of this application (works only because we use hash routing)
+    $scope.homeurl = window.location.origin + window.location.pathname;
+
 	route({
 		defaultView: async () => {
             template.open('main', 'library');
