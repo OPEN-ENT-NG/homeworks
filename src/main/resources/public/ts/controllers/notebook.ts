@@ -8,15 +8,15 @@ export let notebookController = ng.controller('NotebookController', ['$scope', (
 		if (typeof s !== 'string') return ''
 		return s.charAt(0).toUpperCase() + s.slice(1)
 	}
-	
+
 	$scope.formatInfos = dt => moment(dt).format("dddd LL");
 	$scope.formatDate = dt => moment(dt).format('ddd D');
 	$scope.formatLongDate = dt => capitalize(moment(dt).format("dddd D MMMM"));
 	$scope.translateWeekDay = day_nb => {
-		let day = moment.weekdays(false,day_nb+1); //Iso weeks begin on Sunday so I added one to the index 			
-		return day.endsWith("-Feira") ? day.split("-")[0] : day; //Shorten portugueses days
+		let day = moment.weekdays(false,day_nb+1); //Iso weeks begin on Sunday so I added one to the index
+		return day.toLowerCase().endsWith("-feira") ? day.split("-")[0] : day; //Shorten portugueses days
 	}
-	    
+
 	$scope.display.background = "white";
 
 	$scope.backgroundDay = function(day_nb){
