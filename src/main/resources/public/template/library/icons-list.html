@@ -2,7 +2,7 @@
 	<header>&nbsp;</header>
 	<div class="icons-view">
 		<div ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true" class="element reduce-block-six" ng-class="{ selected: notebook.selected }">
-			<div ng-click="openNotebook(notebook)" class="img container">
+			<div ng-click="redirect('/view-homeworks/' + notebook._id)" class="img container">
 				<div>
                     <img class="twelve" skin-src="/img/illustrations/notebook-default.png" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>
                     <img class="twelve" ng-src="[[notebook.thumbnail]]?thumbnail=120x120" ng-if="notebook.thumbnail !== undefined && notebook.thumbnail.trim().length > 0" />
@@ -14,7 +14,7 @@
 			</resource-right>
 			<i ng-if="notebook.shared !== undefined && notebook.shared.length > 0 && notebookList.folder !== 'trash'" class="shared inline"></i>
 			<legend>
-				<a ng-click="openNotebook(notebook)" class="medium-text">
+				<a ng-click="redirect('/view-homeworks/' + notebook._id)" class="medium-text">
 					[[notebook.title]]
 				</a>
 				<a href="/userbook/annuaire#[[notebook.owner.userId]]"><strong class="small-text">[[notebook.owner.displayName]]</strong></a>

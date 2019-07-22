@@ -31,11 +31,12 @@ interface FolderControllerScope {
 	newNotebook(): void
 	shouldDisplayList(): boolean
 	openNotebook(notebook: Notebook): Promise<void>
+	redirect(path: string): void
 	$apply: any
 }
 type FolderType = "mine" | "shared" | "trash";
 //===Controller
-export let folderController = ng.controller('FolderController', ['$scope', 'model', ($scope: FolderControllerScope, model) => {
+export let folderController = ng.controller('FolderController', ['$scope', 'model', '$location', ($scope: FolderControllerScope, model, $location) => {
 	template.open('library/list', 'library/icons-list');
 	template.open('library/toaster', 'library/toaster');
 
@@ -123,6 +124,10 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 		await notebook.get();
 		template.open('main', 'notebook');
 		$scope.$apply();
+	};
+
+	$scope.redirect = (path) => {
+		$location.path(path);
 	};
 
 	$scope.newNotebook = () => {
