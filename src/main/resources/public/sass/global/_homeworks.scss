@@ -217,9 +217,7 @@ $panda-blue: #3889c1;
     line-height: 24px;
     height: 670px;
     width: 100%;
-    background: -webkit-linear-gradient(left, white 200px, rgba(255,0,0,0.5) 200px, white 201px);
-    background: -o-linear-gradient(left, white 200px, rgba(255,0,0,0.5) 200px, white 201px);
-    background: linear-gradient(to right, white 200px, rgba(255,0,0,0.5) 200px, white 201px);
+    background: white;
     lightbox p {
       padding-right: 15px;
     }
