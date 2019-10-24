@@ -212,6 +212,7 @@ $panda-blue: #3889c1;
     width: 400px;
   }
   .homeworksTable {
+    position: relative;
     display: table;
     padding: 2px 0 0;
     line-height: 24px;
@@ -220,6 +221,13 @@ $panda-blue: #3889c1;
     background: white;
     lightbox p {
       padding-right: 15px;
+    }
+    &::before {
+      content: "";
+      border-left: 1px solid $red;
+      position: absolute;
+      height: 100%;
+      margin-left: 200px;
     }
   }
   .homeworksLine {
