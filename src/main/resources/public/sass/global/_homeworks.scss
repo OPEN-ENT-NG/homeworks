@@ -62,7 +62,6 @@ $panda-blue: #3889c1;
   }
   #content {
     width: 808px;
-    height: 689px;
     margin-left: 60px;
     padding: 15px;
     overflow: auto;
@@ -132,7 +131,7 @@ $panda-blue: #3889c1;
     display: table;
     line-height: 24px;
     // background: url(../../img/illustrations/notebook_lines.png) repeat-y;
-    height: 670px;
+    height: 650px;
     width: 100%;
     lightbox p {
       padding-right: 15px;
@@ -219,7 +218,7 @@ $panda-blue: #3889c1;
     display: table;
     padding: 2px 0 0;
     line-height: 24px;
-    height: 670px;
+    height: 650px;
     width: 100%;
     background: white;
     lightbox p {
@@ -227,7 +226,7 @@ $panda-blue: #3889c1;
     }
     &::before {
       content: "";
-      border-left: 1px solid $red;
+      border-left: 1px solid rgba($red, .5);
       position: absolute;
       height: 100%;
       margin-left: 200px;
