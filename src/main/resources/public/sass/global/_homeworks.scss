@@ -65,6 +65,7 @@ $panda-blue: #3889c1;
     margin-left: 60px;
     padding: 15px;
     overflow: auto;
+    background: white;
   }
   #side {
     display: table-cell;
@@ -133,6 +134,20 @@ $panda-blue: #3889c1;
     // background: url(../../img/illustrations/notebook_lines.png) repeat-y;
     height: 650px;
     width: 100%;
+    position: relative;
+    & > #redMargin
+    {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 200px;
+      width: 1px;
+      background: #ff000080;
+    }
+    & > .emptyscreen ~ #redMargin
+    {
+      width: 0;
+    }
     lightbox p {
       padding-right: 15px;
     }
