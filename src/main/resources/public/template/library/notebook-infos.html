@@ -1,15 +1,15 @@
-<article class="row">
-	<form ng-submit="saveInfos()" class="twelve cell">
+<article class="row" guard-root>
+	<form reset-guard="saveInfos()" class="twelve cell">
 		<div class="row">
 			<div class="three cell height-three">
 				<div class="absolute clip cell" style="padding-right: 10px">
-					<image-select ng-model="notebook.current.thumbnail" default="/img/illustrations/notebook-default.png"></image-select>
+					<image-select ng-model="notebook.current.thumbnail" default="/img/illustrations/notebook-default.png" document-guard ></image-select>
 				</div>
 			</div>
 			<div class="nine cell">
 				<input type="text" class="twelve cell" required
 					i18n-placeholder="homeworks.placeholder.title"
-					ng-model="notebook.current.title" />
+					ng-model="notebook.current.title" input-guard/>
 			</div>
 		</div>
 
