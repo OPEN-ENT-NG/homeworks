@@ -25,7 +25,7 @@ interface FolderControllerScope {
 	orderBy(order: string): void
 	restoreSelection(): void
 	removeSelection(): void
-	saveInfos(): Promise
+	saveInfos(): Promise<void>
 	editInfos(): void;
 	switchAll(): void
 	newNotebook(): void
@@ -142,14 +142,14 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 		template.open('library/list', 'library/notebook-infos');
 	};
 
-	$scope.saveInfos = (): Promise => {
+	$scope.saveInfos = (): Promise<void> => {
 		if (!$scope.notebook.current.title) {
 			notify.error('homeworks.title.missing');
-			return Promise.reject();
+			return Promise.reject(null);
 		}
 
-		const promise: Promise = $scope.notebook.current.save();
-
+		const promise: Promise<void> = $scope.notebook.current.save();
+		
 		return promise.then(function() { defaultView(); });
 	}
 

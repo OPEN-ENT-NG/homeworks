@@ -34,8 +34,8 @@
                         <div class="homeworksSubject" scroll-entry="homework.isnew">
                             <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges()"/>
                         </div>
-                        <div class="homeworksContent">
-                            <editor inline ng-model="homework.value" on-change="saveChanges()"></editor>
+                        <div class="homeworksContent" guard-root>
+                            <editor inline ng-model="homework.value" input-guard reset-guard="saveChanges()" reset-guard-event="change"></editor>
                         </div>
                         <lightbox show="homework.showConfirmRemove">
                             <h2><i18n>remove</i18n></h2>
