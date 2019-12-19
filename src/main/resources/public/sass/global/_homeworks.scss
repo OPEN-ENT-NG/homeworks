@@ -349,12 +349,12 @@ $panda-blue: #3889c1;
   .homeworksSubject {
     width: 200px;
     max-width: 200px;
-    padding: 25px;
+    padding: 15px;
     border-right: 1px solid $shadow-lightest;
   }
   .homeworksContent {
     max-width: inherit!important;
-    padding: 25px!important;
+    padding: 10px 15px!important;
   }
   .homeworksItem {
     &:first-of-type {
