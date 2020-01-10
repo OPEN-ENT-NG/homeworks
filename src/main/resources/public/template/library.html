@@ -1,18 +1,18 @@
 <div class="row" ng-controller="FolderController">
 	<div class="row">
-		<h1 class="four cell" data-reload>
+		<h1 class="application-title move-right four cell twelve-mobile" data-reload>
 			<a><i class="homeworks"></i>
 				<i18n>homeworks.title</i18n>
 			</a>
 		</h1>
-		<nav class="contextual-buttons eight cell">
+		<nav class="contextual-buttons eight cell twelve-mobile">
 			<div class="action-buttons" ng-if="!isNotebookListEmpty()">
 				<button workflow="homeworks.create" workflow="homeworks.create" ng-click="newNotebook()">
 					<i class="add"></i>
 					<i18n>create</i18n>
 				</button>
 			</div>
-			<div class="display-buttons" ng-if="template.contains('library/list', 'library/table-list') || template.contains('library/list', 'library/icons-list')">
+			<div class="display-buttons top-spacing-twice" ng-if="template.contains('library/list', 'library/table-list') || template.contains('library/list', 'library/icons-list')">
 				<i class="show-list" ng-class="{ selected: template.contains('library/list', 'library/table-list') }" ng-click="template.open('library/list', 'library/table-list')"></i>
 				<i class="show-icons" ng-class="{ selected: template.contains('library/list', 'library/icons-list') }" ng-click="template.open('library/list', 'library/icons-list')"></i>
 			</div>
@@ -21,7 +21,7 @@
 
 	<div class="row">
 		<section class="vertical four cell">
-			<nav class="vertical">
+			<nav class="vertical nav-droppable mobile-navigation" side-nav>
 				<ul>
 					<li>
 						<a workflow="homeworks.create" ng-click="listMine()" ng-class="{ selected: notebook.list.folder === 'mine' }">
@@ -41,7 +41,7 @@
 				</ul>
 			</nav>
 		</section>
-		<section class="eight cell" ng-if="shouldDisplayList()">
+		<section class="eight cell twelve-mobile" ng-if="shouldDisplayList()">
 			<div class="flex-row justify-center" ng-if="isNotebookListEmpty()">
 				<div class="emptyscreen" ng-if="isMineFolder()">
 					<h2 class="emptyscreen-header">

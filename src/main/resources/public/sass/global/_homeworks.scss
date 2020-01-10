@@ -444,6 +444,22 @@ $panda-blue: #3889c1;
     #side {
       opacity: 1;
     }
+    .editor {
+      .homeworksLine + .homeworksLine,
+      .homeworksSubject {
+        border: none;
+      }
+    }
+    #redMargin {
+      display: none;
+    }
+    .notebook .homeworksLine [contenteditable] {
+      background-color: white;
+      padding-top: 60px;
+    }
+    editor.focus .close-focus {
+      width: 50px;
+    }
   }
 }
 @media screen and (max-width: $small-tablette) {
