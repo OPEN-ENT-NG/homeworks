@@ -26,6 +26,12 @@ interface DayControllerScope {
 	selectedDayClass(dayNb: number): string
 }
 
+moment.updateLocale(moment.locale(), {
+	week: {
+		dow: 1, // First day of week is Monday, whatever is the current locale
+	}
+});
+
 //===Controller
 export const dayController = ng.controller('DayController', ['$scope', ($scope: DayControllerScope) => {
 	//===Public methods
