@@ -111,6 +111,7 @@ export class Notebook implements Shareable, Selectable  {
 
 	async get(){
         let response: any = await http.get(API_PATH + "/get/" + this._id)
+        this.data = new Array<Day>(); // Clear old data so it doesn't carry over to new notebooks
         for (const prop in response.data) {
             if (response.data.hasOwnProperty(prop)){
                 this[prop] = response.data[prop]
