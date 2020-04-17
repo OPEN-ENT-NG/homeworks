@@ -62,22 +62,28 @@ $panda-blue: #3889c1;
   }
   #content {
     width: 808px;
+    height: 690px;
     margin-left: 60px;
     padding: 15px;
-    overflow: auto;
     background: white;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    box-shadow: inset 0 -20px 20px -20px rgba(0,0,0,0.2);
+    &:hover {
+      overflow-y: auto;
+    }
   }
   #side {
     display: table-cell;
     vertical-align: top;
     .day {
       width: 40px;
-      height: 125px;
+      height: 120px;
       border-radius: 0 20px 20px 0;
       margin-bottom: 5px;
       font-family: KGJune;
       text-transform: uppercase;
-      font-size: 25px;
+      font-size: 22px;
       .rotated {
         transform: rotate(90deg);
         -webkit-transform: rotate(90deg);
