@@ -2,6 +2,12 @@ $shadow-lightest: rgba(0,0,0,0.1);
 $blue-ink: #414254;
 $panda-blue: #3889c1;
 
+.homeworks {
+  portal > .container {
+    min-width: 960px;
+  }
+}
+
 .homework__create {
   float: none;
   margin: 25px auto;
