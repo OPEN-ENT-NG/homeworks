@@ -8,6 +8,14 @@ $panda-blue: #3889c1;
   }
 }
 
+@media screen and (max-width: $tablette) {
+  .homeworks {
+    portal > .container {
+      min-width: inherit!important;
+    }
+  }
+}
+
 .homework__create {
   float: none;
   margin: 25px auto;
