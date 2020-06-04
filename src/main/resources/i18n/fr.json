@@ -78,5 +78,22 @@
     "timeline.homeworks.shared": "a partagé avec vous le cahier de textes",
     "pushnotif.homeworks.shared": "a partagé avec vous le cahier de textes",
     "pushnotif.homeworks.modified1": "Le cahier de textes",
-    "pushnotif.homeworks.modified2": "a été modifié"
+    "pushnotif.homeworks.modified2": "a été modifié",
+
+    "homeworks.recurrent.create": "Rendre l'activité récurrente",
+    "homeworks.recurrent.modify": "Modifier la récurrence d'une activité",
+    "homeworks.recurrent.repeat": "Répeter l'activité",
+    "homeworks.recurrent.repeat.all": "Tous les",
+    "homeworks.recurrent.repeat.day": "jour(s)",
+    "homeworks.recurrent.repeat.week": "semaine(s)",
+    "homeworks.recurrent.repeat.month": "mois",
+    "homeworks.recurrent.until": "Jusqu'au",
+    "homeworks.recurrent.occurence": "occurence(s)",
+    "homeworks.recurrent.activity.modify": "Modification du contenu de votre activité récurrente",
+    "homeworks.recurrent.activity.modify.content": "Vous avez modifié le contenu d'une activité récurrente, voulez-vous appliquer cette modification à :",
+    "homeworks.recurrent.activity.modify.this": "Uniquement cette activité",
+    "homeworks.recurrent.activity.modify.futur": "Cette activité et toutes les prochaines",
+    "homeworks.recurrent.activity.modify.all": "Cette activité et toutes les activités passées et futures",
+    "homeworks.reccurent.consultation": "Cette activité à lieu <strong>toutes les semaines</strong> <br />jusqu'au <strong>25/06/2020</strong>"
+
 }

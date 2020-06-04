@@ -221,6 +221,59 @@ $panda-blue: #3889c1;
       margin-top: -1px;
     }
   }
+  .homeworksRecurrence {
+    height: 0;
+    .recurrent {
+      position: relative;
+      top: -28px;
+      right: -155px;
+      display: inline-block;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      line-height: 29px; //-1px for good alignment
+      text-align: center;
+      background-color: $neutral-grey;
+      color: $grey;
+      font-size: 14px;
+      @include run-transition(all);
+      &:hover,
+      &.active {
+        @include run-transition(all);
+        color: white;
+        background-color: $panda-blue;
+      }
+    }
+    .modal {
+      width: 400px;
+      margin-top: -20px;
+      h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      h3 {
+        margin-top: 10px;
+        font-size: 14px;
+        font-weight: bold;
+        color: $darkest-grey;
+      }
+      input {
+        border: 1px solid $neutral-grey;
+        padding: 0 10px;
+      }
+      input[type="text"] {
+        width: 50px;
+      }
+      .homeworksRecurrence--options,
+      .homeworksRecurrence--date {
+        margin: 5px 0;
+      }
+      .homeworksRecurrence--counter {
+        font-style: italic;
+        color: $grey;
+      }
+    }
+  }
 }
 
 .notebook lightbox i.arrow {
@@ -293,7 +346,7 @@ $panda-blue: #3889c1;
     max-width: 200px;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding: 10px 5px;
+    padding: 10px 35px 10px 5px;
     input {
       color: inherit;
       font: inherit;

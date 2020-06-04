@@ -30,7 +30,14 @@
 					<div class="homeworksLine" ng-class="classForDate(homeworksByDate)" ng-repeat="homeworksByDate in getHomeworksByWeek()">
 						<div class="homeworksDate">[[formatLongDate(homeworksByDate.date)]]</div>
 						<div class="homeworksItem" ng-repeat="homeworkBySubject in homeworksByDate.homeworks">
-							<div class="homeworksSubject">[[homeworkBySubject.subject]]</div>
+							<div class="homeworksSubject">
+								[[homeworkBySubject.subject]]
+								<!-- TODO : Afficher ce div uniquement quand une activité est récurrente -->
+								<div class="homeworksRecurrence">
+									<!-- TODO : Rendre le tooltip dynamique, avec la date et la récurrence" -->
+									<i class="recurrent active" tooltip="homeworks.reccurent.consultation" style="right: -145px"></i>
+								</div>
+							</div>
 							<div class="homeworksContent">
 								<div bind-html="homework.value" ng-repeat="homework in homeworkBySubject.homeworks"></div>
 							</div>
