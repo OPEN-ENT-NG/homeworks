@@ -1,8 +1,9 @@
 import { cleanJSON, moment, notify, Rights, Shareable } from 'entcore';
 import { Selectable } from 'entcore-toolkit';
-import { Day, Entry, SchemaValidDay, SchemaValidEntry } from './homework';
+import { Day, Entry, SchemaValidDay, SchemaValidEntry, Repeat, SchemaValidRepeat } from './homework';
 import { NotebookCollection } from './notebookCollection';
 import http from 'axios';
+import { repeat } from 'rxjs/operator/repeat';
 
 const API_PATH: string = "/homeworks";
 
@@ -18,12 +19,14 @@ export class Notebook implements Shareable, Selectable  {
         userId: string,
         displayName: string
     };
+    repeats: Repeat[];
     rights: Rights<Notebook>;
     data: Day[];
 
 	constructor(){
         this.rights = new Rights<Notebook>(this);
         this.data = [];
+        this.repeats = []
     }
 
     findDay(date: string){
@@ -95,7 +98,8 @@ export class Notebook implements Shareable, Selectable  {
 	async create(){
         await http.post(API_PATH, {
             "title": this.title,
-            "thumbnail": (this.thumbnail === undefined ? "" : this.thumbnail)
+            "thumbnail": (this.thumbnail === undefined ? "" : this.thumbnail),
+            "repeats": this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)))
         });
         NotebookCollection.unsync();
         notify.info('homeworks.notify.saved');
@@ -104,10 +108,13 @@ export class Notebook implements Shareable, Selectable  {
 	async update(){
         await http.put(API_PATH + '/' + this._id, {
             "title": this.title,
-            "thumbnail": this.thumbnail
+            "thumbnail": this.thumbnail,
+            "repeats": this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)))
         });
         notify.info('homeworks.notify.modified');
     }
+
+    static counter = 0;
 
 	async get(){
         let response: any = await http.get(API_PATH + "/get/" + this._id)
@@ -117,17 +124,82 @@ export class Notebook implements Shareable, Selectable  {
                 this[prop] = response.data[prop]
             }
         }
+        this.data.forEach(day => day.entries.forEach(entry => {
+            entry._id = Notebook.counter++;
+            entry.isRecurrence = false;
+        }));
+        this.repeats.forEach(repeat => repeat._endDate = new Date(repeat.endDate));
+        this.createRecurrence();
         this.rights.fromBehaviours();
+    }
+
+    deleteRecurrence() {
+        this.data.forEach(item => {
+			if (item.entries) {
+				item.entries = item.entries.filter(entry => !entry.isRecurrence);
+            }
+        });
+    }
+
+    createRecurrence() {
+        var that = this;
+        this.data.forEach(item => {
+			if (item.entries) {
+				item.entries.forEach(entry => {
+					if (entry.repeatId && !entry.isRecurrence) {
+						let repeat = that.repeats.find(repeat => repeat.id == entry.repeatId);
+						if (repeat) {
+							let itemdate = moment(item.date).startOf('day');
+							let endDate = moment(repeat._endDate).startOf('day');
+							while(itemdate.isBefore(endDate)) {
+								switch(repeat.pattern.pace) {
+									case "day": itemdate.add(1, 'days'); break;
+									case "week": itemdate.add(1, 'weeks'); break;
+									case "month": itemdate.add(1, 'months'); break;
+								}
+								let newDate = itemdate.format('YYYY-MM-DD');
+								let index = that.data.findIndex(dataitem => dataitem.date == newDate);
+								if (index != -1) {
+									if (!that.data[index].entries) {
+										that.data[index].entries = [];
+									}
+									that.data[index].entries.push({title: entry.title, value: entry.value,
+										isRecurrence: true, _id: entry._id, repeatId: entry.repeatId});
+								} else {
+									that.data.push({
+										date: newDate,
+										entries: [{title: entry.title, value: entry.value,
+											isRecurrence: true, _id: entry._id, repeatId: entry.repeatId}]
+									})
+								}
+							}
+						}
+					}
+				});
+			}
+		});
     }
 }
 
 function formatDay(day: Day): SchemaValidDay {
     return {
         date: day.date,
-        entries: day.entries.map(formatEntry)
+        entries: day.entries.filter(item => !item.isRecurrence).map(formatEntry)
     };
 }
 
 function formatEntry(entry: Entry): SchemaValidEntry {
-    return {title: entry.title, value: entry.value};
+    let res: SchemaValidEntry = {title: entry.title, value: entry.value};
+    if (entry.repeatId) {
+        res["repeatId"] = entry.repeatId;
+    }
+    return res;
+}
+
+function formatRepeat(repeat: Repeat): SchemaValidRepeat {
+    return {
+        id: repeat.id,
+        endDate: repeat._endDate.toISOString(),
+        pattern: repeat.pattern
+    }
 }

@@ -8,6 +8,9 @@
 		},
 	    "thumbnail": {
 			"type": "string"
+		},
+		"repeats": {
+			"type": "array"
 		}
  	},
 	"required": [ "title" ]

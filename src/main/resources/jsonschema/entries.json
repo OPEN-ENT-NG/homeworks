@@ -11,7 +11,8 @@
 		 		"additionalProperties": false,
 		 		"properties": {
 		 			"title": { "type": "string" },
-		 			"value": { "type": "string" }
+					"value": { "type": "string" },
+					"repeatId": { "type": "string" }
 		 		},
 		 		"required": [ "title", "value" ]
 		 	}

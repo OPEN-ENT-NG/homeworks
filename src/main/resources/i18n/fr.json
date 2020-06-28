@@ -94,6 +94,7 @@
     "homeworks.recurrent.activity.modify.this": "Uniquement cette activité",
     "homeworks.recurrent.activity.modify.futur": "Cette activité et toutes les prochaines",
     "homeworks.recurrent.activity.modify.all": "Cette activité et toutes les activités passées et futures",
-    "homeworks.reccurent.consultation": "Cette activité à lieu <strong>toutes les semaines</strong> <br />jusqu'au <strong>25/06/2020</strong>"
+    "homeworks.reccurent.consultation": "Cette activité à lieu <strong>toutes les semaines</strong> <br />jusqu'au <strong>25/06/2020</strong>",
+    "homeworks.recurrent.validate": "Valider"
 
 }

@@ -22,8 +22,37 @@
 					 		"required": [ "value" ],
 					 		"properties": {
 					 			"title": { "type": "string" },
-					 			"value": { "type": "string" }
+								"value": { "type": "string" },
+								"repeatId": { "type": "string" }
 					 		}
+					 	}
+					}
+				}
+			}
+		},
+		"repeats": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [ "id", "endDate", "pattern" ],
+				"properties": {
+					"id" : { "type": "string" },
+					"endDate" : { "type": "string" },
+				 	"pattern": {
+					 	"type": "object",
+					 	"additionalProperties": false,
+					 	"required": [ "pace", "paceSize", "alldays", "days" ],
+					 	"properties": {
+					 		"pace": { "type": "string" },
+							"paceSize": { "type": "integer" },
+							"alldays": { "enum": [ true, false ] },
+							"days": {
+								"type": "array",
+								"items": {
+									"enum": [ "M", "Tu", "W", "Th", "F", "Sa", "Su" ]
+								}
+							}
 					 	}
 					}
 				}

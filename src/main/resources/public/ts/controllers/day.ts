@@ -1,7 +1,7 @@
 import { idiom, ng } from 'entcore';
 import { moment } from 'entcore';
 import { Notebook } from '../model';
-import { Day, Entry } from '../model/homework';
+import { Day, Entry, Repeat } from '../model/homework';
 //===Type
 interface DayControllerScope {
 	notebook: {
@@ -24,6 +24,13 @@ interface DayControllerScope {
 	deleteEntry(entry: Entry): void;
 	onBlurTitle(event: any);
 	selectedDayClass(dayNb: number): string
+	showModal(entry: Entry): boolean;
+	displayModal(show: boolean, entry: Entry): void;
+	initRepeat(entry: Entry): void;
+	saveRepeat(entry: Entry): void;
+	deleteRepeat(entry: Entry): void;
+	isFormValid(entry: Entry): boolean;
+	computeRecurrence(entry: Entry): number;
 }
 
 moment.updateLocale(moment.locale(), {
@@ -40,6 +47,77 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	$scope.display.background = $scope.backgroundDay(moment($scope.display.pickedDay).weekday());
 	$scope.entryGetterFunc = function (e) {
 		return $scope.notebook.day.entries.indexOf(e);
+	}
+	let shownModal: number;
+	$scope.showModal = function(entry: Entry): boolean {
+		return !!entry._id && shownModal == entry._id;
+	}
+	$scope.displayModal = function(show: boolean, entry: Entry) {
+		if (show) {
+			$scope.initRepeat(entry);
+		}
+		shownModal = show ? entry._id : undefined;
+	}
+	$scope.initRepeat = function(entry: Entry) {
+		if (entry.repeatId) {
+			entry.repeat = $scope.notebook.current.repeats.find(repeat => repeat.id == entry.repeatId);
+		} else {
+			entry.repeat = {
+				id: uuid(),
+				endDate: undefined,
+				_endDate: undefined,
+				pattern: {
+					pace: "day",
+					paceSize: 1,
+					alldays: false,
+					days: []
+				}
+			}
+		}
+	}
+	$scope.isFormValid = function(entry: Entry): boolean {
+		return !!(entry.repeat && entry.repeat._endDate && entry.repeat.pattern.pace && entry.repeat.pattern.paceSize);
+	}
+	$scope.saveRepeat = function(entry: Entry) {
+		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
+		if (index == -1) {
+			$scope.notebook.current.repeats.push(entry.repeat);
+		}
+		entry.repeatId = entry.repeat.id;
+		$scope.notebook.current.deleteRecurrence();
+		$scope.notebook.current.createRecurrence();
+		$scope.notebook.current.save();
+		$scope.notebook.current.saveEntries($scope.notebook.day);
+		shownModal = undefined;
+	}
+	$scope.deleteRepeat = function(entry: Entry) {
+		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
+		if (index != -1) {
+			$scope.notebook.current.repeats.splice(index, 1);
+		}
+		entry.repeatId = undefined;
+		$scope.notebook.current.deleteRecurrence();
+		$scope.notebook.current.save();
+		$scope.notebook.current.saveEntries($scope.notebook.day);
+		entry.repeat = undefined;
+		shownModal = undefined;
+	}
+	$scope.computeRecurrence = function(entry: Entry): number {
+		if (!entry.repeat._endDate) {
+			return 0;
+		}
+		let now = moment($scope.notebook.day.date).startOf('day');
+		let endDate = moment(entry.repeat._endDate).startOf('day');
+		let counter = 0;
+		while(now.isBefore(endDate)) {
+			switch(entry.repeat.pattern.pace) {
+				case "day": now.add(1, 'days'); break;
+				case "week": now.add(1, 'weeks'); break;
+				case "month": now.add(1, 'months'); break;
+			}
+			counter++;
+		}
+		return counter + 1; // add one because endDate should is inclusive while isBefore method compares strictly
 	}
 	$scope.isEmptyDay = function () {
 		try {
@@ -109,4 +187,11 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			$('editor > .close-focus').trigger('click');
 		}
 	});
+
+	function uuid() {
+		return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+			var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+			return v.toString(16);
+		});
+	}
 }]);

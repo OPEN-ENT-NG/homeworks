@@ -35,34 +35,30 @@
                             <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges()"/>
                             <!-- TODO : Afficher ce div uniquement quand on rentre en mode édition du devoir (aka quand l'éditeur s'affiche) -->
                             <div class="homeworksRecurrence">
-                                <!-- TODO : Activer le bon tooltip en fonction de si on créer / édite la récurrence -->
-                                <i class="recurrent" tooltip="homeworks.recurrent.create"></i>
-                                <!-- <i class="recurrent" tooltip="homeworks.recurrent.modify"></i> -->
-                                <!-- TODO : La modale se déclanche au clic de l'icone du dessus -->
-                                <div class="modal">
-                                    <i class="close"></i>
-                                    <!-- TODO : Activer le bon h2 en fonction de si on est dans la modale de création ou de modification -->
-                                    <h2><i18n>homeworks.recurrent.create</i18n></h2>
-                                    <!-- <h2><i18n>homeworks.recurrent.modify</i18n></h2> -->
+                                <i class="recurrent" tooltip="homeworks.recurrent.create" ng-click="displayModal(true, homework)" ng-if="!homework.repeatId"></i>
+                                <i class="recurrent" tooltip="homeworks.recurrent.modify" ng-click="displayModal(true, homework)" ng-if="homework.repeatId"></i>
+                                <div class="modal" id="modal" ng-if="showModal(homework)">
+                                    <i class="close" ng-click="displayModal(false, homework)"></i>
+                                    <h2 ng-if="!homework.repeatId"><i18n>homeworks.recurrent.create</i18n></h2>
+                                    <h2 ng-if="homework.repeatId"><i18n>homeworks.recurrent.modify</i18n></h2>
                                     <h3><i18n>homeworks.recurrent.repeat</i18n> :</h3>
                                     <div class="homeworksRecurrence--options">
                                         <span><i18n>homeworks.recurrent.repeat.all</i18n></span>
-                                        <input type="text" placeholder="XX">
-                                        <select name="" id="">
-                                            <option value="" translate content="homeworks.recurrent.repeat.day"></option>
-                                            <option value="" translate content="homeworks.recurrent.repeat.week"></option>
-                                            <option value="" translate content="homeworks.recurrent.repeat.month"></option>
+                                        <input type="text" placeholder="XX" ng-model="homework.repeat.pattern.paceSize">
+                                        <select ng-model="homework.repeat.pattern.pace">
+                                            <option value="day" translate content="homeworks.recurrent.repeat.day"></option>
+                                            <option value="week" translate content="homeworks.recurrent.repeat.week"></option>
+                                            <option value="month" translate content="homeworks.recurrent.repeat.month"></option>
                                         </select>
                                     </div>
                                     <div class="homeworksRecurrence--date">
                                         <span><i18n>homeworks.recurrent.until</i18n></span>
-                                        <input type="date">
-                                        <span class="homeworksRecurrence--counter">(XX <i18n>homeworks.recurrent.occurence</i18n>)</span>
+                                        <input type="date" ng-model="homework.repeat._endDate">
+                                        <span ng-if="homework.repeat._endDate" class="homeworksRecurrence--counter">([[computeRecurrence(homework)]] <i18n>homeworks.recurrent.occurence</i18n>)</span>
                                     </div>
                                     <div class="modal--buttons">
-                                        <!-- TODO : Afficher le bouton supprimer seulement dans la modale de la modification -->
-                                        <button><i class="trash"></i><i18n>remove</i18n></button>
-                                        <button>Valider</button>
+                                        <button ng-click="deleteRepeat(homework)" ng-if="homework.repeatId"><i class="trash"></i><i18n>remove</i18n></button>
+                                        <button ng-click="saveRepeat(homework)" ng-disabled="!isFormValid(homework)"><i18n>homeworks.recurrent.validate</i18n></button>
                                     </div>
                                 </div>
                                 <!-- TODO : Afficher cette lightbox quand on sort de l'édition d'un devoir (aka quand l'éditeur se ferme) -->
