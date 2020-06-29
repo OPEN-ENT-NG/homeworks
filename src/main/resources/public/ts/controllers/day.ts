@@ -169,7 +169,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			$scope.notebook.day.entries.push({
 				title: "",
 				value: "",
-				isnew: true
+				isnew: true,
+				_id: Notebook.counter++
 			});
 		}
 	};
