@@ -94,7 +94,13 @@
     "homeworks.recurrent.activity.modify.this": "Uniquement cette activité",
     "homeworks.recurrent.activity.modify.futur": "Cette activité et toutes les prochaines",
     "homeworks.recurrent.activity.modify.all": "Cette activité et toutes les activités passées et futures",
-    "homeworks.reccurent.consultation": "Cette activité à lieu <strong>toutes les semaines</strong> <br />jusqu'au <strong>25/06/2020</strong>",
+    "homeworks.reccurent.consultation": "Cette activité à lieu <strong>{{frequency}}</strong> <br />jusqu'au <strong>{{endDate}}</strong>",
+    "homeworks.reccurent.consultation.day.one": "tous les jours",
+    "homeworks.reccurent.consultation.day.multiple": "tous les {{number}} jours",
+    "homeworks.reccurent.consultation.week.one": "toutes les semaines",
+    "homeworks.reccurent.consultation.week.multiple": "toutes les {{number}} semaines",
+    "homeworks.reccurent.consultation.month.one": "tous les mois",
+    "homeworks.reccurent.consultation.month.multiple": "tous les {{number}} mois",
     "homeworks.recurrent.validate": "Valider"
 
 }

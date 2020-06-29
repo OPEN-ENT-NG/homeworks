@@ -25,10 +25,8 @@
                     <div class="homeworksLine" ng-repeat="entry in notebook.day.entries | orderBy:entryGetterFunc:false">
                         <div class="homeworksSubject">
                             [[entry.title]]
-                            <!-- TODO : Afficher ce div uniquement quand une activité est récurrente -->
-                            <div class="homeworksRecurrence">
-                                <!-- TODO : Rendre le tooltip dynamique, avec la date et la récurrence" -->
-                                <i class="recurrent active" tooltip="homeworks.reccurent.consultation"></i>
+                            <div class="homeworksRecurrence" ng-if="entry.repeatId">
+                                <i class="recurrent active" tooltip="[[getTooltip(entry)]]"></i>
                             </div>
                         </div>
                         <div class="homeworksContent" bind-html="entry.value"></div>

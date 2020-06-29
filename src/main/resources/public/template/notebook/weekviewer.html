@@ -32,10 +32,9 @@
 						<div class="homeworksItem" ng-repeat="homeworkBySubject in homeworksByDate.homeworks">
 							<div class="homeworksSubject">
 								[[homeworkBySubject.subject]]
-								<!-- TODO : Afficher ce div uniquement quand une activité est récurrente -->
-								<div class="homeworksRecurrence">
-									<!-- TODO : Rendre le tooltip dynamique, avec la date et la récurrence" -->
-									<i class="recurrent active" tooltip="homeworks.reccurent.consultation" style="right: -145px"></i>
+								<!-- TODO :  CAS SPÉCIAL WEEK - Afficher ce div uniquement quand une activité est récurrente -->
+								<div class="homeworksRecurrence" ng-if="homeworkBySubject.repeatId">
+									<i class="recurrent active" tooltip="[[getTooltip(homeworkBySubject)]]" style="right: -145px"></i>
 								</div>
 							</div>
 							<div class="homeworksContent">

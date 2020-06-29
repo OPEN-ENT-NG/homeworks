@@ -261,7 +261,7 @@ $panda-blue: #3889c1;
         border: 1px solid $neutral-grey;
         padding: 0 10px;
       }
-      input[type="text"] {
+      input[type="text"], input[type="number"] {
         width: 50px;
       }
       .homeworksRecurrence--options,

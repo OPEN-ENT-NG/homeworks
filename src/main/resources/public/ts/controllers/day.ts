@@ -31,6 +31,7 @@ interface DayControllerScope {
 	deleteRepeat(entry: Entry): void;
 	isFormValid(entry: Entry): boolean;
 	computeRecurrence(entry: Entry): number;
+	getTooltip(entry: Entry): string;
 }
 
 moment.updateLocale(moment.locale(), {
@@ -76,7 +77,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 	}
 	$scope.isFormValid = function(entry: Entry): boolean {
-		return !!(entry.repeat && entry.repeat._endDate && entry.repeat.pattern.pace && entry.repeat.pattern.paceSize);
+		return !!(entry.repeat && entry.repeat._endDate && entry.repeat.pattern.pace &&
+			entry.repeat.pattern.paceSize && /^[0-9]+/.test(`${entry.repeat.pattern.paceSize}`));
 	}
 	$scope.saveRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
@@ -177,6 +179,14 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			await $scope.notebook.current.saveEntries($scope.notebook.day);
 		else return;
 	};
+
+	$scope.getTooltip = function(entry: Entry): string {
+		let repeat = $scope.notebook.current.repeats.find(repeat => repeat.id == entry.repeatId);
+		let translate = idiom.translate('homeworks.reccurent.consultation').replace('{{endDate}}', moment(repeat.endDate).format('DD/MM/YYYY'));
+		let frequency = idiom.translate(`homeworks.reccurent.consultation.${repeat.pattern.pace}.${repeat.pattern.paceSize == 1 ? 'one' : 'multiple'}`);
+		frequency = frequency.replace('{{number}}', `${repeat.pattern.paceSize}`);
+		return translate.replace('{{frequency}}', frequency);
+	}
 
 	// For Ipads, close editor on touching aside
 	$(document).on('click', (e) => {
