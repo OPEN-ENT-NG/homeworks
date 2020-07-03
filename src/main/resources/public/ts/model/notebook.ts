@@ -114,7 +114,7 @@ export class Notebook implements Shareable, Selectable  {
         notify.info('homeworks.notify.modified');
     }
 
-    static counter = 0;
+    static counter = 1;
 
 	async get(){
         let response: any = await http.get(API_PATH + "/get/" + this._id)
