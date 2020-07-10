@@ -111,11 +111,12 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		let now = moment($scope.notebook.day.date).startOf('day');
 		let endDate = moment(entry.repeat._endDate).startOf('day');
 		let counter = 0;
+		let paceSize = entry.repeat.pattern.paceSize;
 		while(now.isBefore(endDate)) {
 			switch(entry.repeat.pattern.pace) {
-				case "day": now.add(1, 'days'); break;
-				case "week": now.add(1, 'weeks'); break;
-				case "month": now.add(1, 'months'); break;
+				case "day": now.add(paceSize, 'days'); break;
+				case "week": now.add(paceSize, 'weeks'); break;
+				case "month": now.add(paceSize, 'months'); break;
 			}
 			counter++;
 		}
