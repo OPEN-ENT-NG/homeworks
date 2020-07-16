@@ -151,12 +151,13 @@ export class Notebook implements Shareable, Selectable  {
 						let repeat = that.repeats.find(repeat => repeat.id == entry.repeatId);
 						if (repeat) {
 							let itemdate = moment(item.date).startOf('day');
-							let endDate = moment(repeat._endDate).startOf('day');
+                            let endDate = moment(repeat._endDate).startOf('day');
+                            let paceSize = repeat.pattern.paceSize;
 							while(itemdate.isBefore(endDate)) {
 								switch(repeat.pattern.pace) {
-									case "day": itemdate.add(1, 'days'); break;
-									case "week": itemdate.add(1, 'weeks'); break;
-									case "month": itemdate.add(1, 'months'); break;
+									case "day": itemdate.add(paceSize, 'days'); break;
+									case "week": itemdate.add(paceSize, 'weeks'); break;
+									case "month": itemdate.add(paceSize, 'months'); break;
 								}
 								let newDate = itemdate.format('YYYY-MM-DD');
 								let index = that.data.findIndex(dataitem => dataitem.date == newDate);
