@@ -37,12 +37,13 @@ export class Notebook implements Shareable, Selectable  {
 
     addDay(date: string){
         const day = {
-			date: moment(date).format("YYYY-MM-DD"),
-			entries: [{
-				title:"",
-				value:""
-			}]
-		};
+            date: moment(date).format("YYYY-MM-DD"),
+            entries: [{
+                title:"",
+                value:"",
+                _id: Notebook.counter++
+            }]
+        };
         this.data.push(day);
         return day;
     }
