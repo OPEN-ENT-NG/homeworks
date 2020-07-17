@@ -52,7 +52,7 @@
                                     </div>
                                     <div class="homeworksRecurrence--date">
                                         <span><i18n>homeworks.recurrent.until</i18n></span>
-                                        <input type="date" ng-model="homework.repeat._endDate">
+                                        <date-picker class="four cell" ng-model="homework.repeat._endDate"></date-picker>
                                         <span ng-if="homework.repeat._endDate" class="homeworksRecurrence--counter">([[computeRecurrence(homework)]] <i18n>homeworks.recurrent.occurence</i18n>)</span>
                                     </div>
                                     <div class="modal--buttons">

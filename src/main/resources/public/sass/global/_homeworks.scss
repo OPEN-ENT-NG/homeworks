@@ -267,6 +267,10 @@ $panda-blue: #3889c1;
       .homeworksRecurrence--options,
       .homeworksRecurrence--date {
         margin: 5px 0;
+        > input {
+          width: 33%;
+          margin-right: 5px;
+        }
       }
       .homeworksRecurrence--counter {
         font-style: italic;
