@@ -153,12 +153,15 @@ export class Notebook implements Shareable, Selectable  {
 							let itemdate = moment(item.date).startOf('day');
                             let endDate = moment(repeat._endDate).startOf('day');
                             let paceSize = repeat.pattern.paceSize;
-							while(itemdate.isBefore(endDate)) {
-								switch(repeat.pattern.pace) {
+                            let addPace = function() {
+                                switch(repeat.pattern.pace) {
 									case "day": itemdate.add(paceSize, 'days'); break;
 									case "week": itemdate.add(paceSize, 'weeks'); break;
 									case "month": itemdate.add(paceSize, 'months'); break;
 								}
+                            }
+                            addPace();
+							while(itemdate.isBefore(endDate)) {
 								let newDate = itemdate.format('YYYY-MM-DD');
 								let index = that.data.findIndex(dataitem => dataitem.date == newDate);
 								if (index != -1) {
@@ -173,7 +176,8 @@ export class Notebook implements Shareable, Selectable  {
 										entries: [{title: entry.title, value: entry.value,
 											isRecurrence: true, _id: entry._id, repeatId: entry.repeatId}]
 									})
-								}
+                                }
+                                addPace();
 							}
 						}
 					}
