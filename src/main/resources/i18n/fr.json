@@ -88,7 +88,7 @@
     "homeworks.recurrent.repeat.week": "semaine(s)",
     "homeworks.recurrent.repeat.month": "mois",
     "homeworks.recurrent.until": "Jusqu'au",
-    "homeworks.recurrent.occurence": "occurence(s)",
+    "homeworks.recurrent.occurence": "occurrence(s)",
     "homeworks.recurrent.activity.modify": "Modification du contenu de votre activité récurrente",
     "homeworks.recurrent.activity.modify.content": "Vous avez modifié le contenu d'une activité récurrente, voulez-vous appliquer cette modification à :",
     "homeworks.recurrent.activity.modify.this": "Uniquement cette activité",
