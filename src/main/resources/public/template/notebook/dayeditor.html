@@ -43,7 +43,7 @@
                                     <h3><i18n>homeworks.recurrent.repeat</i18n> :</h3>
                                     <div class="homeworksRecurrence--options">
                                         <span><i18n>homeworks.recurrent.repeat.all</i18n></span>
-                                        <input type="number" placeholder="XX" ng-model="homework.repeat.pattern.paceSize">
+                                        <input type="number" min="1" placeholder="XX" ng-model="homework.repeat.pattern.paceSize">
                                         <select ng-model="homework.repeat.pattern.pace">
                                             <option value="day" translate content="homeworks.recurrent.repeat.day"></option>
                                             <option value="week" translate content="homeworks.recurrent.repeat.week"></option>
