@@ -113,13 +113,17 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		let endDate = moment(entry.repeat._endDate).startOf('day');
 		let counter = 0;
 		let paceSize = entry.repeat.pattern.paceSize;
-		while(now.isBefore(endDate)) {
+		let addPace = function() {
 			switch(entry.repeat.pattern.pace) {
 				case "day": now.add(paceSize, 'days'); break;
 				case "week": now.add(paceSize, 'weeks'); break;
 				case "month": now.add(paceSize, 'months'); break;
 			}
+		}
+		addPace();
+		while(now.isBefore(endDate)) {
 			counter++;
+			addPace();
 		}
 		return counter + 1; // add one because endDate should is inclusive while isBefore method compares strictly
 	}
