@@ -67,6 +67,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				id: uuid(),
 				endDate: undefined,
 				_endDate: undefined,
+				_firstOccurrenceDate: $scope.notebook.day.date,
 				pattern: {
 					pace: "day",
 					paceSize: 1,
@@ -151,9 +152,10 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		notebook.deleteLine($scope.notebook.day, index);
 	};
 
-	$scope.deleteEntry = function (entry) {
+	$scope.deleteEntry = async function (entry) {
 		const notebook: Notebook = $scope.notebook.current;
-		notebook.deleteEntry($scope.notebook.day, entry);
+		await notebook.deleteEntry($scope.notebook.day, entry);
+		(entry as any).showConfirmRemove = false;
 	}
 	$scope.onBlurTitle = function (event) {
 		$scope.saveChanges();

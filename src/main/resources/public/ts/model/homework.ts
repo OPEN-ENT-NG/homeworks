@@ -8,7 +8,6 @@ export interface Entry extends SchemaValidEntry {
     isnew?: boolean;
     repeat?: Repeat;
     _id?: number;
-    isRecurrence?: boolean;
 }
 
 export interface SchemaValidDay {
@@ -38,4 +37,5 @@ export interface SchemaValidRepeat {
 
 export interface Repeat extends SchemaValidRepeat {
     _endDate?: Date;
+    _firstOccurrenceDate?: string;
 }

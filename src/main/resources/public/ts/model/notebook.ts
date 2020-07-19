@@ -69,16 +69,41 @@ export class Notebook implements Shareable, Selectable  {
 
     async deleteLine(day: Day, index: number){
         day.entries.splice(index, 1);
-		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
+		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day, this.repeats)));
     }
 
     async deleteEntry(day: Day, entry: Entry){
-        day.entries = day.entries.filter(e=>e!==entry);
-		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
+        let dayToUpdate: Day = day;
+        if (isRecurrence(day, entry, this.repeats)) {
+            for (let i = 0; i < this.data.length; i++) {
+                if (!isRecurrence(this.data[i], entry, this.repeats)) {
+                    dayToUpdate = this.data[i];
+                    break;
+                }
+            }
+        }
+        dayToUpdate.entries = dayToUpdate.entries.filter(e=>e!==entry);
+        this.deleteRecurrence();
+        this.createRecurrence();
+        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(dayToUpdate, this.repeats)));
     }
 
     async saveEntries(day: Day){
-        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
+        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day, this.repeats)));
+        await this.saveRecurrences(day);
+    }
+
+    async saveRecurrences(day: Day) {
+        for (let i = 0; i < day.entries.length; i++) {
+            if (isRecurrence(day, day.entries[i], this.repeats)) {
+                for (let j = 0; j < this.data.length; j++) {
+                    if (!isRecurrence(this.data[j], day.entries[i], this.repeats)) {
+                        await this.saveEntries(this.data[j]);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
 	async restore(){
@@ -127,9 +152,18 @@ export class Notebook implements Shareable, Selectable  {
         }
         this.data.forEach(day => day.entries.forEach(entry => {
             entry._id = Notebook.counter++;
-            entry.isRecurrence = false;
         }));
-        this.repeats.forEach(repeat => repeat._endDate = new Date(repeat.endDate));
+        this.repeats.forEach(repeat => {
+            repeat._endDate = new Date(repeat.endDate);
+            loop: for (let i = 0; i < this.data.length; i++) {
+                for (let j = 0; j < this.data[i].entries.length; j++) {
+                    if (this.data[i].entries[j].repeatId == repeat.id) {
+                        repeat._firstOccurrenceDate = this.data[i].date;
+                        break loop;
+                    }
+                }
+            }
+        });
         this.createRecurrence();
         this.rights.fromBehaviours();
     }
@@ -137,7 +171,7 @@ export class Notebook implements Shareable, Selectable  {
     deleteRecurrence() {
         this.data.forEach(item => {
 			if (item.entries) {
-				item.entries = item.entries.filter(entry => !entry.isRecurrence);
+				item.entries = item.entries.filter(entry => !isRecurrence(item, entry, this.repeats));
             }
         });
     }
@@ -147,7 +181,7 @@ export class Notebook implements Shareable, Selectable  {
         this.data.forEach(item => {
 			if (item.entries) {
 				item.entries.forEach(entry => {
-					if (entry.repeatId && !entry.isRecurrence) {
+					if (entry.repeatId && !isRecurrence(item, entry, this.repeats)) {
 						let repeat = that.repeats.find(repeat => repeat.id == entry.repeatId);
 						if (repeat) {
 							let itemdate = moment(item.date).startOf('day');
@@ -168,13 +202,11 @@ export class Notebook implements Shareable, Selectable  {
 									if (!that.data[index].entries) {
 										that.data[index].entries = [];
 									}
-									that.data[index].entries.push({title: entry.title, value: entry.value,
-										isRecurrence: true, _id: entry._id, repeatId: entry.repeatId});
+									that.data[index].entries.push(entry);
 								} else {
 									that.data.push({
 										date: newDate,
-										entries: [{title: entry.title, value: entry.value,
-											isRecurrence: true, _id: entry._id, repeatId: entry.repeatId}]
+										entries: [entry]
 									})
                                 }
                                 addPace();
@@ -187,10 +219,20 @@ export class Notebook implements Shareable, Selectable  {
     }
 }
 
-function formatDay(day: Day): SchemaValidDay {
+function isRecurrence(day: Day, entry: Entry, repeats: Repeat[]) {
+    if (entry.repeatId) {
+        let repeat = repeats.findIndex(repeat => repeat.id == entry.repeatId);
+        if (repeat != -1) {
+            return repeats[repeat]["_firstOccurrenceDate"] != day.date;
+        }
+    }
+    return false;
+}
+
+function formatDay(day: Day, repeats: Repeat[]): SchemaValidDay {
     return {
         date: day.date,
-        entries: day.entries.filter(item => !item.isRecurrence).map(formatEntry)
+        entries: day.entries.filter(item => !isRecurrence(day, item, repeats)).map(formatEntry)
     };
 }
 
