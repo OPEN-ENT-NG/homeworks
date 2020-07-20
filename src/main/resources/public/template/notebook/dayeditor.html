@@ -40,7 +40,6 @@
                                     <i class="close" ng-click="displayModal(false, homework)"></i>
                                     <h2 ng-if="!homework.repeatId"><i18n>homeworks.recurrent.create</i18n></h2>
                                     <h2 ng-if="homework.repeatId"><i18n>homeworks.recurrent.modify</i18n></h2>
-                                    <h3><i18n>homeworks.recurrent.repeat</i18n> :</h3>
                                     <div class="homeworksRecurrence--options">
                                         <span><i18n>homeworks.recurrent.repeat.all</i18n></span>
                                         <input type="number" min="1" placeholder="XX" ng-model="homework.repeat.pattern.paceSize">

@@ -233,15 +233,13 @@ $panda-blue: #3889c1;
       height: 30px;
       line-height: 29px; //-1px for good alignment
       text-align: center;
-      background-color: $neutral-grey;
       color: $grey;
       font-size: 14px;
       @include run-transition(all);
       &:hover,
       &.active {
         @include run-transition(all);
-        color: white;
-        background-color: $panda-blue;
+        color: $orange;
       }
     }
     .modal {
@@ -261,10 +259,21 @@ $panda-blue: #3889c1;
         border: 1px solid $neutral-grey;
         padding: 0 10px;
       }
-      input[type="text"], input[type="number"] {
+      input[type="number"] {
+        padding: 0 0 0 10px;
         width: 50px;
       }
-      .homeworksRecurrence--options,
+      select {
+        border: 1px solid $neutral-grey;
+        padding: 4px 10px;
+        background-color: white;
+      }
+      input[type="date"] {
+        border-radius: 0;
+      }
+      .homeworksRecurrence--options {
+        margin: 25px 0 5px;
+      }
       .homeworksRecurrence--date {
         margin: 5px 0;
         > input {
