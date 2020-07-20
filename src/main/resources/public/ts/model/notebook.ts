@@ -195,7 +195,7 @@ export class Notebook implements Shareable, Selectable  {
 								}
                             }
                             addPace();
-							while(itemdate.isBefore(endDate)) {
+							while(itemdate.isBefore(endDate) || itemdate.isSame(endDate, 'date')) {
 								let newDate = itemdate.format('YYYY-MM-DD');
 								let index = that.data.findIndex(dataitem => dataitem.date == newDate);
 								if (index != -1) {

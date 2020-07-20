@@ -121,7 +121,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			}
 		}
 		addPace();
-		while(now.isBefore(endDate)) {
+		while(now.isBefore(endDate)  || now.isSame(endDate, 'date')) {
 			counter++;
 			addPace();
 		}
