@@ -94,12 +94,12 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		shownModal = undefined;
 	}
 	$scope.deleteRepeat = function(entry: Entry) {
+		$scope.notebook.current.deleteRecurrence(entry);
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
 		if (index != -1) {
 			$scope.notebook.current.repeats.splice(index, 1);
 		}
 		entry.repeatId = undefined;
-		$scope.notebook.current.deleteRecurrence();
 		$scope.notebook.current.save();
 		$scope.notebook.current.saveEntries($scope.notebook.day);
 		entry.repeat = undefined;

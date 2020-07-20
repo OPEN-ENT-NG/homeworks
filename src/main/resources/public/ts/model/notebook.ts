@@ -168,10 +168,14 @@ export class Notebook implements Shareable, Selectable  {
         this.rights.fromBehaviours();
     }
 
-    deleteRecurrence() {
+    deleteRecurrence(restrictEntry?: Entry) {
         this.data.forEach(item => {
 			if (item.entries) {
-				item.entries = item.entries.filter(entry => !isRecurrence(item, entry, this.repeats));
+				item.entries = item.entries.filter(entry => {
+                    let isNotRecurrent = !isRecurrence(item, entry, this.repeats);
+                    let isRestrictEntry = restrictEntry ? restrictEntry._id != entry._id : false;
+                    return isNotRecurrent || isRestrictEntry;
+                });
             }
         });
     }
