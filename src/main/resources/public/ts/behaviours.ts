@@ -24,7 +24,7 @@ let homeworksBehaviours = {
 	loadResources: async function(){
 		let homeworks = await http.get('/homeworks/list');
 		homeworksBehaviours.resources = _.map(_.where(homeworks.data, { trashed: 0 }), (homework) => {
-			homework.icon = homework.icon || '/img/illustrations/notebook-default.png';
+			homework.icon = homework.icon || '/img/illustrations/homeworks.svg';
 			return {
 				title: homework.title,
 				owner: homework.owner,

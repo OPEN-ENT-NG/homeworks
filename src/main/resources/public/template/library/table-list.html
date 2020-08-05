@@ -26,7 +26,7 @@
 				</td>
     			<td class="icon">
     				<div class="twelve cell">
-    					<img class="twelve" skin-src="/img/illustrations/notebook-default.png" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>
+    					<img class="twelve" skin-src="/img/illustrations/homeworks.svg" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>
     					<img class="twelve" ng-src="[[notebook.thumbnail]]?thumbnail=20x20" ng-if="notebook.thumbnail !== undefined && notebook.thumbnail.trim().length > 0" />
 						<i ng-if="notebook.shared !== undefined && notebook.shared.length > 0 && notebookList.folder !== 'trash'" class="shared"></i>
 					</div>

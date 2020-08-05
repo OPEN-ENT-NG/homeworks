@@ -4,7 +4,7 @@
 		<div ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true" class="element reduce-block-six" ng-class="{ selected: notebook.selected }">
 			<div ng-click="redirect('/view-homeworks/' + notebook._id)" class="img container">
 				<div>
-                    <img class="twelve" skin-src="/img/illustrations/notebook-default.png" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>
+                    <img class="twelve" skin-src="/img/illustrations/homeworks.svg" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>
                     <img class="twelve" ng-src="[[notebook.thumbnail]]?thumbnail=120x120" ng-if="notebook.thumbnail !== undefined && notebook.thumbnail.trim().length > 0" />
 				</div>
 
