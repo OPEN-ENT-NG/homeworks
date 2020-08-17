@@ -1,4 +1,4 @@
-import { idiom, ng } from 'entcore';
+import { idiom, ng, notify } from 'entcore';
 import { moment } from 'entcore';
 import { Notebook } from '../model';
 import { Day, Entry, Repeat } from '../model/homework';
@@ -32,6 +32,7 @@ interface DayControllerScope {
 	isFormValid(entry: Entry): boolean;
 	computeRecurrence(entry: Entry): number;
 	getTooltip(entry: Entry): string;
+	checkDateAndNotify(date: Date): void;
 }
 
 moment.updateLocale(moment.locale(), {
@@ -78,8 +79,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 	}
 	$scope.isFormValid = function(entry: Entry): boolean {
-		return !!(entry.repeat && entry.repeat._endDate && entry.repeat.pattern.pace &&
-			entry.repeat.pattern.paceSize && /^[0-9]+/.test(`${entry.repeat.pattern.paceSize}`));
+		return !!(entry.repeat && entry.repeat._endDate && checkDateisAfter(entry.repeat._endDate) &&
+		entry.repeat.pattern.pace && entry.repeat.pattern.paceSize && /^[0-9]+/.test(`${entry.repeat.pattern.paceSize}`));
 	}
 	$scope.saveRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
@@ -196,6 +197,14 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		return translate.replace('{{frequency}}', frequency);
 	}
 
+	let lastDate: Date; // Little hack to prevent weird behavior
+	$scope.checkDateAndNotify = function(date: Date): void {
+		if (!checkDateisAfter(date) && lastDate != date) {
+			notify.error('homeworks.recurrent.date.error');
+		}
+		lastDate = date;
+	}
+
 	// For Ipads, close editor on touching aside
 	$(document).on('click', (e) => {
 		if (e.target.contains(document.getElementsByTagName('editor')[0])) {
@@ -211,5 +220,11 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
 			return v.toString(16);
 		});
+	}
+
+	function checkDateisAfter(date: Date): boolean {
+		let today = moment().startOf('day');
+		let endDate = moment(date).startOf('day');
+		return today.isBefore(endDate);
 	}
 }]);

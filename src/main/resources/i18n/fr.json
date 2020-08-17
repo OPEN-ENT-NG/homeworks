@@ -101,6 +101,7 @@
     "homeworks.reccurent.consultation.week.multiple": "toutes les {{number}} semaines",
     "homeworks.reccurent.consultation.month.one": "tous les mois",
     "homeworks.reccurent.consultation.month.multiple": "tous les {{number}} mois",
-    "homeworks.recurrent.validate": "Valider"
+    "homeworks.recurrent.validate": "Valider",
+    "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour"
 
 }
