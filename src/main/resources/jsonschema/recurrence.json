@@ -1,0 +1,32 @@
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+        "dates": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "date": { "type": "string" },
+                    "entries": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                                "title": { "type": "string" },
+                                "value": { "type": "string" },
+                                "repeatId": { "type": "string" }
+                            },
+                            "required": [ "title", "value" ]
+                        }
+                    }
+                },
+                "required": [ "date", "entries" ]
+            }
+        }
+ 	},
+    "required": [ "dates" ]
+}

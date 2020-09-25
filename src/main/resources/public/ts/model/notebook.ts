@@ -69,41 +69,23 @@ export class Notebook implements Shareable, Selectable  {
 
     async deleteLine(day: Day, index: number){
         day.entries.splice(index, 1);
-		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day, this.repeats)));
+		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
     }
 
     async deleteEntry(day: Day, entry: Entry){
-        let dayToUpdate: Day = day;
-        if (isRecurrence(day, entry, this.repeats)) {
-            for (let i = 0; i < this.data.length; i++) {
-                if (!isRecurrence(this.data[i], entry, this.repeats)) {
-                    dayToUpdate = this.data[i];
-                    break;
-                }
-            }
-        }
-        dayToUpdate.entries = dayToUpdate.entries.filter(e=>e!==entry);
-        this.deleteRecurrence();
-        this.createRecurrence();
-        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(dayToUpdate, this.repeats)));
+        day.entries = day.entries.filter(e=>e!==entry);
+		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
     }
 
     async saveEntries(day: Day){
-        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day, this.repeats)));
-        await this.saveRecurrences(day);
+        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
     }
 
-    async saveRecurrences(day: Day) {
-        for (let i = 0; i < day.entries.length; i++) {
-            if (isRecurrence(day, day.entries[i], this.repeats)) {
-                for (let j = 0; j < this.data.length; j++) {
-                    if (!isRecurrence(this.data[j], day.entries[i], this.repeats)) {
-                        await this.saveEntries(this.data[j]);
-                        break;
-                    }
-                }
-            }
+    async saveRecurrencesEntries(days: Day[]){
+        let data = {
+            dates: days.map(day => formatDay(day))
         }
+        await http.put("/homeworks/" + this._id + "/entries/recurrence", cleanJSON(data));
     }
 
 	async restore(){
@@ -155,88 +137,71 @@ export class Notebook implements Shareable, Selectable  {
         }));
         this.repeats.forEach(repeat => {
             repeat._endDate = new Date(repeat.endDate);
-            loop: for (let i = 0; i < this.data.length; i++) {
-                for (let j = 0; j < this.data[i].entries.length; j++) {
-                    if (this.data[i].entries[j].repeatId == repeat.id) {
-                        repeat._firstOccurrenceDate = this.data[i].date;
-                        break loop;
-                    }
-                }
-            }
         });
-        this.createRecurrence();
         this.rights.fromBehaviours();
     }
 
-    deleteRecurrence(restrictEntry?: Entry) {
-        this.data.forEach(item => {
-			if (item.entries) {
-				item.entries = item.entries.filter(entry => {
-                    let isNotRecurrent = !isRecurrence(item, entry, this.repeats);
-                    let isRestrictEntry = restrictEntry ? restrictEntry._id != entry._id : false;
-                    return isNotRecurrent || isRestrictEntry;
-                });
+    createRecurrence(day: Day, entry: Entry) {
+        if (entry.repeatId) {
+            let repeat = this.repeats.find(repeat => repeat.id == entry.repeatId);
+            if (repeat) {
+                let itemdate = moment(day.date).startOf('day');
+                let endDate = moment(repeat._endDate).startOf('day');
+                let paceSize = repeat.pattern.paceSize;
+                let addPace = function() {
+                    switch(repeat.pattern.pace) {
+                        case "day": itemdate.add(paceSize, 'days'); break;
+                        case "week": itemdate.add(paceSize, 'weeks'); break;
+                        case "month": itemdate.add(paceSize, 'months'); break;
+                    }
+                }
+                addPace();
+                while(itemdate.isBefore(endDate) || itemdate.isSame(endDate, 'date')) {
+                    let newDate = itemdate.format('YYYY-MM-DD');
+                    let index = this.data.findIndex(dataitem => dataitem.date == newDate);
+                    let newEntry: Entry = {
+                        title: entry.title,
+                        value: entry.value,
+                        repeatId: entry.repeatId,
+                        _id: Notebook.counter++
+                    };
+                    if (index != -1) {
+                        if (!this.data[index].entries) {
+                            this.data[index].entries = [];
+                        }
+                        let entryIndex = this.data[index].entries.findIndex(itementry => itementry.repeatId && (itementry.repeatId == newEntry.repeatId));
+                        if (entryIndex != -1) {
+                            this.data[index].entries[entryIndex].title = entry.title;
+                            this.data[index].entries[entryIndex].value = entry.value;
+                        } else {
+                            this.data[index].entries.push(newEntry);
+                        }
+                    } else {
+                        this.data.push({
+                            date: newDate,
+                            entries: [newEntry]
+                        })
+                    }
+                    addPace();
+                }
             }
-        });
-    }
-
-    createRecurrence() {
-        var that = this;
-        this.data.forEach(item => {
-			if (item.entries) {
-				item.entries.forEach(entry => {
-					if (entry.repeatId && !isRecurrence(item, entry, this.repeats)) {
-						let repeat = that.repeats.find(repeat => repeat.id == entry.repeatId);
-						if (repeat) {
-							let itemdate = moment(item.date).startOf('day');
-                            let endDate = moment(repeat._endDate).startOf('day');
-                            let paceSize = repeat.pattern.paceSize;
-                            let addPace = function() {
-                                switch(repeat.pattern.pace) {
-									case "day": itemdate.add(paceSize, 'days'); break;
-									case "week": itemdate.add(paceSize, 'weeks'); break;
-									case "month": itemdate.add(paceSize, 'months'); break;
-								}
-                            }
-                            addPace();
-							while(itemdate.isBefore(endDate) || itemdate.isSame(endDate, 'date')) {
-								let newDate = itemdate.format('YYYY-MM-DD');
-								let index = that.data.findIndex(dataitem => dataitem.date == newDate);
-								if (index != -1) {
-									if (!that.data[index].entries) {
-										that.data[index].entries = [];
-									}
-									that.data[index].entries.push(entry);
-								} else {
-									that.data.push({
-										date: newDate,
-										entries: [entry]
-									})
-                                }
-                                addPace();
-							}
-						}
-					}
-				});
-			}
-		});
-    }
-}
-
-function isRecurrence(day: Day, entry: Entry, repeats: Repeat[]) {
-    if (entry.repeatId) {
-        let repeat = repeats.findIndex(repeat => repeat.id == entry.repeatId);
-        if (repeat != -1) {
-            return repeats[repeat]["_firstOccurrenceDate"] != day.date;
         }
     }
-    return false;
+
+    deleteRecurrence(originalEntry: Entry) {
+        if (originalEntry.repeatId) {
+            this.data.forEach(day => {
+                day.entries = day.entries.filter(entry => !entry.repeatId || (entry.repeatId != originalEntry.repeatId));
+            });
+        }
+    }
 }
 
-function formatDay(day: Day, repeats: Repeat[]): SchemaValidDay {
+
+function formatDay(day: Day): SchemaValidDay {
     return {
         date: day.date,
-        entries: day.entries.filter(item => !isRecurrence(day, item, repeats)).map(formatEntry)
+        entries: day.entries.map(formatEntry)
     };
 }
 

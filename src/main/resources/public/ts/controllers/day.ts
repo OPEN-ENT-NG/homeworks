@@ -68,7 +68,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				id: uuid(),
 				endDate: undefined,
 				_endDate: undefined,
-				_firstOccurrenceDate: $scope.notebook.day.date,
 				pattern: {
 					pace: "day",
 					paceSize: 1,
@@ -79,8 +78,12 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 	}
 	$scope.isFormValid = function(entry: Entry): boolean {
-		return !!(entry.repeat && entry.repeat._endDate && checkDateisAfter(entry.repeat._endDate) &&
-		entry.repeat.pattern.pace && entry.repeat.pattern.paceSize && /^[0-9]+/.test(`${entry.repeat.pattern.paceSize}`));
+		return !!(entry.repeat && entry.repeat._endDate && checkDateisAfterToday(entry.repeat._endDate) &&
+		checkDateisBeforeTodayPlusOneYear(entry.repeat._endDate) &&
+		entry.repeat.pattern.pace && entry.repeat.pattern.paceSize && /^[0-9]+/.test(`${entry.repeat.pattern.paceSize}`) &&
+		((entry.repeat.pattern.pace == "day" && entry.ocurrencesNumber <= 365) ||
+		(entry.repeat.pattern.pace == "week" && entry.ocurrencesNumber <= 52) ||
+		(entry.repeat.pattern.pace == "month" && entry.ocurrencesNumber <= 12)));
 	}
 	$scope.saveRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
@@ -88,21 +91,20 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			$scope.notebook.current.repeats.push(entry.repeat);
 		}
 		entry.repeatId = entry.repeat.id;
-		$scope.notebook.current.deleteRecurrence();
-		$scope.notebook.current.createRecurrence();
+		$scope.notebook.current.createRecurrence($scope.notebook.day, entry);
 		$scope.notebook.current.save();
-		$scope.notebook.current.saveEntries($scope.notebook.day);
+		$scope.notebook.current.saveRecurrencesEntries($scope.notebook.current.data);
 		shownModal = undefined;
 	}
 	$scope.deleteRepeat = function(entry: Entry) {
-		$scope.notebook.current.deleteRecurrence(entry);
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
 		if (index != -1) {
 			$scope.notebook.current.repeats.splice(index, 1);
 		}
+		$scope.notebook.current.deleteRecurrence(entry);
 		entry.repeatId = undefined;
 		$scope.notebook.current.save();
-		$scope.notebook.current.saveEntries($scope.notebook.day);
+		$scope.notebook.current.saveRecurrencesEntries($scope.notebook.current.data);
 		entry.repeat = undefined;
 		shownModal = undefined;
 	}
@@ -126,7 +128,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			counter++;
 			addPace();
 		}
-		return counter + 1; // add one because endDate should is inclusive while isBefore method compares strictly
+		entry.ocurrencesNumber = counter + 1; // add one because endDate should be inclusive while isBefore method compares strictly
+		return entry.ocurrencesNumber;
 	}
 	$scope.isEmptyDay = function () {
 		try {
@@ -199,7 +202,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 
 	let lastDate: Date; // Little hack to prevent weird behavior
 	$scope.checkDateAndNotify = function(date: Date): void {
-		if (!checkDateisAfter(date) && lastDate != date) {
+		if (!checkDateisAfterToday(date) && lastDate != date) {
 			notify.error('homeworks.recurrent.date.error');
 		}
 		lastDate = date;
@@ -222,9 +225,19 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		});
 	}
 
-	function checkDateisAfter(date: Date): boolean {
-		let today = moment().startOf('day');
-		let endDate = moment(date).startOf('day');
-		return today.isBefore(endDate);
+	function checkDateisBefore(date1: Date, date2: Date): boolean {
+		let startDate = moment(date1).startOf('day');
+		let endDate = moment(date2).startOf('day');
+		return startDate.isBefore(endDate);
+	}
+
+	function checkDateisAfterToday(date: Date): boolean {
+		return checkDateisBefore(new Date(), date);
+	}
+
+	function checkDateisBeforeTodayPlusOneYear(date: Date): boolean {
+		var todayPlusOneYear = new Date();
+		todayPlusOneYear.setFullYear(todayPlusOneYear.getFullYear() + 1);
+		return checkDateisBefore(date, todayPlusOneYear);
 	}
 }]);
