@@ -6,11 +6,18 @@ var addPace = function(itemdate, pace, paceSize) {
     }
 }
 
-var bulk = []
+var bulk = [];
+var numberOfDocuments = 0;
+var numberOfDocumentsWithRepeats = 0;
+var totalNumberOfRepeats = 0;
+var numberOfHomeworksCreated = 0;
 db.homeworks.find({}).forEach(function(document){
+    numberOfDocuments++;
     var documentAsJson = JSON.parse(JSON.stringify(document));
     if (!document.repeats || document.repeats.length == 0) return;
+    numberOfDocumentsWithRepeats++;
     const repeats = document.repeats;
+    totalNumberOfRepeats += document.repeats.length;
     document.data && document.data.forEach(function(homework){
         homework.entries && homework.entries.forEach(function(entry){
             if (entry.repeatId) {
@@ -40,6 +47,7 @@ db.homeworks.find({}).forEach(function(document){
                                 entries: [newEntry]
                             });
                         }
+                        numberOfHomeworksCreated++;
                         var tempDate = new Date(itemdate);
                         addPace(itemdate, repeat.pattern.pace, repeat.pattern.paceSize);
                         if (itemdate > itemdatePlusOneYear) {
@@ -61,5 +69,8 @@ db.homeworks.find({}).forEach(function(document){
         }
     });
 });
-print("bulk write : " + bulk.length);
+print("Total number of documents : " + numberOfDocuments);
+print("Total number of documents with recurrent homeworks: " + numberOfDocumentsWithRepeats);
+print("Total number of recurrent homeworks : " + totalNumberOfRepeats);
+print("Total number of newly created homeworks : " + numberOfHomeworksCreated);
 db.homeworks.bulkWrite(bulk);
