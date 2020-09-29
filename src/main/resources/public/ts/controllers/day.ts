@@ -109,7 +109,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		shownModal = undefined;
 	}
 	$scope.computeRecurrence = function(entry: Entry): number {
-		if (!entry.repeat._endDate) {
+		if (!entry.repeat._endDate || isNaN(entry.repeat.pattern.paceSize) || entry.repeat.pattern.paceSize < 1) {
 			return 0;
 		}
 		let now = moment($scope.notebook.day.date).startOf('day');
