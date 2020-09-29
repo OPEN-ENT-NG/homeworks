@@ -191,7 +191,7 @@ export class Notebook implements Shareable, Selectable  {
     deleteRecurrence(originalEntry: Entry) {
         if (originalEntry.repeatId) {
             this.data.forEach(day => {
-                day.entries = day.entries.filter(entry => !entry.repeatId || (entry.repeatId != originalEntry.repeatId));
+                day.entries = day.entries.filter(entry => !entry.repeatId || (entry.repeatId != originalEntry.repeatId) || (entry._id == originalEntry._id));
             });
         }
     }
