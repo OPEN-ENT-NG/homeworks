@@ -22,6 +22,7 @@ import fr.wseduc.webutils.request.RequestUtils;
 
 import io.vertx.core.CompositeFuture;
 import io.vertx.core.Future;
+import org.entcore.common.events.EventHelper;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
@@ -39,9 +40,9 @@ public class HomeworksController extends MongoDbControllerHelper {
 
 	//Computation service
 	private final HomeworksService homeworksService;
-	private EventStore eventStore;
-	private enum HomeworksEvent { ACCESS }
-
+	private EventHelper eventHelper;
+	static final String RESOURCE_NAME = "homework";
+	static final String ACTIVITY_RESOURCE_NAME = "homework_activity";
 	private final I18n i18n = I18n.getInstance();
 
 	//Permissions
@@ -59,7 +60,8 @@ public class HomeworksController extends MongoDbControllerHelper {
 	public HomeworksController(String collection) {
 		super(collection);
 		homeworksService = new HomeworksServiceMongoImpl(collection);
-		eventStore = EventStoreFactory.getFactory().getEventStore(Homeworks.class.getSimpleName());
+		final EventStore eventStore = EventStoreFactory.getFactory().getEventStore(Homeworks.class.getSimpleName());
+		this.eventHelper = new EventHelper(eventStore);
 	}
 
 	/**
@@ -70,7 +72,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@SecuredAction(read_only)
 	public void view(HttpServerRequest request) {
 		renderView(request);
-		eventStore.createAndStoreEvent(HomeworksEvent.ACCESS.name(), request);
+		eventHelper.onAccess(request);
 	}
 
 	//////////////
@@ -89,9 +91,12 @@ public class HomeworksController extends MongoDbControllerHelper {
 				if (user != null) {
 					RequestUtils.bodyToJson(request, pathPrefix + "create", new Handler<JsonObject>() {
 						public void handle(JsonObject data) {
-							homeworksService.createHomework(user, data, defaultResponseHandler(request));
+							final Handler<Either<String, JsonObject>> handler = defaultResponseHandler(request);
+							homeworksService.createHomework(user, data, eventHelper.onCreateResource(request, RESOURCE_NAME, handler));
 						}
 					});
+				} else {
+					unauthorized(request);
 				}
 			}
 		});
@@ -119,6 +124,8 @@ public class HomeworksController extends MongoDbControllerHelper {
 				if (user != null) {
 					Handler<Either<String, JsonArray>> handler = arrayResponseHandler(request);
 					homeworksService.listHomeworks(user, handler);
+				} else {
+					unauthorized(request);
 				}
 			}
 		});
@@ -310,6 +317,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 										}
 
 										defaultResponseHandler(request).handle(event);
+										eventHelper.onCreateResource(request, ACTIVITY_RESOURCE_NAME);
 									}
 								});
 							}
