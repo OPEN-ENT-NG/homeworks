@@ -6,7 +6,23 @@ var addPace = function(itemdate, pace, paceSize) {
     }
 }
 
-var bulk = [];
+/* Remove all Sunday documents */
+db.homeworks.find({}).forEach(function(document){
+    document.data && document.data.forEach(function(homework){
+        // getDay() == 0 means Sunday
+        if (new Date(homework.date).getDay() == 0) {
+            homework.entries = [];
+        }
+    });
+    try {
+        db.homeworks.updateOne(
+            { "_id": document._id},
+            { "$set": { "data": document.data }}
+        );
+    } catch(err) {
+        print(err + " | " + document._id);
+    }
+});
 
 /* Remove all repeats from the 2nd */
 db.homeworks.find({}).forEach(function(document){
@@ -20,28 +36,28 @@ db.homeworks.find({}).forEach(function(document){
     document.repeats.forEach(function(repeat){
         isFirstRepeat = true; 
         document.data && document.data.forEach(function(homework){
-            homework.entries && homework.entries.forEach(function(entry, index, object){
-                if (entry.repeatId && entry.repeatId == repeat.id && isFirstRepeat) {
-                    isFirstRepeat = false;
-                } else if (entry.repeatId && entry.repeatId == repeat.id && !isFirstRepeat) {
-                    object.splice(index, 1);
-                }
-            });
+            if (homework.entries) {
+                homework.entries = homework.entries.filter(function(entry) {
+                    if (entry.repeatId && entry.repeatId == repeat.id && isFirstRepeat) {
+                        isFirstRepeat = false;
+                    } else if (entry.repeatId && entry.repeatId == repeat.id && !isFirstRepeat) {
+                        return false;
+                    }
+                    return true;
+                });
+            }
         });
     });
-    bulk.push({
-        "updateOne": {
-            "filter": { "_id": document._id },
-            "update": {
-                "$set": { "data": document.data }
-            }
-        }
-    });
+    try {
+        db.homeworks.updateOne(
+            { "_id": document._id},
+            { "$set": { "data": document.data }}
+        );
+    } catch(err) {
+        print(err + " | " + document._id);
+    }
 });
-db.homeworks.bulkWrite(bulk);
 
-
-bulk = [];
 var numberOfDocuments = 0;
 var numberOfDocumentsWithRepeats = 0;
 var totalNumberOfRepeats = 0;
@@ -98,17 +114,16 @@ db.homeworks.find({}).forEach(function(document){
             }
         });
     });
-    bulk.push({
-        "updateOne": {
-            "filter": { "_id": document._id },
-            "update": {
-                "$set": { "data": documentAsJson.data, "repeats": documentAsJson.repeats }
-            }
-        }
-    });
+    try {
+        db.homeworks.updateOne(
+            { "_id": document._id},
+            { "$set": { "data": documentAsJson.data, "repeats": documentAsJson.repeats }}
+        );
+    } catch(err) {
+        print(err + " | " + document._id);
+    }
 });
 print("Total number of documents : " + numberOfDocuments);
 print("Total number of documents with recurrent homeworks: " + numberOfDocumentsWithRepeats);
 print("Total number of recurrent homeworks : " + totalNumberOfRepeats);
 print("Total number of newly created homeworks : " + numberOfHomeworksCreated);
-db.homeworks.bulkWrite(bulk);
