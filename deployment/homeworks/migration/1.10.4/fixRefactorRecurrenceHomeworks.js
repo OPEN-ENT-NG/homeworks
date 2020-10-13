@@ -8,6 +8,7 @@ var addPace = function(itemdate, pace, paceSize) {
 
 /* Remove all Sunday documents */
 db.homeworks.find({}).forEach(function(document){
+    if (!document.data) return;
     document.data && document.data.forEach(function(homework){
         // getDay() == 0 means Sunday
         if (new Date(homework.date).getDay() == 0) {
@@ -27,7 +28,7 @@ db.homeworks.find({}).forEach(function(document){
 /* Remove all repeats from the 2nd */
 db.homeworks.find({}).forEach(function(document){
     numberOfDocuments++;
-    if (!document.repeats || document.repeats.length == 0) return;
+    if (!document.repeats || document.repeats.length == 0 || !document.data) return;
     // Sort data field by ascending date to keep only the first repeat 
     document.data.sort(function (a, b) {
         return a.date - b.date;
@@ -67,7 +68,7 @@ var numberOfHomeworksCreated = 0;
 db.homeworks.find({}).forEach(function(document){
     numberOfDocuments++;
     var documentAsJson = JSON.parse(JSON.stringify(document));
-    if (!document.repeats || document.repeats.length == 0) return;
+    if (!document.repeats || document.repeats.length == 0 || !document.data) return;
     numberOfDocumentsWithRepeats++;
     const repeats = document.repeats;
     totalNumberOfRepeats += document.repeats.length;
