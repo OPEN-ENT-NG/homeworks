@@ -104,21 +104,27 @@ export class Notebook implements Shareable, Selectable  {
     }
 
 	async create(){
-        await http.post(API_PATH, {
+        let data = {
             "title": this.title,
-            "thumbnail": (this.thumbnail === undefined ? "" : this.thumbnail),
-            "repeats": this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)))
-        });
+            "thumbnail": this.thumbnail
+        }
+        if (this.repeats) {
+            data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
+        }
+        await http.post(API_PATH, data);
         NotebookCollection.unsync();
         notify.info('homeworks.notify.saved');
     }
 
 	async update(){
-        await http.put(API_PATH + '/' + this._id, {
+        let data = {
             "title": this.title,
-            "thumbnail": this.thumbnail,
-            "repeats": this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)))
-        });
+            "thumbnail": this.thumbnail
+        }
+        if (this.repeats) {
+            data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
+        }
+        await http.put(API_PATH + '/' + this._id, data);
         notify.info('homeworks.notify.modified');
     }
 
@@ -216,7 +222,7 @@ function formatEntry(entry: Entry): SchemaValidEntry {
 function formatRepeat(repeat: Repeat): SchemaValidRepeat {
     return {
         id: repeat.id,
-        endDate: repeat._endDate.toISOString(),
+        endDate: repeat._endDate ? repeat._endDate.toISOString() : repeat.endDate,
         pattern: repeat.pattern
     }
 }
