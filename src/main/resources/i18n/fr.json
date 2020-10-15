@@ -28,7 +28,7 @@
     "homeworks.copy": "Copier dans mes cahiers",
     "homeworks.edit.properties": "Modifier les propriétés",
     "homeworks.friday": "Vendredi",
-    "homeworks.infos": "Cahier de <a ng-href=\"/directory/annuaire#/user-view/[[notebook.current.owner.userId]]\">[[notebook.current.owner.displayName]]</a>. Dernière modification le [[formatInfos($root.notebook.modified)]].",
+    "homeworks.infos": "Cahier de <a ng-href=\"/directory/annuaire#/user-view/[[notebook.current.owner.userId]]\">[[notebook.current.owner.displayName]]</a>. Dernière modification le [[formatInfos(notebook.current.modified.$date)]].",
     "homeworks.manager": "Gérer",
     "homeworks.mine": "Mes cahiers de textes",
     "homeworks.monday": "Lundi",
