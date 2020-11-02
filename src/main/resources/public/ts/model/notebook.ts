@@ -22,11 +22,13 @@ export class Notebook implements Shareable, Selectable  {
     repeats: Repeat[];
     rights: Rights<Notebook>;
     data: Day[];
+    modified: Object;
 
 	constructor(){
         this.rights = new Rights<Notebook>(this);
         this.data = [];
         this.repeats = []
+        this.modified = {$date: null};
     }
 
     findDay(date: string){
@@ -79,6 +81,7 @@ export class Notebook implements Shareable, Selectable  {
 
     async saveEntries(day: Day){
         await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
+        this.modified["$date"] = new Date();
     }
 
     async saveRecurrencesEntries(days: Day[]){
@@ -86,6 +89,7 @@ export class Notebook implements Shareable, Selectable  {
             dates: days.map(day => formatDay(day))
         }
         await http.put("/homeworks/" + this._id + "/entries/recurrence", cleanJSON(data));
+        this.modified["$date"] = new Date();
     }
 
 	async restore(){
@@ -101,6 +105,7 @@ export class Notebook implements Shareable, Selectable  {
         else{
             await this.create();
         }
+        this.modified["$date"] = new Date();
     }
 
 	async create(){

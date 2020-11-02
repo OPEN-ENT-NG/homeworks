@@ -33,6 +33,8 @@ interface DayControllerScope {
 	computeRecurrence(entry: Entry): number;
 	getTooltip(entry: Entry): string;
 	checkDateAndNotify(date: Date): void;
+	$apply: any;
+	$root: any;
 }
 
 moment.updateLocale(moment.locale(), {
@@ -85,7 +87,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		(entry.repeat.pattern.pace == "week" && entry.ocurrencesNumber <= 52) ||
 		(entry.repeat.pattern.pace == "month" && entry.ocurrencesNumber <= 12)));
 	}
-	$scope.saveRepeat = function(entry: Entry) {
+	$scope.saveRepeat = async function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
 		if (index == -1) {
 			$scope.notebook.current.repeats.push(entry.repeat);
@@ -93,8 +95,9 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		entry.repeatId = entry.repeat.id;
 		$scope.notebook.current.createRecurrence($scope.notebook.day, entry);
 		$scope.notebook.current.save();
-		$scope.notebook.current.saveRecurrencesEntries($scope.notebook.current.data);
+		await $scope.notebook.current.saveRecurrencesEntries($scope.notebook.current.data);
 		shownModal = undefined;
+		safeApply();
 	}
 	$scope.deleteRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
@@ -187,8 +190,10 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	};
 
 	$scope.saveChanges = async () => {
-		if ($scope.notebook.day && $scope.notebook.day.entries.length > 0)
+		if ($scope.notebook.day && $scope.notebook.day.entries.length > 0) {
 			await $scope.notebook.current.saveEntries($scope.notebook.day);
+			safeApply();
+		}
 		else return;
 	};
 
@@ -240,4 +245,17 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		todayPlusOneYear.setFullYear(todayPlusOneYear.getFullYear() + 1);
 		return checkDateisBefore(date, todayPlusOneYear);
 	}
+
+	function safeApply(fn?) {
+        try {
+            const phase = $scope.$root && $scope.$root.$$phase;
+            if (phase == '$apply' || phase == '$digest') {
+                if (fn && (typeof (fn) === 'function')) {
+                    fn();
+                }
+            } else {
+                $scope.$apply(fn);
+            }
+        } catch (e) { }
+    };
 }]);

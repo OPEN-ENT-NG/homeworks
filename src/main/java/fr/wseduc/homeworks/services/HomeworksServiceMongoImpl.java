@@ -67,7 +67,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		String thumbnail = data.getString("thumbnail");
 		data.put("thumbnail", thumbnail == null ? "" : thumbnail);
 		if(data.containsKey("title"))
-			data.put("name", data.getString("title"));
+			data.put("name", data.getString("title")).put("modified", MongoDb.now());
 		super.update(id, data, handler);
 	}
 
@@ -127,7 +127,8 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 				modifier
 					.put("$set", new JsonObject()
 						.put("data.$.entries", entriesArray)
-						.put("entriesModified", MongoDb.now()));
+						.put("entriesModified", MongoDb.now())
+						.put("modified", MongoDb.now()));
 
 				mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifier, MongoDbResult.validResultHandler(handler));
 			}
