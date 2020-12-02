@@ -1,13 +1,13 @@
 export interface SchemaValidEntry {
     title: string;
     value: string;
+    _id: string
     repeatId?: string;
 }
 
 export interface Entry extends SchemaValidEntry {
     isnew?: boolean;
     repeat?: Repeat;
-    _id?: number;
     ocurrencesNumber?: number;
 }
 

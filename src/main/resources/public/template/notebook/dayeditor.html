@@ -32,7 +32,7 @@
                           <i class="close right-magnet"></i>
                         </a>
                         <div class="homeworksSubject" scroll-entry="homework.isnew">
-                            <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges()"/>
+                            <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges(homework)"/>
                             <div class="homeworksRecurrence">
                                 <i class="recurrent" tooltip="homeworks.recurrent.create" ng-click="displayModal(true, homework)" ng-if="!homework.repeatId"></i>
                                 <i class="recurrent active" tooltip="homeworks.recurrent.modify" ng-click="displayModal(true, homework)" ng-if="homework.repeatId"></i>
@@ -70,7 +70,7 @@
                             </div>
                         </div>
                         <div class="homeworksContent">
-                            <editor inline ng-model="homework.value" on-change="saveChanges()"></editor>
+                            <editor inline ng-model="homework.value" on-change="saveChanges(homework)"></editor>
                         </div>
                         <lightbox show="homework.showConfirmRemove">
                             <h2><i18n>remove</i18n></h2>

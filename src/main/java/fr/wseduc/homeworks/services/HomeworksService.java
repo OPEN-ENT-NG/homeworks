@@ -25,5 +25,8 @@ public interface HomeworksService {
 	
 	//ENTRIES
 	public void updateEntries(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
+	public void updateEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
+	public void deleteEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
+
 
 }

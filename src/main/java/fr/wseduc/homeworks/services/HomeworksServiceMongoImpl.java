@@ -135,4 +135,127 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		}));
 	}
 
+	public void updateEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+
+		final String date = data.getString("date");
+		final String title = data.getString("title");
+		final String value = data.getString("value");
+		final String entryid = data.getString("entryid");
+		final String repeatid = data.getString("repeatid");
+		final ArrayList<String> dateArray = new ArrayList<>();
+		dateArray.add(date);
+
+		//1st request to initialize the object within the "data" array if the date key is not present
+
+		final QueryBuilder criteriaBuilder = new QueryBuilder();
+		criteriaBuilder.put("_id").is(id);
+		criteriaBuilder.put("data.date").notIn(dateArray);
+
+		final QueryBuilder entry_query = QueryBuilder.start().put("date").is(date).put("entries").is(new ArrayList<String>());
+		final MongoUpdateBuilder modifierBuilder = new MongoUpdateBuilder();
+		modifierBuilder.addToSet("data", MongoQueryBuilder.build(entry_query));
+
+		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifierBuilder.build(),
+				MongoDbResult.validResultHandler(event-> {
+						if (event.isLeft()) {
+							handler.handle(event);
+							return;
+						}
+						//2nd request to check if entry already exists
+
+						final ArrayList<String> entryidArray = new ArrayList<>();
+						entryidArray.add(entryid);
+
+						final QueryBuilder criteriaBuilder2 = new QueryBuilder();
+						criteriaBuilder2.put("_id").is(id)
+								.put("data").elemMatch(QueryBuilder.start("date").is(date)
+									.put("entries").elemMatch(QueryBuilder.start("_id").is(entryid).get()).get());
+
+						mongo.findOne(collection, MongoQueryBuilder.build(criteriaBuilder2),
+								MongoDbResult.validResultHandler(res -> {
+							if (res.isLeft()) {
+								handler.handle(res);
+								return;
+							}
+							if (res.right().getValue().size() > 0) {
+								// Entry already exists, we must update it
+
+								JsonObject set = new JsonObject().put("data.$[day].entries.$[entry].title", title)
+										.put("data.$[day].entries.$[entry].value", value)
+										.put("entriesModified", MongoDb.now())
+										.put("modified", MongoDb.now());
+								if (repeatid != null) {
+									set.put("data.$[day].entries.$[entry].repeatId", repeatid);
+								}
+
+								JsonObject jo = new JsonObject()
+										.put("update", collection)
+										.put("updates", new JsonArray()
+												.add(new JsonObject()
+														.put("q", new JsonObject().put("_id", id))
+														.put("u", new JsonObject()
+																.put("$set", set))
+														.put("arrayFilters", new JsonArray()
+																.add(new JsonObject().put("day.date", date))
+																.add(new JsonObject().put("entry._id", entryid)))));
+
+								mongo.command(jo.encode(), MongoDbResult.validResultHandler(handler));
+							} else {
+								// Else we add it
+
+								JsonObject entry = new JsonObject().put("title", title)
+										.put("value", value)
+										.put("_id", entryid);
+								if (repeatid != null) {
+									entry.put("repeatId", repeatid);
+								}
+
+								JsonObject jo = new JsonObject()
+										.put("update", collection)
+										.put("updates", new JsonArray()
+												.add(new JsonObject()
+														.put("q", new JsonObject().put("_id", id))
+														.put("u", new JsonObject()
+																.put("$push", new JsonObject()
+																		.put("data.$[day].entries", entry))
+																.put("$set", new JsonObject()
+																		.put("entriesModified", MongoDb.now())
+																		.put("modified", MongoDb.now())))
+														.put("arrayFilters", new JsonArray()
+																.add(new JsonObject().put("day.date", date)))));
+
+								mongo.command(jo.encode(), MongoDbResult.validResultHandler(handler));
+							}
+						}));
+
+					}));
+	}
+
+	@Override
+	public void deleteEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+
+		final String date = data.getString("date");
+		final String entryid = data.getString("entryid");
+
+
+		JsonObject jo = new JsonObject()
+				.put("update", collection)
+				.put("updates", new JsonArray()
+						.add(new JsonObject()
+								.put("q", new JsonObject().put("_id", id))
+								.put("u", new JsonObject()
+										.put("$pull", new JsonObject()
+												.put("data.$[day].entries", new JsonObject()
+														.put("_id", entryid)))
+										.put("$set", new JsonObject()
+												.put("entriesModified", MongoDb.now())
+												.put("modified", MongoDb.now())))
+								.put("arrayFilters", new JsonArray()
+										.add(new JsonObject().put("day.date", date)))));
+
+		mongo.command(jo.encode(), MongoDbResult.validResultHandler(handler));
+
+	}
+
+
 }

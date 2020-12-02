@@ -43,7 +43,7 @@ export class Notebook implements Shareable, Selectable  {
             entries: [{
                 title:"",
                 value:"",
-                _id: Notebook.counter++
+                _id: uuid()
             }]
         };
         this.data.push(day);
@@ -75,8 +75,13 @@ export class Notebook implements Shareable, Selectable  {
     }
 
     async deleteEntry(day: Day, entry: Entry){
+        let data = {
+            date: day.date,
+            entryid: entry._id
+        }
+        await http.put("/homeworks/" + this._id + "/entry/delete", cleanJSON(data));
         day.entries = day.entries.filter(e=>e!==entry);
-		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
+        this.modified["$date"] = new Date();
     }
 
     async saveEntries(day: Day){
@@ -84,11 +89,24 @@ export class Notebook implements Shareable, Selectable  {
         this.modified["$date"] = new Date();
     }
 
-    async saveRecurrencesEntries(days: Day[]){
+    async saveEntry(day: Day, entry: Entry){
         let data = {
-            dates: days.map(day => formatDay(day))
+            date: day.date,
+            title: entry.title,
+            value: entry.value,
+            entryid: entry._id
         }
-        await http.put("/homeworks/" + this._id + "/entries/recurrence", cleanJSON(data));
+        await http.put("/homeworks/" + this._id + "/entry", cleanJSON(data));
+        this.modified["$date"] = new Date();
+    }
+
+    async saveRecurrencesEntries(data: any[]){
+        await http.put("/homeworks/" + this._id + "/entries/recurrence", cleanJSON({entries: data}));
+        this.modified["$date"] = new Date();
+    }
+
+    async deleteRecurrencesEntries(data: any[]){
+        await http.put("/homeworks/" + this._id + "/entries/recurrence/delete", cleanJSON({entries: data}));
         this.modified["$date"] = new Date();
     }
 
@@ -143,16 +161,13 @@ export class Notebook implements Shareable, Selectable  {
                 this[prop] = response.data[prop]
             }
         }
-        this.data.forEach(day => day.entries.forEach(entry => {
-            entry._id = Notebook.counter++;
-        }));
         this.repeats.forEach(repeat => {
             repeat._endDate = new Date(repeat.endDate);
         });
         this.rights.fromBehaviours();
     }
 
-    createRecurrence(day: Day, entry: Entry) {
+    async createRecurrence(day: Day, entry: Entry) {
         if (entry.repeatId) {
             let repeat = this.repeats.find(repeat => repeat.id == entry.repeatId);
             if (repeat) {
@@ -166,6 +181,14 @@ export class Notebook implements Shareable, Selectable  {
                         case "month": itemdate.add(paceSize, 'months'); break;
                     }
                 }
+                let res = [];
+                res.push({
+                    date: itemdate.format('YYYY-MM-DD'),
+                    title: entry.title,
+                    value: entry.value,
+                    entryid: entry._id,
+                    repeatid: entry.repeatId,
+                });
                 addPace();
                 while(itemdate.isBefore(endDate) || itemdate.isSame(endDate, 'date')) {
                     let newDate = itemdate.format('YYYY-MM-DD');
@@ -174,7 +197,7 @@ export class Notebook implements Shareable, Selectable  {
                         title: entry.title,
                         value: entry.value,
                         repeatId: entry.repeatId,
-                        _id: Notebook.counter++
+                        _id: uuid()
                     };
                     if (index != -1) {
                         if (!this.data[index].entries) {
@@ -184,26 +207,58 @@ export class Notebook implements Shareable, Selectable  {
                         if (entryIndex != -1) {
                             this.data[index].entries[entryIndex].title = entry.title;
                             this.data[index].entries[entryIndex].value = entry.value;
+                            res.push({
+                                date: newDate,
+                                title: newEntry.title,
+                                value: newEntry.value,
+                                entryid: this.data[index].entries[entryIndex]._id,
+                                repeatid: newEntry.repeatId,
+                            });
                         } else {
                             this.data[index].entries.push(newEntry);
+                            res.push({
+                                date: newDate,
+                                title: newEntry.title,
+                                value: newEntry.value,
+                                entryid: newEntry._id,
+                                repeatid: newEntry.repeatId,
+                            });
                         }
                     } else {
                         this.data.push({
                             date: newDate,
                             entries: [newEntry]
                         })
+                        res.push({
+                            date: newDate,
+                            title: newEntry.title,
+                            value: newEntry.value,
+                            entryid: newEntry._id,
+                            repeatid: newEntry.repeatId,
+                        });
                     }
                     addPace();
                 }
+                await this.saveRecurrencesEntries(res);
             }
         }
     }
 
-    deleteRecurrence(originalEntry: Entry) {
+    async deleteRecurrence(originalEntry: Entry) {
         if (originalEntry.repeatId) {
+            let res = []
             this.data.forEach(day => {
-                day.entries = day.entries.filter(entry => !entry.repeatId || (entry.repeatId != originalEntry.repeatId) || (entry._id == originalEntry._id));
+                let index = day.entries.findIndex(entry => entry.repeatId && (entry.repeatId == originalEntry.repeatId) && (entry._id != originalEntry._id));
+                if (index != -1) {
+                    let entry = day.entries.splice(index, 1)[0];
+                    res.push({
+                        date: day.date,
+                        entryid: entry._id,
+                        repeatid: entry.repeatId
+                    })
+                }
             });
+            await this.deleteRecurrencesEntries(res);
         }
     }
 }
@@ -217,7 +272,7 @@ function formatDay(day: Day): SchemaValidDay {
 }
 
 function formatEntry(entry: Entry): SchemaValidEntry {
-    let res: SchemaValidEntry = {title: entry.title, value: entry.value};
+    let res: SchemaValidEntry = {title: entry.title, value: entry.value, _id: entry._id};
     if (entry.repeatId) {
         res["repeatId"] = entry.repeatId;
     }
@@ -230,4 +285,11 @@ function formatRepeat(repeat: Repeat): SchemaValidRepeat {
         endDate: repeat._endDate ? repeat._endDate.toISOString() : repeat.endDate,
         pattern: repeat.pattern
     }
+}
+
+function uuid() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
 }

@@ -13,7 +13,7 @@ interface DayControllerScope {
 	newLineTitle: string;
 	template: any;
 	entryGetterFunc(e1: Entry): number
-	saveChanges(): void;
+	saveChanges(entry: Entry): void;
 	createLine(): void;
 	backToWeek(): void;
 	isEmptyDay(): boolean;
@@ -22,7 +22,6 @@ interface DayControllerScope {
 	viewDay(dayNb: number): void;
 	deleteLine(index: number): void;
 	deleteEntry(entry: Entry): void;
-	onBlurTitle(event: any);
 	selectedDayClass(dayNb: number): string
 	showModal(entry: Entry): boolean;
 	displayModal(show: boolean, entry: Entry): void;
@@ -52,7 +51,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	$scope.entryGetterFunc = function (e) {
 		return $scope.notebook.day.entries.indexOf(e);
 	}
-	let shownModal: number;
+	let shownModal: string;
 	$scope.showModal = function(entry: Entry): boolean {
 		return !!entry._id && shownModal == entry._id;
 	}
@@ -93,21 +92,19 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			$scope.notebook.current.repeats.push(entry.repeat);
 		}
 		entry.repeatId = entry.repeat.id;
-		$scope.notebook.current.createRecurrence($scope.notebook.day, entry);
+		await $scope.notebook.current.createRecurrence($scope.notebook.day, entry);
 		$scope.notebook.current.save();
-		await $scope.notebook.current.saveRecurrencesEntries($scope.notebook.current.data);
 		shownModal = undefined;
 		safeApply();
 	}
-	$scope.deleteRepeat = function(entry: Entry) {
+	$scope.deleteRepeat = async function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
 		if (index != -1) {
 			$scope.notebook.current.repeats.splice(index, 1);
 		}
-		$scope.notebook.current.deleteRecurrence(entry);
+		await $scope.notebook.current.deleteRecurrence(entry);
 		entry.repeatId = undefined;
 		$scope.notebook.current.save();
-		$scope.notebook.current.saveRecurrencesEntries($scope.notebook.current.data);
 		entry.repeat = undefined;
 		shownModal = undefined;
 	}
@@ -144,7 +141,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	}
 
 	$scope.viewDay = async function (day_nb) {
-		if ($scope.notebook.current.myRights.contrib) await $scope.saveChanges();
+		//if ($scope.notebook.current.myRights.contrib) await $scope.saveChanges();
 		$scope.display.background = $scope.backgroundDay(day_nb);
 		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
 		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
@@ -167,14 +164,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		const notebook: Notebook = $scope.notebook.current;
 		await notebook.deleteEntry($scope.notebook.day, entry);
 		(entry as any).showConfirmRemove = false;
-	}
-	$scope.onBlurTitle = function (event) {
-		$scope.saveChanges();
-		try {
-			event.target.setSelectionRange(0, 0);
-		} catch (e) {
-
-		}
+		safeApply();
 	}
 	$scope.createLine = () => {
 		if (!$scope.notebook.day) {
@@ -184,17 +174,14 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				title: "",
 				value: "",
 				isnew: true,
-				_id: Notebook.counter++
+				_id: uuid()
 			});
 		}
 	};
 
-	$scope.saveChanges = async () => {
-		if ($scope.notebook.day && $scope.notebook.day.entries.length > 0) {
-			await $scope.notebook.current.saveEntries($scope.notebook.day);
-			safeApply();
-		}
-		else return;
+	$scope.saveChanges = async (entry: Entry) => {
+		await $scope.notebook.current.saveEntry($scope.notebook.day, entry);
+		safeApply();
 	};
 
 	$scope.getTooltip = function(entry: Entry): string {

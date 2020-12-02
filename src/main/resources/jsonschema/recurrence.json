@@ -3,30 +3,20 @@
 	"type": "object",
 	"additionalProperties": false,
 	"properties": {
-        "dates": {
+        "entries": {
             "type": "array",
             "items": {
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
                     "date": { "type": "string" },
-                    "entries": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "additionalProperties": false,
-                            "properties": {
-                                "title": { "type": "string" },
-                                "value": { "type": "string" },
-                                "repeatId": { "type": "string" }
-                            },
-                            "required": [ "title", "value" ]
-                        }
-                    }
+                    "title": { "type": "string" },
+                    "value": { "type": "string" },
+                    "entryid": { "type": "string" },
+                    "repeatid": { "type": "string" }
                 },
-                "required": [ "date", "entries" ]
+                "required": [ "date", "entryid", "repeatid" ]
             }
         }
- 	},
-    "required": [ "dates" ]
+    }
 }

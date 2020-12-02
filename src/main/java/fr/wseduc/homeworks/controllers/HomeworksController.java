@@ -22,6 +22,8 @@ import fr.wseduc.webutils.request.RequestUtils;
 
 import io.vertx.core.CompositeFuture;
 import io.vertx.core.Future;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
 import org.entcore.common.events.EventHelper;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
@@ -44,6 +46,8 @@ public class HomeworksController extends MongoDbControllerHelper {
 	static final String RESOURCE_NAME = "homework";
 	static final String ACTIVITY_RESOURCE_NAME = "homework_activity";
 	private final I18n i18n = I18n.getInstance();
+
+	private static final Logger log = LoggerFactory.getLogger(HomeworksController.class);
 
 	//Permissions
 	private static final String
@@ -330,7 +334,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	}
 
 	/**
-	 * Given a list of dates and entries (homeworks with a title and a body), creates the entries or replaces the current value at their respective date.
+	 * Given a list of dates and entryIds, create the entries or replaces the current value at their respective date.
 	 * @param request Request containing the notebook id.
 	 */
 	@Put("/:id/entries/recurrence")
@@ -353,27 +357,15 @@ public class HomeworksController extends MongoDbControllerHelper {
 								}
 
 								final JsonObject homework = event.right().getValue();
-								final Date lastUpdate = MongoDb.parseIsoDate(homework.getJsonObject("entriesModified",
-										new JsonObject().put("$date", 0l)));
+								final boolean doNotify = shouldNotify(homework);
 
-								final Calendar lastUpdateCal = Calendar.getInstance();
-								lastUpdateCal.setTime(lastUpdate);
-
-								final Calendar today = Calendar.getInstance();
-								today.set(Calendar.HOUR_OF_DAY, 0);
-								today.set(Calendar.MINUTE, 0);
-								today.set(Calendar.SECOND, 0);
-								today.set(Calendar.MILLISECOND, 0);
-
-								final boolean doNotify = lastUpdateCal.before(today);
-
-								final JsonArray dates = data.getJsonArray("dates");
+								final JsonArray dates = data.getJsonArray("entries");
 								List<Future> list = new ArrayList<>();
 
 								dates.forEach(elem -> {
 									final Future promise = Future.future();
 									list.add(promise);
-									homeworksService.updateEntries(homeworkId, (JsonObject)elem, handler -> {
+									homeworksService.updateEntry(homeworkId, (JsonObject)elem, handler -> {
 										if (handler.isRight()) {
 											promise.complete();
 										} else {
@@ -397,6 +389,178 @@ public class HomeworksController extends MongoDbControllerHelper {
 
 	}
 
+	/**
+	 * Given a list of dates and entryIds, delete the current value at their respective date.
+	 * @param request Request containing the notebook id.
+	 */
+	@Put("/:id/entries/recurrence/delete")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void deleteRecurrenceEntries(final HttpServerRequest request) {
+		final String homeworkId = request.params().get("id");
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if(user == null){
+					badRequest(request);
+					return;
+				}
+				RequestUtils.bodyToJson(request, pathPrefix + "recurrence", new Handler<JsonObject>() {
+					public void handle(final JsonObject data) {
+						homeworksService.getHomework(homeworkId, new Handler<Either<String,JsonObject>>() {
+							public void handle(Either<String, JsonObject> event) {
+								if(event.isLeft()){
+									defaultResponseHandler(request).handle(event);
+									return;
+								}
+
+								final JsonObject homework = event.right().getValue();
+								final boolean doNotify = shouldNotify(homework);
+
+								final JsonArray dates = data.getJsonArray("entries");
+								List<Future> list = new ArrayList<>();
+
+								dates.forEach(elem -> {
+									final Future promise = Future.future();
+									list.add(promise);
+									homeworksService.deleteEntry(homeworkId, (JsonObject)elem, handler -> {
+										if (handler.isRight()) {
+											promise.complete();
+										} else {
+											promise.fail(handler.left().getValue());
+										}
+									});
+								});
+
+								CompositeFuture.join(list).setHandler(compositeFutureAsyncResult -> {
+									if (compositeFutureAsyncResult.succeeded() && doNotify) {
+										notifyHomeWorkModified(request, homework, user);
+									}
+									defaultResponseHandler(request).handle(event);
+								});
+							}
+						});
+					}
+				});
+			}
+		});
+
+	}
+
+	/////////////////
+	//// SINGLE ENTRY ////
+	/////////////////
+
+	/**
+	 * Creates or updates a single entry within a notebook
+	 * @param request Request containing the notebook id.
+	 */
+	@Put("/:id/entry")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void modifyEntry(final HttpServerRequest request) {
+		final String homeworkId = request.params().get("id");
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if(user == null){
+					badRequest(request);
+					return;
+				}
+				RequestUtils.bodyToJson(request, pathPrefix + "entry", new Handler<JsonObject>() {
+					public void handle(final JsonObject data) {
+						homeworksService.getHomework(homeworkId, new Handler<Either<String,JsonObject>>() {
+							public void handle(Either<String, JsonObject> event) {
+								if(event.isLeft()){
+									defaultResponseHandler(request).handle(event);
+									return;
+								}
+
+								final JsonObject homework = event.right().getValue();
+								final boolean doNotify = shouldNotify(homework);
+
+								homeworksService.updateEntry(homeworkId, data, new Handler<Either<String,JsonObject>>() {
+									public void handle(Either<String, JsonObject> event) {
+										if(event.isRight() && doNotify){
+											notifyHomeWorkModified(request, homework, user);
+										}
+										if (event.isLeft()) {
+											log.error("[Homeworks] Error: " + event.left().getValue());
+										}
+
+										renderJson(request, new JsonObject().put("status", "ok"));
+										eventHelper.onCreateResource(request, ACTIVITY_RESOURCE_NAME);
+									}
+								});
+							}
+						});
+					}
+				});
+			}
+		});
+
+	}
+
+	/**
+	 * Deletes a single entry within a notebook
+	 * @param request Request containing the notebook id.
+	 */
+	@Put("/:id/entry/delete")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void deleteEntry(final HttpServerRequest request) {
+		final String homeworkId = request.params().get("id");
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if(user == null){
+					badRequest(request);
+					return;
+				}
+				RequestUtils.bodyToJson(request, pathPrefix + "entry", new Handler<JsonObject>() {
+					public void handle(final JsonObject data) {
+						homeworksService.getHomework(homeworkId, new Handler<Either<String,JsonObject>>() {
+							public void handle(Either<String, JsonObject> event) {
+								if(event.isLeft()){
+									defaultResponseHandler(request).handle(event);
+									return;
+								}
+
+								final JsonObject homework = event.right().getValue();
+								final boolean doNotify = shouldNotify(homework);
+
+								homeworksService.deleteEntry(homeworkId, data, new Handler<Either<String,JsonObject>>() {
+									public void handle(Either<String, JsonObject> event) {
+										if(event.isRight() && doNotify){
+											notifyHomeWorkModified(request, homework, user);
+										}
+										if (event.isLeft()) {
+											log.error("[Homeworks] Error: " + event.left().getValue());
+										}
+
+										renderJson(request, new JsonObject().put("status", "ok"));
+										eventHelper.onCreateResource(request, ACTIVITY_RESOURCE_NAME);
+									}
+								});
+							}
+						});
+					}
+				});
+			}
+		});
+
+	}
+
+
+	private boolean shouldNotify(JsonObject homework) {
+		final Date lastUpdate = MongoDb.parseIsoDate(homework.getJsonObject("entriesModified",
+				new JsonObject().put("$date", 0l)));
+
+		final Calendar lastUpdateCal = Calendar.getInstance();
+		lastUpdateCal.setTime(lastUpdate);
+
+		final Calendar today = Calendar.getInstance();
+		today.set(Calendar.HOUR_OF_DAY, 0);
+		today.set(Calendar.MINUTE, 0);
+		today.set(Calendar.SECOND, 0);
+		today.set(Calendar.MILLISECOND, 0);
+
+		return lastUpdateCal.before(today);
+	}
 
 	private void notifyHomeWorkModified(HttpServerRequest request, JsonObject homework, UserInfos user) {
 		JsonArray sharedArray = homework.getJsonArray("shared", new JsonArray());
