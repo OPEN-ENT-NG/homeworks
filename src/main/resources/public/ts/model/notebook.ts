@@ -87,6 +87,7 @@ export class Notebook implements Shareable, Selectable  {
     async saveEntries(day: Day){
         await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
         this.modified["$date"] = new Date();
+        day.entries.forEach(entry => { entry.originalValue = entry.value; entry.originalTitle = entry.title; });
     }
 
     async saveEntry(day: Day, entry: Entry){
@@ -98,6 +99,8 @@ export class Notebook implements Shareable, Selectable  {
         }
         await http.put("/homeworks/" + this._id + "/entry", cleanJSON(data));
         this.modified["$date"] = new Date();
+        entry.originalValue = entry.value;
+        entry.originalTitle = entry.title;
     }
 
     async saveRecurrencesEntries(data: any[]){
@@ -151,8 +154,6 @@ export class Notebook implements Shareable, Selectable  {
         notify.info('homeworks.notify.modified');
     }
 
-    static counter = 1;
-
 	async get(){
         let response: any = await http.get(API_PATH + "/get/" + this._id)
         this.data = new Array<Day>(); // Clear old data so it doesn't carry over to new notebooks
@@ -161,6 +162,10 @@ export class Notebook implements Shareable, Selectable  {
                 this[prop] = response.data[prop]
             }
         }
+        this.data.forEach(day => day.entries.forEach(entry => {
+            entry.originalValue = entry.value;
+            entry.originalTitle = entry.title;
+        }));
         this.repeats.forEach(repeat => {
             repeat._endDate = new Date(repeat.endDate);
         });

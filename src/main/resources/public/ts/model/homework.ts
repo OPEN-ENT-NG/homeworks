@@ -9,6 +9,8 @@ export interface Entry extends SchemaValidEntry {
     isnew?: boolean;
     repeat?: Repeat;
     ocurrencesNumber?: number;
+    originalValue?: string;
+    originalTitle?: string;
 }
 
 export interface SchemaValidDay {

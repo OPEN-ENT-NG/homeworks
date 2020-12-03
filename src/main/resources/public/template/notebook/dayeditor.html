@@ -28,11 +28,12 @@
                     <!-- Fix #19196 This span is needed to fix, until someone could find the real source of the probleme & fit it -->
                     <span></span>
                     <div class="homeworksLine" ng-repeat="homework in notebook.day.entries | orderBy:entryGetterFunc:false">
-                        <a ng-click="homework.showConfirmRemove = true">
+                        <a ng-click="showLightboxOrRemove(homework)">
                           <i class="close right-magnet"></i>
                         </a>
                         <div class="homeworksSubject" scroll-entry="homework.isnew">
-                            <input type="text" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder" complete-change="saveChanges(homework)"/>
+                            <input type="text" ng-click="setInputFocus(homework)" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder"
+                                style="cursor: text;" id="i-[[homework._id]]"/>
                             <div class="homeworksRecurrence">
                                 <i class="recurrent" tooltip="homeworks.recurrent.create" ng-click="displayModal(true, homework)" ng-if="!homework.repeatId"></i>
                                 <i class="recurrent active" tooltip="homeworks.recurrent.modify" ng-click="displayModal(true, homework)" ng-if="homework.repeatId"></i>
@@ -59,28 +60,46 @@
                                         <button ng-click="saveRepeat(homework)" ng-disabled="!isFormValid(homework)"><i18n>homeworks.recurrent.validate</i18n></button>
                                     </div>
                                 </div>
-                                <!-- TODO : Afficher cette lightbox quand on sort de l'édition d'un devoir (aka quand l'éditeur se ferme) -->
-                                <lightbox show="">
-                                    <h2><i18n>homeworks.recurrent.activity.modify</i18n></h2>
-                                    <p class="horizontal-spacing"><i18n>homeworks.recurrent.activity.modify.content</i18n></p>
-                                    <p class="horizontal-spacing-twice"><input type="radio"> <label><i18n>homeworks.recurrent.activity.modify.this</i18n></label></p>
-                                    <p class="horizontal-spacing-twice"><input type="radio"> <label><i18n>homeworks.recurrent.activity.modify.futur</i18n></label></p>
-                                    <p class="horizontal-spacing-twice"><input type="radio"> <label><i18n>homeworks.recurrent.activity.modify.all</i18n></label></p>
-                                </lightbox>
                             </div>
                         </div>
                         <div class="homeworksContent">
-                            <editor inline ng-model="homework.value" on-change="saveChanges(homework)"></editor>
+                            <editor inline doNothingOnDefocus ng-model="homework.value" id="e-[[homework._id]]"></editor>
+                            <button ng-click="saveModification(homework, $event)" class="right-magnet" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.save.modification</i18n></button>
+                            <button ng-click="homework.showConfirmRestore = true" class="right-magnet cancel" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.discard.modification</i18n></button>
                         </div>
-                        <lightbox show="homework.showConfirmRemove">
+                        <lightbox show="homework.showConfirmRemove" on-close="closeLightboxes(homework)">
                             <h2><i18n>remove</i18n></h2>
                             <p><i18n>homeworks.remove.confirm</i18n></p>
                             <div class="row">
-                                <button class="right-magnet" ng-click="deleteEntry(homework)">
+                                <button class="right-magnet" ng-click="deleteEntry(homework); closeLightboxes(homework)">
                                     <i18n>remove</i18n>
                                 </button>
-                                <button type="button" class="right-magnet cancel" ng-click="homework.showConfirmRemove = false;">
+                                <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
                                     <i18n>cancel</i18n>
+                                </button>
+                            </div>
+                        </lightbox>
+                        <lightbox show="homework.showRecurrenceChoice" on-close="closeLightboxes(homework); setFocus(homework)">
+                            <h2><i18n>homeworks.recurrent.activity.modify</i18n></h2>
+                            <p class="horizontal-spacing"><i18n>homeworks.recurrent.activity.modify.content</i18n></p>
+                            <p class="horizontal-spacing-twice"><input type="radio"> <label><i18n>homeworks.recurrent.activity.modify.this</i18n></label></p>
+                            <p class="horizontal-spacing-twice"><input type="radio"> <label><i18n>homeworks.recurrent.activity.modify.futur</i18n></label></p>
+                            <p class="horizontal-spacing-twice"><input type="radio"> <label><i18n>homeworks.recurrent.activity.modify.all</i18n></label></p>
+                            <div class="row">
+                                <button class="right-magnet" ng-click="saveChanges(homework); closeLightboxes(homework)">
+                                    <i18n>homeworks.validate</i18n>
+                                </button>
+                            </div>
+                        </lightbox>
+                        <lightbox show="homework.showConfirmRestore" on-close="closeLightboxes(homework)">
+                            <h2><i18n>homeworks.restore.lightbox.title</i18n></h2>
+                            <p><i18n>homeworks.restore.lightbox.content</i18n></p>
+                            <div class="row">
+                                <button class="right-magnet" ng-click="restoreValue(homework); closeLightboxes(homework)">
+                                    <i18n>homeworks.restore.lightbox.confirm</i18n>
+                                </button>
+                                <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
+                                    <i18n>homeworks.restore.lightbox.cancel</i18n>
                                 </button>
                             </div>
                         </lightbox>

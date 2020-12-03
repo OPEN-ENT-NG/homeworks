@@ -1,4 +1,4 @@
-import { idiom, ng, notify } from 'entcore';
+import { idiom, ng, notify, angular } from 'entcore';
 import { moment } from 'entcore';
 import { Notebook } from '../model';
 import { Day, Entry, Repeat } from '../model/homework';
@@ -32,6 +32,15 @@ interface DayControllerScope {
 	computeRecurrence(entry: Entry): number;
 	getTooltip(entry: Entry): string;
 	checkDateAndNotify(date: Date): void;
+	showLightboxOrSave(homework: Entry): void;
+	showLightboxOrRemove(homework: Entry): void;
+	closeLightboxes(homework: Entry): void;
+	setFocus(homework: Entry): void;
+	setInputFocus(homework: Entry): void;
+	isFocus(homework: Entry): boolean;
+	saveModification(homework: Entry): void;
+	restoreValue(homework: Entry): void;
+	inputFocus: string;
 	$apply: any;
 	$root: any;
 }
@@ -163,7 +172,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	$scope.deleteEntry = async function (entry) {
 		const notebook: Notebook = $scope.notebook.current;
 		await notebook.deleteEntry($scope.notebook.day, entry);
-		(entry as any).showConfirmRemove = false;
 		safeApply();
 	}
 	$scope.createLine = () => {
@@ -181,8 +189,58 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 
 	$scope.saveChanges = async (entry: Entry) => {
 		await $scope.notebook.current.saveEntry($scope.notebook.day, entry);
+		notify.info('homeworks.save.modification.confirm');
 		safeApply();
 	};
+
+	$scope.showLightboxOrSave = function(homework: Entry) {
+		/*if (homework.repeatId) {
+			(homework as any).showRecurrenceChoice = true;
+		} else {*/
+			$scope.saveChanges(homework);
+		//}
+	}
+
+	$scope.showLightboxOrRemove = function(homework: Entry) {
+		/*if (homework.repeatId) {
+			(homework as any).showRecurrenceChoice = true;
+		} else {*/
+			(homework as any).showConfirmRemove = true;
+		//}
+	}
+
+	$scope.closeLightboxes = (homework: Entry) => {
+		(homework as any).showRecurrenceChoice = false;
+		(homework as any).showConfirmRemove = false;
+		(homework as any).showConfirmRestore = false;
+	}
+
+	$scope.setFocus = function(homework: Entry) {
+		var editor = $(`#e-${homework._id} > div > div.drawing-zone`);
+		editor.trigger('click', true);
+		editor.focus();
+	}
+
+	$scope.setInputFocus = function(homework: Entry) {
+		$scope.inputFocus = homework._id;
+	}
+
+	$scope.isFocus = function(homework: Entry): boolean {
+		return $(`#e-${homework._id}`).hasClass("focus") || $scope.inputFocus == homework._id;
+	}
+
+	$scope.saveModification = function(homework: Entry) {
+		$("body").trigger('mousedown', {restrict: `e-${homework._id}`});
+		$scope.inputFocus = undefined;
+		$scope.showLightboxOrSave(homework);
+	}
+
+	$scope.restoreValue = function(homework: Entry) {
+		$("body").trigger('mousedown', {evalChange: false, restrict: `e-${homework._id}`});
+		homework.value = homework.originalValue;
+		homework.title = homework.originalTitle;
+		$scope.inputFocus = undefined;
+	}
 
 	$scope.getTooltip = function(entry: Entry): string {
 		let repeat = $scope.notebook.current.repeats.find(repeat => repeat.id == entry.repeatId);
@@ -199,16 +257,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 		lastDate = date;
 	}
-
-	// For Ipads, close editor on touching aside
-	$(document).on('click', (e) => {
-		if (e.target.contains(document.getElementsByTagName('editor')[0])) {
-			e.stopImmediatePropagation();
-			e.preventDefault();
-			console.log('Closing editor');
-			$('editor > .close-focus').trigger('click');
-		}
-	});
 
 	function uuid() {
 		return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
