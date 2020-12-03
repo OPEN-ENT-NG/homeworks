@@ -165,6 +165,7 @@ export class Notebook implements Shareable, Selectable  {
         this.data.forEach(day => day.entries.forEach(entry => {
             entry.originalValue = entry.value;
             entry.originalTitle = entry.title;
+            entry.lightboxes = {}
         }));
         this.repeats.forEach(repeat => {
             repeat._endDate = new Date(repeat.endDate);
@@ -187,22 +188,16 @@ export class Notebook implements Shareable, Selectable  {
                     }
                 }
                 let res = [];
-                res.push({
-                    date: itemdate.format('YYYY-MM-DD'),
-                    title: entry.title,
-                    value: entry.value,
-                    entryid: entry._id,
-                    repeatid: entry.repeatId,
+                res.push({ date: itemdate.format('YYYY-MM-DD'), title: entry.title,
+                    value: entry.value, entryid: entry._id, repeatid: entry.repeatId,
                 });
                 addPace();
                 while(itemdate.isBefore(endDate) || itemdate.isSame(endDate, 'date')) {
                     let newDate = itemdate.format('YYYY-MM-DD');
                     let index = this.data.findIndex(dataitem => dataitem.date == newDate);
                     let newEntry: Entry = {
-                        title: entry.title,
-                        value: entry.value,
-                        repeatId: entry.repeatId,
-                        _id: uuid()
+                        title: entry.title, value: entry.value, repeatId: entry.repeatId, _id: uuid(),
+                        lightboxes: {}, originalValue: entry.value, originalTitle: entry.title
                     };
                     if (index != -1) {
                         if (!this.data[index].entries) {
@@ -212,34 +207,19 @@ export class Notebook implements Shareable, Selectable  {
                         if (entryIndex != -1) {
                             this.data[index].entries[entryIndex].title = entry.title;
                             this.data[index].entries[entryIndex].value = entry.value;
-                            res.push({
-                                date: newDate,
-                                title: newEntry.title,
-                                value: newEntry.value,
-                                entryid: this.data[index].entries[entryIndex]._id,
-                                repeatid: newEntry.repeatId,
+                            res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
+                                entryid: this.data[index].entries[entryIndex]._id, repeatid: newEntry.repeatId,
                             });
                         } else {
                             this.data[index].entries.push(newEntry);
-                            res.push({
-                                date: newDate,
-                                title: newEntry.title,
-                                value: newEntry.value,
-                                entryid: newEntry._id,
-                                repeatid: newEntry.repeatId,
+                            res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
+                                entryid: newEntry._id, repeatid: newEntry.repeatId,
                             });
                         }
                     } else {
-                        this.data.push({
-                            date: newDate,
-                            entries: [newEntry]
-                        })
-                        res.push({
-                            date: newDate,
-                            title: newEntry.title,
-                            value: newEntry.value,
-                            entryid: newEntry._id,
-                            repeatid: newEntry.repeatId,
+                        this.data.push({ date: newDate, entries: [newEntry] })
+                        res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
+                            entryid: newEntry._id, repeatid: newEntry.repeatId,
                         });
                     }
                     addPace();
@@ -249,21 +229,41 @@ export class Notebook implements Shareable, Selectable  {
         }
     }
 
-    async deleteRecurrence(originalEntry: Entry) {
+    async deleteRecurrence(originalEntry: Entry, onlyAfter: string, removeOriginal: boolean = false) {
         if (originalEntry.repeatId) {
-            let res = []
+            let res = [];
+            let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
             this.data.forEach(day => {
-                let index = day.entries.findIndex(entry => entry.repeatId && (entry.repeatId == originalEntry.repeatId) && (entry._id != originalEntry._id));
+                let dateAsMoment = moment(day.date).startOf('day');
+                if (onlyAfterAsMoment != null && dateAsMoment.isBefore(onlyAfterAsMoment)) return;
+                let index = day.entries.findIndex(entry => entry.repeatId && (entry.repeatId == originalEntry.repeatId)
+                && (removeOriginal || (entry._id != originalEntry._id)));
                 if (index != -1) {
                     let entry = day.entries.splice(index, 1)[0];
-                    res.push({
-                        date: day.date,
-                        entryid: entry._id,
-                        repeatid: entry.repeatId
-                    })
+                    res.push({ date: day.date, entryid: entry._id, repeatid: entry.repeatId });
                 }
             });
             await this.deleteRecurrencesEntries(res);
+        }
+    }
+
+    async modifyRecurrence(modifiedEntry: Entry, onlyAfter: string) {
+        if (modifiedEntry.repeatId) {
+            let res = [];
+            let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
+            this.data.forEach(day => {
+                let dateAsMoment = moment(day.date).startOf('day');
+                if (onlyAfterAsMoment != null && dateAsMoment.isBefore(onlyAfterAsMoment)) return;
+                let entry = day.entries.find(entry => entry.repeatId && (entry.repeatId == modifiedEntry.repeatId));
+                if (entry) {
+                    entry.title = modifiedEntry.title;
+                    entry.value = modifiedEntry.value;
+                    res.push({ date: day.date, title: entry.title, value: entry.value,
+                        entryid: entry._id, repeatid: entry.repeatId,
+                    });
+                }
+            });
+            await this.saveRecurrencesEntries(res);
         }
     }
 }

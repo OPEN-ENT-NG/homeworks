@@ -280,6 +280,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * Given a list of entries (homeworks with a title and a body), creates them or replaces the current value at a given date.
 	 * @param request Request containing the notebook id.
 	 */
+	/*
 	@Put("/:id/entries")
 	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void modifyEntries(final HttpServerRequest request) {
@@ -332,6 +333,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 		});
 
 	}
+	*/
 
 	/**
 	 * Given a list of dates and entryIds, create the entries or replaces the current value at their respective date.

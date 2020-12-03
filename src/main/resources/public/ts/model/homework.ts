@@ -11,6 +11,7 @@ export interface Entry extends SchemaValidEntry {
     ocurrencesNumber?: number;
     originalValue?: string;
     originalTitle?: string;
+    lightboxes?: Object;
 }
 
 export interface SchemaValidDay {

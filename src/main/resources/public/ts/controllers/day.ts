@@ -32,14 +32,15 @@ interface DayControllerScope {
 	computeRecurrence(entry: Entry): number;
 	getTooltip(entry: Entry): string;
 	checkDateAndNotify(date: Date): void;
-	showLightboxOrSave(homework: Entry): void;
-	showLightboxOrRemove(homework: Entry): void;
+	showRemoveLightbox(homework: Entry): void;
 	closeLightboxes(homework: Entry): void;
-	setFocus(homework: Entry): void;
 	setInputFocus(homework: Entry): void;
 	isFocus(homework: Entry): boolean;
 	saveModification(homework: Entry): void;
 	restoreValue(homework: Entry): void;
+	closeEditor(homework: Entry);
+	modifyRecurrences(homework: Entry): void;
+	removeRecurrences(homework: Entry): void;
 	inputFocus: string;
 	$apply: any;
 	$root: any;
@@ -111,7 +112,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		if (index != -1) {
 			$scope.notebook.current.repeats.splice(index, 1);
 		}
-		await $scope.notebook.current.deleteRecurrence(entry);
+		await $scope.notebook.current.deleteRecurrence(entry, null);
 		entry.repeatId = undefined;
 		$scope.notebook.current.save();
 		entry.repeat = undefined;
@@ -140,6 +141,51 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		entry.ocurrencesNumber = counter + 1; // add one because endDate should be inclusive while isBefore method compares strictly
 		return entry.ocurrencesNumber;
 	}
+
+	$scope.modifyRecurrences = async function(homework: Entry) {
+		if (!homework.repeatId) return;
+		let notification;
+		switch (homework.lightboxes["recurrenceModify"]) {
+			case "one":
+				await $scope.notebook.current.saveEntry($scope.notebook.day, homework);
+				notification = "homeworks.save.modification.confirm";
+				break;
+			case "future":
+				await $scope.notebook.current.modifyRecurrence(homework, $scope.notebook.day.date);
+				notification = "homeworks.save.modification.confirm.future";
+				break;
+			case "all":
+				await $scope.notebook.current.modifyRecurrence(homework, null);
+				notification = "homeworks.save.modification.confirm.all";
+				break;
+		}
+		$scope.closeEditor(homework);
+		notify.info(notification);
+		safeApply();
+	}
+
+	$scope.removeRecurrences = async function(homework: Entry) {
+		if (!homework.repeatId) return;
+		let notification;
+		switch (homework.lightboxes["recurrenceRemove"]) {
+			case "one":
+				await $scope.notebook.current.deleteEntry($scope.notebook.day, homework);
+				notification = "homeworks.save.modification.remove";
+				break;
+			case "future":
+				await $scope.notebook.current.deleteRecurrence(homework, $scope.notebook.day.date, true);
+				notification = "homeworks.save.modification.remove.future";
+				break;
+			case "all":
+				await $scope.notebook.current.deleteRecurrence(homework, null, true);
+				notification = "homeworks.save.modification.remove.all";
+				break;
+		}
+		$scope.closeEditor(homework);
+		notify.info(notification);
+		safeApply();
+	}
+
 	$scope.isEmptyDay = function () {
 		try {
 			return $scope.notebook.day.entries.length == 0;
@@ -150,7 +196,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	}
 
 	$scope.viewDay = async function (day_nb) {
-		//if ($scope.notebook.current.myRights.contrib) await $scope.saveChanges();
 		$scope.display.background = $scope.backgroundDay(day_nb);
 		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
 		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
@@ -182,7 +227,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				title: "",
 				value: "",
 				isnew: true,
-				_id: uuid()
+				_id: uuid(),
+				lightboxes: {}
 			});
 		}
 	};
@@ -193,32 +239,17 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		safeApply();
 	};
 
-	$scope.showLightboxOrSave = function(homework: Entry) {
-		/*if (homework.repeatId) {
-			(homework as any).showRecurrenceChoice = true;
-		} else {*/
-			$scope.saveChanges(homework);
-		//}
-	}
-
-	$scope.showLightboxOrRemove = function(homework: Entry) {
-		/*if (homework.repeatId) {
-			(homework as any).showRecurrenceChoice = true;
-		} else {*/
-			(homework as any).showConfirmRemove = true;
-		//}
+	$scope.showRemoveLightbox = function(homework: Entry) {
+		if (homework.repeatId) {
+			homework.lightboxes["recurrenceRemove"] = "one";
+			homework.lightboxes["showRecurrenceRemoveChoice"] = true;
+		} else {
+			homework.lightboxes["showConfirmRemove"] = true;
+		}
 	}
 
 	$scope.closeLightboxes = (homework: Entry) => {
-		(homework as any).showRecurrenceChoice = false;
-		(homework as any).showConfirmRemove = false;
-		(homework as any).showConfirmRestore = false;
-	}
-
-	$scope.setFocus = function(homework: Entry) {
-		var editor = $(`#e-${homework._id} > div > div.drawing-zone`);
-		editor.trigger('click', true);
-		editor.focus();
+		homework.lightboxes = {};
 	}
 
 	$scope.setInputFocus = function(homework: Entry) {
@@ -229,17 +260,26 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		return $(`#e-${homework._id}`).hasClass("focus") || $scope.inputFocus == homework._id;
 	}
 
-	$scope.saveModification = function(homework: Entry) {
-		$("body").trigger('mousedown', {restrict: `e-${homework._id}`});
+	$scope.saveModification = async function(homework: Entry) {
 		$scope.inputFocus = undefined;
-		$scope.showLightboxOrSave(homework);
+		if (homework.repeatId) {
+			homework.lightboxes["recurrenceModify"] = "one";
+			homework.lightboxes["showRecurrenceChoice"] = true;
+		} else {
+			await $scope.saveChanges(homework);
+			$scope.closeEditor(homework);
+		}
 	}
 
 	$scope.restoreValue = function(homework: Entry) {
-		$("body").trigger('mousedown', {evalChange: false, restrict: `e-${homework._id}`});
+		$scope.closeEditor(homework);
 		homework.value = homework.originalValue;
 		homework.title = homework.originalTitle;
 		$scope.inputFocus = undefined;
+	}
+
+	$scope.closeEditor = function(homework: Entry) {
+		$("body").trigger('mousedown', {restrict: `e-${homework._id}`});
 	}
 
 	$scope.getTooltip = function(entry: Entry): string {
