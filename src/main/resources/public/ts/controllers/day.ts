@@ -36,10 +36,10 @@ interface DayControllerScope {
 	closeLightboxes(homework: Entry): void;
 	setInputFocus(homework: Entry): void;
 	isFocus(homework: Entry): boolean;
-	saveModification(homework: Entry): void;
+	saveModification(homework: Entry): Promise<void>;
 	restoreValue(homework: Entry): void;
 	closeEditor(homework: Entry);
-	modifyRecurrences(homework: Entry): void;
+	modifyRecurrences(homework: Entry): Promise<void>;
 	removeRecurrences(homework: Entry): void;
 	inputFocus: string;
 	$apply: any;
@@ -142,26 +142,28 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		return entry.ocurrencesNumber;
 	}
 
-	$scope.modifyRecurrences = async function(homework: Entry) {
-		if (!homework.repeatId) return;
-		let notification;
-		switch (homework.lightboxes["recurrenceModify"]) {
-			case "one":
-				await $scope.notebook.current.saveEntry($scope.notebook.day, homework);
-				notification = "homeworks.save.modification.confirm";
-				break;
-			case "future":
-				await $scope.notebook.current.modifyRecurrence(homework, $scope.notebook.day.date);
-				notification = "homeworks.save.modification.confirm.future";
-				break;
-			case "all":
-				await $scope.notebook.current.modifyRecurrence(homework, null);
-				notification = "homeworks.save.modification.confirm.all";
-				break;
-		}
-		$scope.closeEditor(homework);
-		notify.info(notification);
-		safeApply();
+	$scope.modifyRecurrences = async function(homework: Entry): Promise<void> {
+		return new Promise<void>(async function(resolve, reject) {
+			let notification;
+			switch (homework.lightboxes["recurrenceModify"]) {
+				case "one":
+					await $scope.notebook.current.saveEntry($scope.notebook.day, homework);
+					notification = "homeworks.save.modification.confirm";
+					break;
+				case "future":
+					await $scope.notebook.current.modifyRecurrence(homework, $scope.notebook.day.date);
+					notification = "homeworks.save.modification.confirm.future";
+					break;
+				case "all":
+					await $scope.notebook.current.modifyRecurrence(homework, null);
+					notification = "homeworks.save.modification.confirm.all";
+					break;
+			}
+			$scope.closeEditor(homework);
+			notify.info(notification);
+			safeApply();
+			resolve();
+		});
 	}
 
 	$scope.removeRecurrences = async function(homework: Entry) {
@@ -260,15 +262,19 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		return $(`#e-${homework._id}`).hasClass("focus") || $scope.inputFocus == homework._id;
 	}
 
-	$scope.saveModification = async function(homework: Entry) {
-		$scope.inputFocus = undefined;
-		if (homework.repeatId) {
-			homework.lightboxes["recurrenceModify"] = "one";
-			homework.lightboxes["showRecurrenceChoice"] = true;
-		} else {
-			await $scope.saveChanges(homework);
-			$scope.closeEditor(homework);
-		}
+	$scope.saveModification = function(homework: Entry): Promise<void> {
+		return new Promise<void>(async function(resolve, reject) {
+			$scope.inputFocus = undefined;
+			if (homework.repeatId) {
+				homework.lightboxes["recurrenceModify"] = "one";
+				homework.lightboxes["showRecurrenceChoice"] = true;
+				safeApply();
+			} else {
+				await $scope.saveChanges(homework);
+				$scope.closeEditor(homework);
+				resolve();
+			}
+		});
 	}
 
 	$scope.restoreValue = function(homework: Entry) {

@@ -27,13 +27,13 @@
                     <span id="redMargin"></span>
                     <!-- Fix #19196 This span is needed to fix, until someone could find the real source of the probleme & fit it -->
                     <span></span>
-                    <div class="homeworksLine" ng-repeat="homework in notebook.day.entries | orderBy:entryGetterFunc:false">
+                    <div class="homeworksLine" ng-repeat="homework in notebook.day.entries | orderBy:entryGetterFunc:false" guard-root>
                         <a ng-click="showRemoveLightbox(homework)">
                           <i class="close right-magnet"></i>
                         </a>
                         <div class="homeworksSubject" scroll-entry="homework.isnew">
                             <input type="text" ng-click="setInputFocus(homework)" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder"
-                                style="cursor: text;" id="i-[[homework._id]]"/>
+                                style="cursor: text;" id="i-[[homework._id]]" input-guard/>
                             <div class="homeworksRecurrence">
                                 <i class="recurrent" tooltip="homeworks.recurrent.create" ng-click="displayModal(true, homework)" ng-if="!homework.repeatId"></i>
                                 <i class="recurrent active" tooltip="homeworks.recurrent.modify" ng-click="displayModal(true, homework)" ng-if="homework.repeatId"></i>
@@ -63,8 +63,8 @@
                             </div>
                         </div>
                         <div class="homeworksContent">
-                            <editor inline ng-model="homework.value" id="e-[[homework._id]]"></editor>
-                            <button ng-click="saveModification(homework)" class="right-magnet" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.save.modification</i18n></button>
+                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" input-guard></editor>
+                            <button reset-guard="saveModification(homework)" class="right-magnet" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.save.modification</i18n></button>
                             <button ng-click="homework.lightboxes.showConfirmRestore = true" class="right-magnet cancel" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.discard.modification</i18n></button>
                         </div>
                         <lightbox show="homework.lightboxes.showConfirmRemove" on-close="closeLightboxes(homework)">
@@ -86,7 +86,7 @@
                             <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="future" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'future'"><i18n>homeworks.recurrent.activity.future</i18n></label></p>
                             <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="all" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'all'"><i18n>homeworks.recurrent.activity.all</i18n></label></p>
                             <div class="row">
-                                <button class="right-magnet" ng-click="modifyRecurrences(homework); closeLightboxes(homework); closeEditor(homework)">
+                                <button class="right-magnet" reset-guard="modifyRecurrences(homework); closeLightboxes(homework); closeEditor(homework)">
                                     <i18n>homeworks.validate</i18n>
                                 </button>
                                 <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
