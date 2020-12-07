@@ -93,48 +93,6 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		super.delete(id, handler);
 	}
 
-	public void updateEntries(final String id, final JsonObject data, final Handler<Either<String, JsonObject>> handler) {
-		final String date = data.getString("date");
-		final ArrayList<String> dateArray = new ArrayList<String>();
-		final JsonArray entriesArray = data.getJsonArray("entries");
-		dateArray.add(date);
-
-		//1st request to initialize the object within the "data" array if the date key is not present
-
-		final QueryBuilder criteriaBuilder = new QueryBuilder();
-		criteriaBuilder.put("_id").is(id);
-		criteriaBuilder.put("data.date").notIn(dateArray);
-
-		final QueryBuilder entry_query = QueryBuilder.start().put("date").is(date).put("entries").is(new ArrayList<String>());
-		final MongoUpdateBuilder modifierBuilder = new MongoUpdateBuilder();
-		modifierBuilder.addToSet("data", MongoQueryBuilder.build(entry_query));
-
-		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifierBuilder.build(),
-				MongoDbResult.validResultHandler(new Handler<Either<String,JsonObject>>() {
-			public void handle(Either<String, JsonObject> event) {
-				if(event.isLeft()){
-					handler.handle(event);
-					return;
-				}
-
-				//2nd request to update the entries
-
-				QueryBuilder criteriaBuilder = new QueryBuilder();
-				criteriaBuilder.put("_id").is(id);
-				criteriaBuilder.put("data.date").is(date);
-
-				JsonObject modifier = new JsonObject();
-				modifier
-					.put("$set", new JsonObject()
-						.put("data.$.entries", entriesArray)
-						.put("entriesModified", MongoDb.now())
-						.put("modified", MongoDb.now()));
-
-				mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifier, MongoDbResult.validResultHandler(handler));
-			}
-		}));
-	}
-
 	public void updateEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 
 		final String date = data.getString("date");

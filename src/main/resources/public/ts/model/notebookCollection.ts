@@ -1,4 +1,3 @@
-import http from 'axios';
 import { Selection, Mix, Provider } from 'entcore-toolkit';
 import { Notebook } from './notebook';
 

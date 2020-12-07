@@ -2,8 +2,7 @@ import { cleanJSON, moment, notify, Rights, Shareable } from 'entcore';
 import { Selectable } from 'entcore-toolkit';
 import { Day, Entry, SchemaValidDay, SchemaValidEntry, Repeat, SchemaValidRepeat } from './homework';
 import { NotebookCollection } from './notebookCollection';
-import http from 'axios';
-import { repeat } from 'rxjs/operator/repeat';
+import http, { AxiosResponse } from 'axios';
 
 const API_PATH: string = "/homeworks";
 
@@ -58,122 +57,132 @@ export class Notebook implements Shareable, Selectable  {
         this.rights.fromBehaviours();
     }
 
-	async delete(){
-        await http.delete (API_PATH + '/' + this._id);
-        notify.info('homeworks.notify.deleted');
+	delete(): Promise<AxiosResponse> {
+        let promise = http.delete(API_PATH + '/' + this._id);
+        promise.then(res => notify.info('homeworks.notify.deleted')).catch(errorHandler);
+        return promise;
     }
 
-	async trash(){
+	trash(): Promise<AxiosResponse> {
         this.trashed = 1;
-        await http.put	(API_PATH + '/' + this._id + '/trash');
-        notify.info('homeworks.notify.trashed');
+        let promise = http.put(API_PATH + '/' + this._id + '/trash');
+        promise.then(res => notify.info('homeworks.notify.trashed')).catch(errorHandler);
+        return promise;
     }
 
-    async deleteLine(day: Day, index: number){
-        day.entries.splice(index, 1);
-		await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
-    }
-
-    async deleteEntry(day: Day, entry: Entry){
+    deleteEntry(day: Day, entry: Entry): Promise<AxiosResponse> {
         let data = {
             date: day.date,
             entryid: entry._id
         }
-        await http.put("/homeworks/" + this._id + "/entry/delete", cleanJSON(data));
-        day.entries = day.entries.filter(e=>e!==entry);
-        this.modified["$date"] = new Date();
+        let promise = http.put("/homeworks/" + this._id + "/entry/delete", cleanJSON(data));
+        promise.then(res => {
+            day.entries = day.entries.filter(e => e !== entry);
+            this.modified["$date"] = new Date();
+        }).catch(errorHandler);
+        return promise;
     }
 
-    async saveEntries(day: Day){
-        await http.put("/homeworks/" + this._id + "/entries", cleanJSON(formatDay(day)));
-        this.modified["$date"] = new Date();
-        day.entries.forEach(entry => { entry.originalValue = entry.value; entry.originalTitle = entry.title; });
-    }
-
-    async saveEntry(day: Day, entry: Entry){
+    saveEntry(day: Day, entry: Entry): Promise<AxiosResponse> {
         let data = {
             date: day.date,
             title: entry.title,
             value: entry.value,
             entryid: entry._id
         }
-        await http.put("/homeworks/" + this._id + "/entry", cleanJSON(data));
-        this.modified["$date"] = new Date();
-        entry.originalValue = entry.value;
-        entry.originalTitle = entry.title;
-    }
-
-    async saveRecurrencesEntries(data: any[]){
-        await http.put("/homeworks/" + this._id + "/entries/recurrence", cleanJSON({entries: data}));
-        this.modified["$date"] = new Date();
-    }
-
-    async deleteRecurrencesEntries(data: any[]){
-        await http.put("/homeworks/" + this._id + "/entries/recurrence/delete", cleanJSON({entries: data}));
-        this.modified["$date"] = new Date();
-    }
-
-	async restore(){
-        this.trashed = 0;
-        await http.put (API_PATH + '/' + this._id + '/recover');
-        notify.info('homeworks.notify.restored');
-    }
-
-    async save(){
-        if(this._id){
-            await this.update();
-        }
-        else{
-            await this.create();
-        }
-        this.modified["$date"] = new Date();
-    }
-
-	async create(){
-        let data = {
-            "title": this.title,
-            "thumbnail": this.thumbnail
-        }
-        if (this.repeats) {
-            data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
-        }
-        await http.post(API_PATH, data);
-        NotebookCollection.unsync();
-        notify.info('homeworks.notify.saved');
-    }
-
-	async update(){
-        let data = {
-            "title": this.title,
-            "thumbnail": this.thumbnail
-        }
-        if (this.repeats) {
-            data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
-        }
-        await http.put(API_PATH + '/' + this._id, data);
-        notify.info('homeworks.notify.modified');
-    }
-
-	async get(){
-        let response: any = await http.get(API_PATH + "/get/" + this._id)
-        this.data = new Array<Day>(); // Clear old data so it doesn't carry over to new notebooks
-        for (const prop in response.data) {
-            if (response.data.hasOwnProperty(prop)){
-                this[prop] = response.data[prop]
-            }
-        }
-        this.data.forEach(day => day.entries.forEach(entry => {
+        let promise = http.put("/homeworks/" + this._id + "/entry", cleanJSON(data));
+        promise.then(res => {
+            this.modified["$date"] = new Date();
             entry.originalValue = entry.value;
             entry.originalTitle = entry.title;
-            entry.lightboxes = {}
-        }));
-        this.repeats.forEach(repeat => {
-            repeat._endDate = new Date(repeat.endDate);
-        });
-        this.rights.fromBehaviours();
+        }).catch(errorHandler);
+        return promise;
     }
 
-    async createRecurrence(day: Day, entry: Entry) {
+    saveRecurrencesEntries(data: any[]): Promise<AxiosResponse> {
+        let promise = http.put("/homeworks/" + this._id + "/entries/recurrence", cleanJSON({entries: data}));
+        promise.then(res => this.modified["$date"] = new Date()).catch(errorHandler);
+        return promise;
+    }
+
+    deleteRecurrencesEntries(data: any[]): Promise<AxiosResponse> {
+        let promise = http.put("/homeworks/" + this._id + "/entries/recurrence/delete", cleanJSON({entries: data}));
+        promise.then(res => this.modified["$date"] = new Date()).catch(errorHandler);
+        return promise;
+    }
+
+	restore(): Promise<AxiosResponse> {
+        this.trashed = 0;
+        let promise = http.put(API_PATH + '/' + this._id + '/recover');
+        promise.then(res => notify.info('homeworks.notify.restored')).catch(errorHandler);
+        return promise;
+    }
+
+    save(): Promise<AxiosResponse> {
+        let promise;
+        if (this._id) {
+            promise = this.update();
+        }
+        else {
+            promise = this.create();
+        }
+        promise.then(res => this.modified["$date"] = new Date()).catch(errorHandler);
+        return promise;
+    }
+
+	create(): Promise<AxiosResponse>{
+        let data = {
+            "title": this.title,
+            "thumbnail": this.thumbnail
+        }
+        if (this.repeats) {
+            data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
+        }
+        let promise = http.post(API_PATH, data);
+        promise.then(res => {
+            NotebookCollection.unsync();
+            notify.info('homeworks.notify.saved');
+        });
+        return promise;
+    }
+
+	update(): Promise<AxiosResponse> {
+        let data = {
+            "title": this.title,
+            "thumbnail": this.thumbnail
+        }
+        if (this.repeats) {
+            data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
+        }
+        let promise = http.put(API_PATH + '/' + this._id, data);
+        promise.then(res => notify.info('homeworks.notify.modified'));
+        return promise;
+    }
+
+	get(): Promise<AxiosResponse> {
+        let that = this;
+        let promise = http.get(API_PATH + "/get/" + this._id);
+        promise.then(response => {
+            that.data = new Array<Day>(); // Clear old data so it doesn't carry over to new notebooks
+            for (const prop in response.data) {
+                if (response.data.hasOwnProperty(prop)){
+                    that[prop] = response.data[prop]
+                }
+            }
+            that.data.forEach(day => day.entries.forEach(entry => {
+                entry.originalValue = entry.value;
+                entry.originalTitle = entry.title;
+                entry.lightboxes = {}
+            }));
+            that.repeats.forEach(repeat => {
+                repeat._endDate = new Date(repeat.endDate);
+            });
+            that.rights.fromBehaviours();
+        });
+        return promise;
+    }
+
+    createRecurrence(day: Day, entry: Entry): Promise<AxiosResponse> {
         if (entry.repeatId) {
             let repeat = this.repeats.find(repeat => repeat.id == entry.repeatId);
             if (repeat) {
@@ -224,12 +233,12 @@ export class Notebook implements Shareable, Selectable  {
                     }
                     addPace();
                 }
-                await this.saveRecurrencesEntries(res);
+                return this.saveRecurrencesEntries(res);
             }
         }
     }
 
-    async deleteRecurrence(originalEntry: Entry, onlyAfter: string, removeOriginal: boolean = false) {
+    deleteRecurrence(originalEntry: Entry, onlyAfter: string, removeOriginal: boolean = false): Promise<AxiosResponse> {
         if (originalEntry.repeatId) {
             let res = [];
             let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
@@ -243,11 +252,11 @@ export class Notebook implements Shareable, Selectable  {
                     res.push({ date: day.date, entryid: entry._id, repeatid: entry.repeatId });
                 }
             });
-            await this.deleteRecurrencesEntries(res);
+            return this.deleteRecurrencesEntries(res);
         }
     }
 
-    async modifyRecurrence(modifiedEntry: Entry, onlyAfter: string) {
+    modifyRecurrence(modifiedEntry: Entry, onlyAfter: string): Promise<AxiosResponse> {
         if (modifiedEntry.repeatId) {
             let res = [];
             let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
@@ -263,11 +272,14 @@ export class Notebook implements Shareable, Selectable  {
                     });
                 }
             });
-            await this.saveRecurrencesEntries(res);
+            return this.saveRecurrencesEntries(res);
         }
     }
 }
 
+function errorHandler(err) {
+    notify.error('homeworks.error');
+}
 
 function formatDay(day: Day): SchemaValidDay {
     return {

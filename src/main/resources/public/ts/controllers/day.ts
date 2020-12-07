@@ -13,14 +13,12 @@ interface DayControllerScope {
 	newLineTitle: string;
 	template: any;
 	entryGetterFunc(e1: Entry): number
-	saveChanges(entry: Entry): void;
 	createLine(): void;
 	backToWeek(): void;
 	isEmptyDay(): boolean;
 	formatTitle(dt): string;
 	backgroundDay(weekDay: number)
 	viewDay(dayNb: number): void;
-	deleteLine(index: number): void;
 	deleteEntry(entry: Entry): void;
 	selectedDayClass(dayNb: number): string
 	showModal(entry: Entry): boolean;
@@ -96,27 +94,31 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		(entry.repeat.pattern.pace == "week" && entry.ocurrencesNumber <= 52) ||
 		(entry.repeat.pattern.pace == "month" && entry.ocurrencesNumber <= 12)));
 	}
-	$scope.saveRepeat = async function(entry: Entry) {
+	$scope.saveRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
 		if (index == -1) {
 			$scope.notebook.current.repeats.push(entry.repeat);
 		}
 		entry.repeatId = entry.repeat.id;
-		await $scope.notebook.current.createRecurrence($scope.notebook.day, entry);
-		$scope.notebook.current.save();
-		shownModal = undefined;
-		safeApply();
+		$scope.notebook.current.save().then(res => {
+			$scope.notebook.current.createRecurrence($scope.notebook.day, entry).then(res => {
+				shownModal = undefined;
+				safeApply();
+			});
+		});
 	}
-	$scope.deleteRepeat = async function(entry: Entry) {
+	$scope.deleteRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
 		if (index != -1) {
 			$scope.notebook.current.repeats.splice(index, 1);
 		}
-		await $scope.notebook.current.deleteRecurrence(entry, null);
-		entry.repeatId = undefined;
-		$scope.notebook.current.save();
-		entry.repeat = undefined;
-		shownModal = undefined;
+		$scope.notebook.current.deleteRecurrence(entry, null).then(res => {
+			entry.repeatId = undefined;
+			$scope.notebook.current.save().then(res => {
+				entry.repeat = undefined;
+				shownModal = undefined;
+			});
+		});
 	}
 	$scope.computeRecurrence = function(entry: Entry): number {
 		if (!entry.repeat._endDate || isNaN(entry.repeat.pattern.paceSize) || entry.repeat.pattern.paceSize < 1) {
@@ -144,48 +146,52 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 
 	$scope.modifyRecurrences = async function(homework: Entry): Promise<void> {
 		return new Promise<void>(async function(resolve, reject) {
-			let notification;
+			let notification, promise;
 			switch (homework.lightboxes["recurrenceModify"]) {
 				case "one":
-					await $scope.notebook.current.saveEntry($scope.notebook.day, homework);
+					promise = $scope.notebook.current.saveEntry($scope.notebook.day, homework);
 					notification = "homeworks.save.modification.confirm";
 					break;
 				case "future":
-					await $scope.notebook.current.modifyRecurrence(homework, $scope.notebook.day.date);
+					promise = $scope.notebook.current.modifyRecurrence(homework, $scope.notebook.day.date);
 					notification = "homeworks.save.modification.confirm.future";
 					break;
 				case "all":
-					await $scope.notebook.current.modifyRecurrence(homework, null);
+					promise = $scope.notebook.current.modifyRecurrence(homework, null);
 					notification = "homeworks.save.modification.confirm.all";
 					break;
 			}
-			$scope.closeEditor(homework);
-			notify.info(notification);
-			safeApply();
-			resolve();
+			promise.then(res => {
+				$scope.closeEditor(homework);
+				notify.info(notification);
+				safeApply();
+				resolve();
+			});
 		});
 	}
 
 	$scope.removeRecurrences = async function(homework: Entry) {
 		if (!homework.repeatId) return;
-		let notification;
+		let notification, promise;
 		switch (homework.lightboxes["recurrenceRemove"]) {
 			case "one":
-				await $scope.notebook.current.deleteEntry($scope.notebook.day, homework);
+				promise = $scope.notebook.current.deleteEntry($scope.notebook.day, homework);
 				notification = "homeworks.save.modification.remove";
 				break;
 			case "future":
-				await $scope.notebook.current.deleteRecurrence(homework, $scope.notebook.day.date, true);
+				promise = $scope.notebook.current.deleteRecurrence(homework, $scope.notebook.day.date, true);
 				notification = "homeworks.save.modification.remove.future";
 				break;
 			case "all":
-				await $scope.notebook.current.deleteRecurrence(homework, null, true);
+				promise = $scope.notebook.current.deleteRecurrence(homework, null, true);
 				notification = "homeworks.save.modification.remove.all";
 				break;
 		}
-		$scope.closeEditor(homework);
-		notify.info(notification);
-		safeApply();
+		promise.then(res => {
+			$scope.closeEditor(homework);
+			notify.info(notification);
+			safeApply();
+		});
 	}
 
 	$scope.isEmptyDay = function () {
@@ -211,16 +217,14 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		$scope.template.open('notebook/main', 'notebook/weekviewer');
 	};
 
-	$scope.deleteLine = async (index) => {
-		const notebook: Notebook = $scope.notebook.current;
-		notebook.deleteLine($scope.notebook.day, index);
-	};
-
 	$scope.deleteEntry = async function (entry) {
-		const notebook: Notebook = $scope.notebook.current;
-		await notebook.deleteEntry($scope.notebook.day, entry);
-		safeApply();
+		$scope.notebook.current.deleteEntry($scope.notebook.day, entry)
+			.then(res => {
+				notify.info('homeworks.save.modification.remove');
+				safeApply();
+			});
 	}
+
 	$scope.createLine = () => {
 		if (!$scope.notebook.day) {
 			$scope.notebook.day = $scope.notebook.current.addDay($scope.display.pickedDay);
@@ -233,12 +237,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				lightboxes: {}
 			});
 		}
-	};
-
-	$scope.saveChanges = async (entry: Entry) => {
-		await $scope.notebook.current.saveEntry($scope.notebook.day, entry);
-		notify.info('homeworks.save.modification.confirm');
-		safeApply();
 	};
 
 	$scope.showRemoveLightbox = function(homework: Entry) {
@@ -263,16 +261,21 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	}
 
 	$scope.saveModification = function(homework: Entry): Promise<void> {
-		return new Promise<void>(async function(resolve, reject) {
+		return new Promise<void>(function(resolve, reject) {
 			$scope.inputFocus = undefined;
 			if (homework.repeatId) {
 				homework.lightboxes["recurrenceModify"] = "one";
 				homework.lightboxes["showRecurrenceChoice"] = true;
 				safeApply();
 			} else {
-				await $scope.saveChanges(homework);
-				$scope.closeEditor(homework);
-				resolve();
+				$scope.notebook.current.saveEntry($scope.notebook.day, homework)
+					.then(res => {
+						notify.info('homeworks.save.modification.confirm');
+						safeApply();
+						$scope.closeEditor(homework);
+						resolve();
+					});
+				
 			}
 		});
 	}

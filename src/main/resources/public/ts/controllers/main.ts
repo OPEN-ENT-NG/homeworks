@@ -25,15 +25,11 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
             await $scope.notebook.list.sync();
             $scope.$apply();
 		},
-        viewNotebook: async (params) => {
+        viewNotebook: (params) => {
             $scope.notebook.current._id  = params.id;
-            try{
-                await $scope.notebook.current.get();
-                template.open('main', 'notebook');
-            }
-            catch(e){
-                template.open('main', 'notfound');
-            }
+            $scope.notebook.current.get()
+                .then(res => template.open('main', 'notebook'))
+                .catch(err => template.open('main', 'notfound'));
         }
 	});
 

@@ -64,7 +64,7 @@
     "homeworks.empty.week": "Aucune activité en vue cette semaine...",
     "homeworks.validate": "Valider",
     "homeworks.cancel": "Annuler",
-    "homeworks.save.modification": "Enregistrer l'activité",
+    "homeworks.save.modification": "Enregistrer",
     "homeworks.save.modification.confirm": "L'activité a bien été enregistrée",
     "homeworks.save.modification.confirm.future": "L'activité et toutes ses récurrences futures ont bien été modifiées",
     "homeworks.save.modification.confirm.all": "L'activité et toutes ses récurrences ont bien été modifiées",
@@ -75,6 +75,7 @@
     "homeworks.restore.lightbox.title": "Attention",
     "homeworks.restore.lightbox.content": "Les modifications non sauvegardées seront perdues. Confirmez-vous cette action ?",
     "homeworks.restore.lightbox.confirm": "Confirmer",
+    "homeworks.error": "Une erreur s'est produite",
 
     "import.file": "Importer",
     "loading": "Chargement",

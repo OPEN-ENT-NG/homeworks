@@ -1,5 +1,6 @@
 import { ng, notify, template } from 'entcore';
 import { Notebook, NotebookCollection } from '../model';
+import { AxiosResponse } from 'axios';
 //Types
 interface FolderControllerScope {
 	select: { all: boolean }
@@ -30,7 +31,7 @@ interface FolderControllerScope {
 	switchAll(): void
 	newNotebook(): void
 	shouldDisplayList(): boolean
-	openNotebook(notebook: Notebook): Promise<void>
+	openNotebook(notebook: Notebook): void
 	redirect(path: string): void
 	$apply: any
 }
@@ -119,11 +120,12 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 		$scope.ordering = ($scope.ordering === what ? '-' + what : what);
 	}
 
-	$scope.openNotebook = async (notebook) => {
+	$scope.openNotebook = (notebook) => {
 		$scope.notebook.current = notebook;
-		await notebook.get();
-		template.open('main', 'notebook');
-		$scope.$apply();
+		notebook.get().then(res => {
+			template.open('main', 'notebook');
+			$scope.$apply();
+		}).catch(err => notify.error('homeworks.error'));
 	};
 
 	$scope.redirect = (path) => {
@@ -148,7 +150,7 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 			return Promise.reject(null);
 		}
 
-		const promise: Promise<void> = $scope.notebook.current.save();
+		const promise: Promise<AxiosResponse> = $scope.notebook.current.save();
 		
 		return promise.then(function() { defaultView(); });
 	}

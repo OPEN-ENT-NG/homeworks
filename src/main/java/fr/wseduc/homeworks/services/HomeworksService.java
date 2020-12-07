@@ -24,7 +24,6 @@ public interface HomeworksService {
 	public void recoverHomework(String id, Handler<Either<String, JsonObject>> handler);
 	
 	//ENTRIES
-	public void updateEntries(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
 	public void updateEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
 	public void deleteEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
 

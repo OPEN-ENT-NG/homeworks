@@ -277,65 +277,6 @@ public class HomeworksController extends MongoDbControllerHelper {
 	/////////////////
 
 	/**
-	 * Given a list of entries (homeworks with a title and a body), creates them or replaces the current value at a given date.
-	 * @param request Request containing the notebook id.
-	 */
-	/*
-	@Put("/:id/entries")
-	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
-	public void modifyEntries(final HttpServerRequest request) {
-		final String homeworkId = request.params().get("id");
-		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
-			public void handle(final UserInfos user) {
-				if(user == null){
-					badRequest(request);
-					return;
-				}
-				RequestUtils.bodyToJson(request, pathPrefix + "entries", new Handler<JsonObject>() {
-					public void handle(final JsonObject data) {
-						homeworksService.getHomework(homeworkId, new Handler<Either<String,JsonObject>>() {
-							public void handle(Either<String, JsonObject> event) {
-								if(event.isLeft()){
-									defaultResponseHandler(request).handle(event);
-									return;
-								}
-
-								final JsonObject homework = event.right().getValue();
-								final Date lastUpdate = MongoDb.parseIsoDate(homework.getJsonObject("entriesModified",
-										new JsonObject().put("$date", 0l)));
-
-								final Calendar lastUpdateCal = Calendar.getInstance();
-								lastUpdateCal.setTime(lastUpdate);
-
-								final Calendar today = Calendar.getInstance();
-								today.set(Calendar.HOUR_OF_DAY, 0);
-								today.set(Calendar.MINUTE, 0);
-								today.set(Calendar.SECOND, 0);
-								today.set(Calendar.MILLISECOND, 0);
-
-								final boolean doNotify = lastUpdateCal.before(today);
-
-								homeworksService.updateEntries(homeworkId, data, new Handler<Either<String,JsonObject>>() {
-									public void handle(Either<String, JsonObject> event) {
-										if(event.isRight() && doNotify){
-											notifyHomeWorkModified(request, homework, user);
-										}
-
-										defaultResponseHandler(request).handle(event);
-										eventHelper.onCreateResource(request, ACTIVITY_RESOURCE_NAME);
-									}
-								});
-							}
-						});
-					}
-				});
-			}
-		});
-
-	}
-	*/
-
-	/**
 	 * Given a list of dates and entryIds, create the entries or replaces the current value at their respective date.
 	 * @param request Request containing the notebook id.
 	 */
