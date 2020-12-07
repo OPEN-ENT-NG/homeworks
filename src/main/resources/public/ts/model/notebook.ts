@@ -1,6 +1,6 @@
 import { cleanJSON, moment, notify, Rights, Shareable } from 'entcore';
 import { Selectable } from 'entcore-toolkit';
-import { Day, Entry, SchemaValidDay, SchemaValidEntry, Repeat, SchemaValidRepeat } from './homework';
+import { Day, Entry, SchemaValidDay, SchemaValidEntry, Repeat, SchemaValidRepeat, DayOfWeek } from './homework';
 import { NotebookCollection } from './notebookCollection';
 import http, { AxiosResponse } from 'axios';
 
@@ -42,11 +42,24 @@ export class Notebook implements Shareable, Selectable  {
             entries: [{
                 title:"",
                 value:"",
-                _id: uuid()
+                _id: uuid(),
+                lightboxes: {}
             }]
         };
         this.data.push(day);
         return day;
+    }
+
+    getDay(date: Date): DayOfWeek {
+        switch(date.getDay()) {
+            case 0: return 'Su';
+            case 1: return 'M';
+            case 2: return 'Tu';
+            case 3: return 'W';
+            case 4: return 'Th';
+            case 5: return 'F';
+            case 6: return 'Sa';
+        }
     }
 
     get myRights(){
@@ -90,6 +103,7 @@ export class Notebook implements Shareable, Selectable  {
             value: entry.value,
             entryid: entry._id
         }
+        if (entry.repeatId) data["repeatid"] = entry.repeatId;
         let promise = http.put("/homeworks/" + this._id + "/entry", cleanJSON(data));
         promise.then(res => {
             this.modified["$date"] = new Date();
@@ -118,19 +132,19 @@ export class Notebook implements Shareable, Selectable  {
         return promise;
     }
 
-    save(): Promise<AxiosResponse> {
+    save(doNotify: boolean = true): Promise<AxiosResponse> {
         let promise;
         if (this._id) {
-            promise = this.update();
+            promise = this.update(doNotify);
         }
         else {
-            promise = this.create();
+            promise = this.create(doNotify);
         }
         promise.then(res => this.modified["$date"] = new Date()).catch(errorHandler);
         return promise;
     }
 
-	create(): Promise<AxiosResponse>{
+	create(doNotify: boolean = true): Promise<AxiosResponse>{
         let data = {
             "title": this.title,
             "thumbnail": this.thumbnail
@@ -141,12 +155,12 @@ export class Notebook implements Shareable, Selectable  {
         let promise = http.post(API_PATH, data);
         promise.then(res => {
             NotebookCollection.unsync();
-            notify.info('homeworks.notify.saved');
+            if (doNotify) notify.info('homeworks.notify.saved');
         });
         return promise;
     }
 
-	update(): Promise<AxiosResponse> {
+	update(doNotify: boolean = true): Promise<AxiosResponse> {
         let data = {
             "title": this.title,
             "thumbnail": this.thumbnail
@@ -155,7 +169,9 @@ export class Notebook implements Shareable, Selectable  {
             data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
         }
         let promise = http.put(API_PATH + '/' + this._id, data);
-        promise.then(res => notify.info('homeworks.notify.modified'));
+        promise.then(res => {
+            if (doNotify) notify.info('homeworks.notify.modified');
+        });
         return promise;
     }
 
@@ -188,50 +204,50 @@ export class Notebook implements Shareable, Selectable  {
             if (repeat) {
                 let itemdate = moment(day.date).startOf('day');
                 let endDate = moment(repeat._endDate).startOf('day');
-                let paceSize = repeat.pattern.paceSize;
-                let addPace = function() {
-                    switch(repeat.pattern.pace) {
-                        case "day": itemdate.add(paceSize, 'days'); break;
-                        case "week": itemdate.add(paceSize, 'weeks'); break;
-                        case "month": itemdate.add(paceSize, 'months'); break;
-                    }
+                let addDay = function() {
+                    itemdate.add(1, 'days');
                 }
                 let res = [];
                 res.push({ date: itemdate.format('YYYY-MM-DD'), title: entry.title,
                     value: entry.value, entryid: entry._id, repeatid: entry.repeatId,
                 });
-                addPace();
+                addDay();
+                let cpt = 0;
                 while(itemdate.isBefore(endDate) || itemdate.isSame(endDate, 'date')) {
-                    let newDate = itemdate.format('YYYY-MM-DD');
-                    let index = this.data.findIndex(dataitem => dataitem.date == newDate);
-                    let newEntry: Entry = {
-                        title: entry.title, value: entry.value, repeatId: entry.repeatId, _id: uuid(),
-                        lightboxes: {}, originalValue: entry.value, originalTitle: entry.title
-                    };
-                    if (index != -1) {
-                        if (!this.data[index].entries) {
-                            this.data[index].entries = [];
-                        }
-                        let entryIndex = this.data[index].entries.findIndex(itementry => itementry.repeatId && (itementry.repeatId == newEntry.repeatId));
-                        if (entryIndex != -1) {
-                            this.data[index].entries[entryIndex].title = entry.title;
-                            this.data[index].entries[entryIndex].value = entry.value;
-                            res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
-                                entryid: this.data[index].entries[entryIndex]._id, repeatid: newEntry.repeatId,
-                            });
-                        } else {
-                            this.data[index].entries.push(newEntry);
-                            res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
-                                entryid: newEntry._id, repeatid: newEntry.repeatId,
-                            });
-                        }
-                    } else {
-                        this.data.push({ date: newDate, entries: [newEntry] })
-                        res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
-                            entryid: newEntry._id, repeatid: newEntry.repeatId,
-                        });
+                    cpt++;
+                    if (repeat.pattern.days.indexOf(this.getDay(itemdate.toDate())) !== -1 &&
+                        (repeat.pattern.paceSize !== 2 || (Math.floor(cpt/7) % 2) !== 1)) {
+                            let newDate = itemdate.format('YYYY-MM-DD');
+                            let index = this.data.findIndex(dataitem => dataitem.date == newDate);
+                            let newEntry: Entry = {
+                                title: entry.title, value: entry.value, repeatId: entry.repeatId, _id: uuid(),
+                                lightboxes: {}, originalValue: entry.value, originalTitle: entry.title
+                            };
+                            if (index != -1) {
+                                if (!this.data[index].entries) {
+                                    this.data[index].entries = [];
+                                }
+                                let entryIndex = this.data[index].entries.findIndex(itementry => itementry.repeatId && (itementry.repeatId == newEntry.repeatId));
+                                if (entryIndex != -1) {
+                                    this.data[index].entries[entryIndex].title = entry.title;
+                                    this.data[index].entries[entryIndex].value = entry.value;
+                                    res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
+                                        entryid: this.data[index].entries[entryIndex]._id, repeatid: newEntry.repeatId,
+                                    });
+                                } else {
+                                    this.data[index].entries.push(newEntry);
+                                    res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
+                                        entryid: newEntry._id, repeatid: newEntry.repeatId,
+                                    });
+                                }
+                            } else {
+                                this.data.push({ date: newDate, entries: [newEntry] })
+                                res.push({ date: newDate, title: newEntry.title, value: newEntry.value,
+                                    entryid: newEntry._id, repeatid: newEntry.repeatId,
+                                });
+                            }
                     }
-                    addPace();
+                    addDay();
                 }
                 return this.saveRecurrencesEntries(res);
             }

@@ -27,9 +27,7 @@ export interface Day {
 export type DayOfWeek = 'M' | 'Tu' | 'W' | 'Th' | 'F' | 'Sa' | 'Su';
 
 export interface RepeatPattern {
-    pace: 'day' | 'week' | 'month',
     paceSize: number,
-    alldays: boolean,
     days: DayOfWeek[];
 }
 

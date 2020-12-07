@@ -6,7 +6,8 @@
 		"date": { "type": "string" },
 		"title": { "type": "string" },
 		"value": { "type": "string" },
-		"entryid": { "type": "string" }
+		"entryid": { "type": "string" },
+		"repeatid": { "type": "string" }
 	},
 	"required": [ "date", "entryid" ]
 }

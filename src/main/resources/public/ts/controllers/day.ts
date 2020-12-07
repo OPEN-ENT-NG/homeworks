@@ -1,7 +1,7 @@
 import { idiom, ng, notify, angular } from 'entcore';
 import { moment } from 'entcore';
 import { Notebook } from '../model';
-import { Day, Entry, Repeat } from '../model/homework';
+import { Day, Entry, Repeat, DayOfWeek } from '../model/homework';
 //===Type
 interface DayControllerScope {
 	notebook: {
@@ -35,10 +35,14 @@ interface DayControllerScope {
 	setInputFocus(homework: Entry): void;
 	isFocus(homework: Entry): boolean;
 	saveModification(homework: Entry): Promise<void>;
-	restoreValue(homework: Entry): void;
+	restoreValue(homework: Entry): Promise<void>;
 	closeEditor(homework: Entry);
 	modifyRecurrences(homework: Entry): Promise<void>;
 	removeRecurrences(homework: Entry): void;
+	toggleDaySelection(homework: Entry, day: DayOfWeek);
+	isStartingDay(day: DayOfWeek): boolean;
+	daysOfTheWeek: DayOfWeek[];
+	options: {label: string, value: number}[];
 	inputFocus: string;
 	$apply: any;
 	$root: any;
@@ -59,6 +63,11 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	$scope.entryGetterFunc = function (e) {
 		return $scope.notebook.day.entries.indexOf(e);
 	}
+	$scope.daysOfTheWeek = ['M', 'Tu', 'W', 'Th', 'F', 'Sa'];
+	$scope.options = [
+		{ label: idiom.translate("homeworks.recurrent.repeat.week.one"), value: 1 },
+		{ label: idiom.translate("homeworks.recurrent.repeat.week.two"), value: 2 }
+	];
 	let shownModal: string;
 	$scope.showModal = function(entry: Entry): boolean {
 		return !!entry._id && shownModal == entry._id;
@@ -78,21 +87,29 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				endDate: undefined,
 				_endDate: undefined,
 				pattern: {
-					pace: "day",
 					paceSize: 1,
-					alldays: false,
-					days: []
+					days: [$scope.notebook.current.getDay(new Date($scope.notebook.day.date))]
 				}
 			}
 		}
 	}
+	$scope.toggleDaySelection = function(homework: Entry, day: DayOfWeek) {
+		let index = homework.repeat.pattern.days.indexOf(day);
+		if (index > -1) {
+			homework.repeat.pattern.days.splice(index, 1);
+		}
+		else {
+			homework.repeat.pattern.days.push(day);
+		}
+	}
+	$scope.isStartingDay = function(day: DayOfWeek): boolean {
+		return $scope.notebook.current.getDay(new Date($scope.notebook.day.date)) == day;
+	}
 	$scope.isFormValid = function(entry: Entry): boolean {
 		return !!(entry.repeat && entry.repeat._endDate && checkDateisAfterToday(entry.repeat._endDate) &&
-		checkDateisBeforeTodayPlusOneYear(entry.repeat._endDate) &&
-		entry.repeat.pattern.pace && entry.repeat.pattern.paceSize && /^[0-9]+/.test(`${entry.repeat.pattern.paceSize}`) &&
-		((entry.repeat.pattern.pace == "day" && entry.ocurrencesNumber <= 365) ||
-		(entry.repeat.pattern.pace == "week" && entry.ocurrencesNumber <= 52) ||
-		(entry.repeat.pattern.pace == "month" && entry.ocurrencesNumber <= 12)));
+		checkDateisBeforeTodayPlusOneYear(entry.repeat._endDate)
+		&& (entry.repeat.pattern.paceSize === 1 || entry.repeat.pattern.paceSize === 2) && entry.repeat.pattern.days
+		&& entry.repeat.pattern.days.indexOf($scope.notebook.current.getDay(new Date($scope.notebook.day.date))) !== -1);
 	}
 	$scope.saveRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
@@ -114,9 +131,12 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 		$scope.notebook.current.deleteRecurrence(entry, null).then(res => {
 			entry.repeatId = undefined;
-			$scope.notebook.current.save().then(res => {
-				entry.repeat = undefined;
-				shownModal = undefined;
+			$scope.notebook.current.saveEntry($scope.notebook.day, entry).then(res => {
+				$scope.notebook.current.save().then(res => {
+					entry.repeat = undefined;
+					shownModal = undefined;
+					safeApply();
+				});
 			});
 		});
 	}
@@ -126,26 +146,25 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 		let now = moment($scope.notebook.day.date).startOf('day');
 		let endDate = moment(entry.repeat._endDate).startOf('day');
-		let counter = 0;
-		let paceSize = entry.repeat.pattern.paceSize;
-		let addPace = function() {
-			switch(entry.repeat.pattern.pace) {
-				case "day": now.add(paceSize, 'days'); break;
-				case "week": now.add(paceSize, 'weeks'); break;
-				case "month": now.add(paceSize, 'months'); break;
-			}
+		let recurrenceCounter = 0, cpt = 0;
+		let addDay = function() {
+			now.add(1, 'days');
 		}
-		addPace();
+		addDay();
 		while(now.isBefore(endDate)  || now.isSame(endDate, 'date')) {
-			counter++;
-			addPace();
+			cpt++;
+			if (entry.repeat.pattern.days.indexOf($scope.notebook.current.getDay(now.toDate())) !== -1 &&
+                (entry.repeat.pattern.paceSize !== 2 || (Math.floor(cpt/7) % 2) !== 1)) {
+					recurrenceCounter++;
+			}
+			addDay();
 		}
-		entry.ocurrencesNumber = counter + 1; // add one because endDate should be inclusive while isBefore method compares strictly
+		entry.ocurrencesNumber = recurrenceCounter + 1; // add one because endDate should be inclusive while isBefore method compares strictly
 		return entry.ocurrencesNumber;
 	}
 
-	$scope.modifyRecurrences = async function(homework: Entry): Promise<void> {
-		return new Promise<void>(async function(resolve, reject) {
+	$scope.modifyRecurrences = function(homework: Entry): Promise<void> {
+		return new Promise<void>(function(resolve, reject) {
 			let notification, promise;
 			switch (homework.lightboxes["recurrenceModify"]) {
 				case "one":
@@ -163,6 +182,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			}
 			promise.then(res => {
 				$scope.closeEditor(homework);
+				$scope.closeLightboxes(homework);
 				notify.info(notification);
 				safeApply();
 				resolve();
@@ -170,7 +190,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		});
 	}
 
-	$scope.removeRecurrences = async function(homework: Entry) {
+	$scope.removeRecurrences = function(homework: Entry) {
 		if (!homework.repeatId) return;
 		let notification, promise;
 		switch (homework.lightboxes["recurrenceRemove"]) {
@@ -183,9 +203,20 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				notification = "homeworks.save.modification.remove.future";
 				break;
 			case "all":
+				// In this case, we also remove the repeat which becomes unnecessary
 				promise = $scope.notebook.current.deleteRecurrence(homework, null, true);
-				notification = "homeworks.save.modification.remove.all";
-				break;
+				promise.then(res => {
+					let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == homework.repeatId);
+					if (index != -1) {
+						$scope.notebook.current.repeats.splice(index, 1);
+					}
+					$scope.notebook.current.save(false).then(res => {
+						$scope.closeEditor(homework);
+						notify.info("homeworks.save.modification.remove.all");
+						safeApply();
+					});
+				});
+				return;
 		}
 		promise.then(res => {
 			$scope.closeEditor(homework);
@@ -203,7 +234,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 	}
 
-	$scope.viewDay = async function (day_nb) {
+	$scope.viewDay = function (day_nb) {
 		$scope.display.background = $scope.backgroundDay(day_nb);
 		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
 		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
@@ -217,7 +248,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		$scope.template.open('notebook/main', 'notebook/weekviewer');
 	};
 
-	$scope.deleteEntry = async function (entry) {
+	$scope.deleteEntry = function (entry) {
 		$scope.notebook.current.deleteEntry($scope.notebook.day, entry)
 			.then(res => {
 				notify.info('homeworks.save.modification.remove');
@@ -280,11 +311,16 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		});
 	}
 
-	$scope.restoreValue = function(homework: Entry) {
-		$scope.closeEditor(homework);
-		homework.value = homework.originalValue;
-		homework.title = homework.originalTitle;
-		$scope.inputFocus = undefined;
+	$scope.restoreValue = function(homework: Entry): Promise<void> {
+		return new Promise<void>(function(resolve, reject) {
+			$scope.closeEditor(homework);
+			$scope.closeLightboxes(homework);
+			homework.value = homework.originalValue;
+			homework.title = homework.originalTitle;
+			$scope.inputFocus = undefined;
+			safeApply();
+			resolve();
+		});
 	}
 
 	$scope.closeEditor = function(homework: Entry) {
@@ -294,7 +330,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	$scope.getTooltip = function(entry: Entry): string {
 		let repeat = $scope.notebook.current.repeats.find(repeat => repeat.id == entry.repeatId);
 		let translate = idiom.translate('homeworks.reccurent.consultation').replace('{{endDate}}', moment(repeat.endDate).format('DD/MM/YYYY'));
-		let frequency = idiom.translate(`homeworks.reccurent.consultation.${repeat.pattern.pace}.${repeat.pattern.paceSize == 1 ? 'one' : 'multiple'}`);
+		let frequency = idiom.translate(`homeworks.reccurent.consultation.week.${repeat.pattern.paceSize == 1 ? 'one' : 'multiple'}`);
 		frequency = frequency.replace('{{number}}', `${repeat.pattern.paceSize}`);
 		return translate.replace('{{frequency}}', frequency);
 	}

@@ -42,15 +42,13 @@
 				 	"pattern": {
 					 	"type": "object",
 					 	"additionalProperties": false,
-					 	"required": [ "pace", "paceSize", "alldays", "days" ],
+						"required": [ "paceSize", "days" ],
 					 	"properties": {
-					 		"pace": { "type": "string" },
 							"paceSize": { "type": "integer" },
-							"alldays": { "enum": [ true, false ] },
 							"days": {
 								"type": "array",
 								"items": {
-									"enum": [ "M", "Tu", "W", "Th", "F", "Sa", "Su" ]
+									"enum": [ "M", "Tu", "W", "Th", "F", "Sa" ]
 								}
 							}
 					 	}

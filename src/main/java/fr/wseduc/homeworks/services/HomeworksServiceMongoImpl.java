@@ -138,21 +138,24 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 							if (res.right().getValue().size() > 0) {
 								// Entry already exists, we must update it
 
+								JsonObject u = new JsonObject();
 								JsonObject set = new JsonObject().put("data.$[day].entries.$[entry].title", title)
 										.put("data.$[day].entries.$[entry].value", value)
 										.put("entriesModified", MongoDb.now())
 										.put("modified", MongoDb.now());
 								if (repeatid != null) {
 									set.put("data.$[day].entries.$[entry].repeatId", repeatid);
+								} else {
+									u.put("$unset", new JsonObject().put("data.$[day].entries.$[entry].repeatId", ""));
 								}
+								u.put("$set", set);
 
 								JsonObject jo = new JsonObject()
 										.put("update", collection)
 										.put("updates", new JsonArray()
 												.add(new JsonObject()
 														.put("q", new JsonObject().put("_id", id))
-														.put("u", new JsonObject()
-																.put("$set", set))
+														.put("u", u)
 														.put("arrayFilters", new JsonArray()
 																.add(new JsonObject().put("day.date", date))
 																.add(new JsonObject().put("entry._id", entryid)))));
