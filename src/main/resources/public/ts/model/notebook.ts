@@ -2,7 +2,7 @@ import { cleanJSON, moment, notify, Rights, Shareable } from 'entcore';
 import { Selectable } from 'entcore-toolkit';
 import { Day, Entry, SchemaValidDay, SchemaValidEntry, Repeat, SchemaValidRepeat, DayOfWeek } from './homework';
 import { NotebookCollection } from './notebookCollection';
-import http, { AxiosResponse } from 'axios';
+import http from 'axios';
 
 const API_PATH: string = "/homeworks";
 
@@ -22,12 +22,14 @@ export class Notebook implements Shareable, Selectable  {
     rights: Rights<Notebook>;
     data: Day[];
     modified: Object;
+    $q: any;
 
-	constructor(){
+	constructor(_$q){
         this.rights = new Rights<Notebook>(this);
         this.data = [];
         this.repeats = []
         this.modified = {$date: null};
+        this.$q = _$q;
     }
 
     findDay(date: string){
@@ -43,7 +45,9 @@ export class Notebook implements Shareable, Selectable  {
                 title:"",
                 value:"",
                 _id: uuid(),
-                lightboxes: {}
+                lightboxes: {},
+                originalTitle: "",
+                originalValue: ""
             }]
         };
         this.data.push(day);
@@ -70,33 +74,43 @@ export class Notebook implements Shareable, Selectable  {
         this.rights.fromBehaviours();
     }
 
-	delete(): Promise<AxiosResponse> {
+	delete() {
+        let deferred = this.$q.defer();
         let promise = http.delete(API_PATH + '/' + this._id);
-        promise.then(res => notify.info('homeworks.notify.deleted')).catch(errorHandler);
-        return promise;
+        promise.then(res => {
+            notify.info('homeworks.notify.deleted');
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 
-	trash(): Promise<AxiosResponse> {
+	trash() {
         this.trashed = 1;
+        let deferred = this.$q.defer();
         let promise = http.put(API_PATH + '/' + this._id + '/trash');
-        promise.then(res => notify.info('homeworks.notify.trashed')).catch(errorHandler);
-        return promise;
+        promise.then(res => {
+            notify.info('homeworks.notify.trashed');
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 
-    deleteEntry(day: Day, entry: Entry): Promise<AxiosResponse> {
+    deleteEntry(day: Day, entry: Entry) {
         let data = {
             date: day.date,
             entryid: entry._id
         }
+        let deferred = this.$q.defer();
         let promise = http.put("/homeworks/" + this._id + "/entry/delete", cleanJSON(data));
         promise.then(res => {
             day.entries = day.entries.filter(e => e !== entry);
             this.modified["$date"] = new Date();
-        }).catch(errorHandler);
-        return promise;
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 
-    saveEntry(day: Day, entry: Entry): Promise<AxiosResponse> {
+    saveEntry(day: Day, entry: Entry) {
         let data = {
             date: day.date,
             title: entry.title,
@@ -104,35 +118,50 @@ export class Notebook implements Shareable, Selectable  {
             entryid: entry._id
         }
         if (entry.repeatId) data["repeatid"] = entry.repeatId;
+        let deferred = this.$q.defer();
         let promise = http.put("/homeworks/" + this._id + "/entry", cleanJSON(data));
         promise.then(res => {
             this.modified["$date"] = new Date();
             entry.originalValue = entry.value;
             entry.originalTitle = entry.title;
-        }).catch(errorHandler);
-        return promise;
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise;
     }
 
-    saveRecurrencesEntries(data: any[]): Promise<AxiosResponse> {
+    saveRecurrencesEntries(data: any[]) {
+        let deferred = this.$q.defer();
         let promise = http.put("/homeworks/" + this._id + "/entries/recurrence", cleanJSON({entries: data}));
-        promise.then(res => this.modified["$date"] = new Date()).catch(errorHandler);
-        return promise;
+        promise.then(res => {
+            this.modified["$date"] = new Date();
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 
-    deleteRecurrencesEntries(data: any[]): Promise<AxiosResponse> {
+    deleteRecurrencesEntries(data: any[]) {
+        let deferred = this.$q.defer();
         let promise = http.put("/homeworks/" + this._id + "/entries/recurrence/delete", cleanJSON({entries: data}));
-        promise.then(res => this.modified["$date"] = new Date()).catch(errorHandler);
-        return promise;
+        promise.then(res => {
+            this.modified["$date"] = new Date();
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 
-	restore(): Promise<AxiosResponse> {
+	restore() {
         this.trashed = 0;
+        let deferred = this.$q.defer();
         let promise = http.put(API_PATH + '/' + this._id + '/recover');
-        promise.then(res => notify.info('homeworks.notify.restored')).catch(errorHandler);
-        return promise;
+        promise.then(res => {
+            notify.info('homeworks.notify.restored');
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 
-    save(doNotify: boolean = true): Promise<AxiosResponse> {
+    save(doNotify: boolean = true) {
+        let deferred = this.$q.defer();
         let promise;
         if (this._id) {
             promise = this.update(doNotify);
@@ -140,11 +169,14 @@ export class Notebook implements Shareable, Selectable  {
         else {
             promise = this.create(doNotify);
         }
-        promise.then(res => this.modified["$date"] = new Date()).catch(errorHandler);
-        return promise;
+        promise.then(res => {
+            this.modified["$date"] = new Date();
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 
-	create(doNotify: boolean = true): Promise<AxiosResponse>{
+	create(doNotify: boolean = true){
         let data = {
             "title": this.title,
             "thumbnail": this.thumbnail
@@ -152,15 +184,17 @@ export class Notebook implements Shareable, Selectable  {
         if (this.repeats) {
             data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
         }
+        let deferred = this.$q.defer();
         let promise = http.post(API_PATH, data);
         promise.then(res => {
             NotebookCollection.unsync();
             if (doNotify) notify.info('homeworks.notify.saved');
+            deferred.resolve(true);
         });
-        return promise;
+        return deferred.promise ;
     }
 
-	update(doNotify: boolean = true): Promise<AxiosResponse> {
+	update(doNotify: boolean = true) {
         let data = {
             "title": this.title,
             "thumbnail": this.thumbnail
@@ -168,15 +202,18 @@ export class Notebook implements Shareable, Selectable  {
         if (this.repeats) {
             data["repeats"] = this.repeats.map(repeat => cleanJSON(formatRepeat(repeat)));
         }
+        let deferred = this.$q.defer();
         let promise = http.put(API_PATH + '/' + this._id, data);
         promise.then(res => {
             if (doNotify) notify.info('homeworks.notify.modified');
+            deferred.resolve(true);
         });
-        return promise;
+        return deferred.promise ;
     }
 
-	get(): Promise<AxiosResponse> {
+	get() {
         let that = this;
+        let deferred = this.$q.defer();
         let promise = http.get(API_PATH + "/get/" + this._id);
         promise.then(response => {
             that.data = new Array<Day>(); // Clear old data so it doesn't carry over to new notebooks
@@ -194,11 +231,12 @@ export class Notebook implements Shareable, Selectable  {
                 repeat._endDate = new Date(repeat.endDate);
             });
             that.rights.fromBehaviours();
+            deferred.resolve(true);
         });
-        return promise;
+        return deferred.promise ;
     }
 
-    createRecurrence(day: Day, entry: Entry): Promise<AxiosResponse> {
+    createRecurrence(day: Day, entry: Entry) {
         if (entry.repeatId) {
             let repeat = this.repeats.find(repeat => repeat.id == entry.repeatId);
             if (repeat) {
@@ -254,7 +292,7 @@ export class Notebook implements Shareable, Selectable  {
         }
     }
 
-    deleteRecurrence(originalEntry: Entry, onlyAfter: string, removeOriginal: boolean = false): Promise<AxiosResponse> {
+    deleteRecurrence(originalEntry: Entry, onlyAfter: string, removeOriginal: boolean = false) {
         if (originalEntry.repeatId) {
             let res = [];
             let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
@@ -272,7 +310,7 @@ export class Notebook implements Shareable, Selectable  {
         }
     }
 
-    modifyRecurrence(modifiedEntry: Entry, onlyAfter: string): Promise<AxiosResponse> {
+    modifyRecurrence(modifiedEntry: Entry, onlyAfter: string) {
         if (modifiedEntry.repeatId) {
             let res = [];
             let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
@@ -293,8 +331,11 @@ export class Notebook implements Shareable, Selectable  {
     }
 }
 
-function errorHandler(err) {
-    notify.error('homeworks.error');
+function errorHandler(deferred) {
+    return function(err) {
+        notify.error('homeworks.error');
+        deferred.reject('homeworks.error');
+    }
 }
 
 function formatDay(day: Day): SchemaValidDay {

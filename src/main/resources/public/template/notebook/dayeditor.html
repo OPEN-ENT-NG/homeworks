@@ -62,14 +62,15 @@
                                     </div>
                                     <div class="modal--buttons">
                                         <button ng-click="homework.lightboxes.showRecurrenceFullDelete = true" ng-if="homework.repeatId"><i18n>remove</i18n></button>
-                                        <button ng-click="saveRepeat(homework)" ng-disabled="!isFormValid(homework)"><i18n>homeworks.recurrent.validate</i18n></button>
+                                        <button ng-click="saveRepeatModification(homework)" ng-disabled="!isFormValid(homework)"><i18n>homeworks.recurrent.validate</i18n></button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="homeworksContent">
-                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" input-guard></editor>
-                            <button reset-guard="saveModification(homework)" class="right-magnet" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.save.modification</i18n></button>
+                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" ng-model-options="{ updateOn: 'customUpdateTrigger'}" input-guard></editor>
+                            <button ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true" class="right-magnet" style="margin-top: 10px;" ng-if="isFocus(homework) && homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
+                            <button reset-guard="saveModification(homework)" class="right-magnet" style="margin-top: 10px;" ng-if="isFocus(homework) && !homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
                             <button ng-click="homework.lightboxes.showConfirmRestore = true" class="right-magnet cancel" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.discard.modification</i18n></button>
                         </div>
                         <lightbox show="homework.lightboxes.showConfirmRemove" on-close="closeLightboxes(homework)">
@@ -123,6 +124,18 @@
                                 </button>
                                 <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
                                     <i18n>homeworks.restore.lightbox.back.edit</i18n>
+                                </button>
+                            </div>
+                        </lightbox>
+                        <lightbox show="homework.lightboxes.showRecurrenceModify" on-close="closeLightboxes(homework)">
+                            <h2><i18n>homeworks.recurrence.modify.lightbox.title</i18n></h2>
+                            <p><i18n>homeworks.recurrence.modify.lightbox.content</i18n></p>
+                            <div class="row">
+                                <button class="right-magnet" ng-click="saveRepeat(homework); closeLightboxes(homework)">
+                                    <i18n>homeworks.recurrence.modify.lightbox.confirm</i18n>
+                                </button>
+                                <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
+                                    <i18n>homeworks.recurrence.modify.lightbox.back.edit</i18n>
                                 </button>
                             </div>
                         </lightbox>

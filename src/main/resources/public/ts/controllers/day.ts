@@ -35,6 +35,7 @@ interface DayControllerScope {
 	setInputFocus(homework: Entry): void;
 	isFocus(homework: Entry): boolean;
 	saveModification(homework: Entry): Promise<void>;
+	saveRepeatModification(homework: Entry): void;
 	restoreValue(homework: Entry): Promise<void>;
 	closeEditor(homework: Entry);
 	modifyRecurrences(homework: Entry): Promise<void>;
@@ -55,7 +56,7 @@ moment.updateLocale(moment.locale(), {
 });
 
 //===Controller
-export const dayController = ng.controller('DayController', ['$scope', ($scope: DayControllerScope) => {
+export const dayController = ng.controller('DayController', ['$scope','$q', ($scope: DayControllerScope, $q) => {
 	//===Public methods
 	$scope.formatTitle = dt => moment(dt).format('dddd LL');
 	$scope.newLineTitle = idiom.translate('homeworks.newLineTitle');
@@ -111,16 +112,25 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		&& (entry.repeat.pattern.paceSize === 1 || entry.repeat.pattern.paceSize === 2) && entry.repeat.pattern.days
 		&& entry.repeat.pattern.days.indexOf($scope.notebook.current.getDay(new Date($scope.notebook.day.date))) !== -1);
 	}
+	$scope.saveRepeatModification = function(homework: Entry) {
+		if (homework.repeatId) {
+			homework.lightboxes["showRecurrenceModify"] = true;
+		} else {
+			$scope.saveRepeat(homework);
+		}
+	}
 	$scope.saveRepeat = function(entry: Entry) {
 		let index = $scope.notebook.current.repeats.findIndex(repeat => repeat.id == entry.repeatId);
 		if (index == -1) {
 			$scope.notebook.current.repeats.push(entry.repeat);
 		}
 		entry.repeatId = entry.repeat.id;
-		$scope.notebook.current.save().then(res => {
-			$scope.notebook.current.createRecurrence($scope.notebook.day, entry).then(res => {
-				shownModal = undefined;
-				safeApply();
+		$scope.notebook.current.save(false).then(res => {
+			$scope.notebook.current.deleteRecurrence(entry, null).then(res => {
+				$scope.notebook.current.createRecurrence($scope.notebook.day, entry).then(res => {
+					notify.info('homeworks.notify.modified');
+					shownModal = undefined;
+				});
 			});
 		});
 	}
@@ -135,7 +145,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				$scope.notebook.current.save().then(res => {
 					entry.repeat = undefined;
 					shownModal = undefined;
-					safeApply();
 				});
 			});
 		});
@@ -184,7 +193,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				$scope.closeEditor(homework);
 				$scope.closeLightboxes(homework);
 				notify.info(notification);
-				safeApply();
 				resolve();
 			});
 		});
@@ -213,7 +221,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 					$scope.notebook.current.save(false).then(res => {
 						$scope.closeEditor(homework);
 						notify.info("homeworks.save.modification.remove.all");
-						safeApply();
 					});
 				});
 				return;
@@ -221,7 +228,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		promise.then(res => {
 			$scope.closeEditor(homework);
 			notify.info(notification);
-			safeApply();
 		});
 	}
 
@@ -252,7 +258,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		$scope.notebook.current.deleteEntry($scope.notebook.day, entry)
 			.then(res => {
 				notify.info('homeworks.save.modification.remove');
-				safeApply();
 			});
 	}
 
@@ -265,7 +270,9 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 				value: "",
 				isnew: true,
 				_id: uuid(),
-				lightboxes: {}
+				lightboxes: {},
+				originalTitle: "",
+				originalValue: ""
 			});
 		}
 	};
@@ -293,21 +300,13 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 
 	$scope.saveModification = function(homework: Entry): Promise<void> {
 		return new Promise<void>(function(resolve, reject) {
-			$scope.inputFocus = undefined;
-			if (homework.repeatId) {
-				homework.lightboxes["recurrenceModify"] = "one";
-				homework.lightboxes["showRecurrenceChoice"] = true;
-				safeApply();
-			} else {
-				$scope.notebook.current.saveEntry($scope.notebook.day, homework)
-					.then(res => {
-						notify.info('homeworks.save.modification.confirm');
-						safeApply();
-						$scope.closeEditor(homework);
-						resolve();
-					});
-				
-			}
+			$scope.notebook.current.saveEntry($scope.notebook.day, homework)
+				.then(res => {
+					notify.info('homeworks.save.modification.confirm');
+					$scope.closeEditor(homework);
+					$scope.inputFocus = undefined;
+					resolve();
+				});
 		});
 	}
 
@@ -318,7 +317,9 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			homework.value = homework.originalValue;
 			homework.title = homework.originalTitle;
 			$scope.inputFocus = undefined;
-			safeApply();
+			// We need to use this customUpdateTrigger because if not the $viewValue of editor ng-model
+			// won't update in time for the input-guard to detect it as not having changed
+			$(`#e-${homework._id}`).triggerHandler("customUpdateTrigger");
 			resolve();
 		});
 	}
@@ -365,17 +366,4 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		todayPlusOneYear.setFullYear(todayPlusOneYear.getFullYear() + 1);
 		return checkDateisBefore(date, todayPlusOneYear);
 	}
-
-	function safeApply(fn?) {
-        try {
-            const phase = $scope.$root && $scope.$root.$$phase;
-            if (phase == '$apply' || phase == '$digest') {
-                if (fn && (typeof (fn) === 'function')) {
-                    fn();
-                }
-            } else {
-                $scope.$apply(fn);
-            }
-        } catch (e) { }
-    };
 }]);

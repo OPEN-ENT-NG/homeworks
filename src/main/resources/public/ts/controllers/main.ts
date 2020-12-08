@@ -2,7 +2,7 @@ import { template, ng } from 'entcore';
 import { Notebook, NotebookCollection } from '../model';
 import { moment } from 'entcore';
 
-export let homeworksController = ng.controller('HomeworksController', ['$scope', '$rootScope', 'route', 'model', ($scope, $rootScope, route, model) => {
+export let homeworksController = ng.controller('HomeworksController', ['$scope', '$rootScope', 'route', 'model', '$q', ($scope, $rootScope, route, model, $q) => {
     $scope.template = template;
     
 	$scope.display = {
@@ -12,7 +12,7 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
     $scope.lightboxes = {};
 
     $scope.notebook = {
-        current: new Notebook(),
+        current: new Notebook($q),
         list: NotebookCollection
     };
 

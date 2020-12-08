@@ -1,6 +1,5 @@
 import { ng, notify, template } from 'entcore';
 import { Notebook, NotebookCollection } from '../model';
-import { AxiosResponse } from 'axios';
 //Types
 interface FolderControllerScope {
 	select: { all: boolean }
@@ -37,7 +36,7 @@ interface FolderControllerScope {
 }
 type FolderType = "mine" | "shared" | "trash";
 //===Controller
-export let folderController = ng.controller('FolderController', ['$scope', 'model', '$location', ($scope: FolderControllerScope, model, $location) => {
+export let folderController = ng.controller('FolderController', ['$scope', 'model', '$location', '$q', ($scope: FolderControllerScope, model, $location, $q) => {
 	template.open('library/list', 'library/icons-list');
 	template.open('library/toaster', 'library/toaster');
 
@@ -133,7 +132,7 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 	};
 
 	$scope.newNotebook = () => {
-		$scope.notebook.current = new Notebook();
+		$scope.notebook.current = new Notebook($q);
 		$scope.notebook.list.notebooks.deselectAll();
 		$scope.select.all = false;
 		template.open('library/list', 'library/notebook-infos');
@@ -150,7 +149,7 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 			return Promise.reject(null);
 		}
 
-		const promise: Promise<AxiosResponse> = $scope.notebook.current.save();
+		const promise = $scope.notebook.current.save();
 		
 		return promise.then(function() { defaultView(); });
 	}

@@ -81,6 +81,10 @@
     "homeworks.recurrence.delete.lightbox.content": "Vous allez supprimer la récurrence de l'activité. Toutes les autres occurrences seront supprimées à l'exception de celle-ci.",
     "homeworks.recurrence.delete.lightbox.confirm": "Valider",
     "homeworks.recurrence.delete.lightbox.back.edit": "Revenir à l'édition",
+    "homeworks.recurrence.modify.lightbox.title": "Modification de la récurrence de votre activité",
+    "homeworks.recurrence.modify.lightbox.content": "Le changement de périodicité de ce devoir entraîne la perte des modifications éventuelles faites sur les instances à venir. Êtes vous sûr de vouloir modifier la périodicité ?",
+    "homeworks.recurrence.modify.lightbox.confirm": "Valider",
+    "homeworks.recurrence.modify.lightbox.back.edit": "Revenir à l'édition",
 
     "import.file": "Importer",
     "loading": "Chargement",
