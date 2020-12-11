@@ -22,8 +22,8 @@ interface DayControllerScope {
 	deleteEntry(entry: Entry): void;
 	selectedDayClass(dayNb: number): string
 	showModal(entry: Entry): boolean;
-	displayModal(show: boolean, entry: Entry): void;
-	initRepeat(entry: Entry): void;
+	displayModal(entry: Entry): void;
+	undisplayModal(entry: Entry): void;
 	saveRepeat(entry: Entry): void;
 	deleteRepeat(entry: Entry): void;
 	isFormValid(entry: Entry): boolean;
@@ -73,15 +73,20 @@ export const dayController = ng.controller('DayController', ['$scope','$q', ($sc
 	$scope.showModal = function(entry: Entry): boolean {
 		return !!entry._id && shownModal == entry._id;
 	}
-	$scope.displayModal = function(show: boolean, entry: Entry) {
-		if (show) {
-			$scope.initRepeat(entry);
+	let patternDays: DayOfWeek[];
+	$scope.displayModal = function(entry: Entry) {
+		if (shownModal) {
+			// Restoring days of currently opened modal
+			let oldEntry = $scope.notebook.day.entries.find(entry => entry._id == shownModal);
+			if (oldEntry && oldEntry.repeat) oldEntry.repeat.pattern.days = [...patternDays];
 		}
-		shownModal = show ? entry._id : undefined;
-	}
-	$scope.initRepeat = function(entry: Entry) {
+		let today: DayOfWeek = $scope.notebook.current.getDay(new Date($scope.notebook.day.date));
 		if (entry.repeatId) {
 			entry.repeat = $scope.notebook.current.repeats.find(repeat => repeat.id == entry.repeatId);
+			patternDays = [...entry.repeat.pattern.days];
+			if (entry.repeat.pattern.days.findIndex(day => day == today) === -1) {
+				entry.repeat.pattern.days.push(today);
+			}
 		} else {
 			entry.repeat = {
 				id: uuid(),
@@ -89,10 +94,16 @@ export const dayController = ng.controller('DayController', ['$scope','$q', ($sc
 				_endDate: undefined,
 				pattern: {
 					paceSize: 1,
-					days: [$scope.notebook.current.getDay(new Date($scope.notebook.day.date))]
+					days: [today]
 				}
 			}
+			patternDays = [today];
 		}
+		shownModal = entry._id;
+	}
+	$scope.undisplayModal = function(entry: Entry) {
+		shownModal = undefined;
+		entry.repeat.pattern.days = [...patternDays];
 	}
 	$scope.toggleDaySelection = function(homework: Entry, day: DayOfWeek) {
 		let index = homework.repeat.pattern.days.indexOf(day);
