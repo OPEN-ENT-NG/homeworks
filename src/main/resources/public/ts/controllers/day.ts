@@ -126,7 +126,7 @@ export const dayController = ng.controller('DayController', ['$scope','$q', ($sc
 		}
 		entry.repeatId = entry.repeat.id;
 		$scope.notebook.current.save(false).then(res => {
-			$scope.notebook.current.deleteRecurrence(entry, null).then(res => {
+			$scope.notebook.current.deleteRecurrence(entry, $scope.notebook.day.date).then(res => {
 				$scope.notebook.current.createRecurrence($scope.notebook.day, entry).then(res => {
 					notify.info('homeworks.notify.modified');
 					shownModal = undefined;
