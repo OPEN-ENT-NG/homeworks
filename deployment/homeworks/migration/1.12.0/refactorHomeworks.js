@@ -58,6 +58,7 @@ db.homeworks.find({}).forEach(function(document){
     if (documentAsJson.repeats && documentAsJson.repeats.length > 0) {
         totalNumberOfDocumentsWithRepeats++;
         documentAsJson.repeats.forEach(function(repeat){
+            if (!repeat.pattern.pace) return;
             var firstDate = firstRecurrenceDate(documentAsJson.data, repeat.id);
             if (firstDate != null) {
                 repeat.pattern.days.push(firstDate);
@@ -93,7 +94,10 @@ db.homeworks.find({}).forEach(function(document){
             delete repeat.pattern.pace;
             delete repeat.pattern.alldays;
         });
-        setObject["repeats"] = documentAsJson.repeats.filter(function(repeat){ return !repeat.toDelete; });
+        if (totalNumberOfRepeatsRemoved > 0 || totalNumberOfDayRepeats > 0 ||
+            totalNumberOfWeekRepeats > 0 || totalNumberOfMonthRepeats > 0) {
+                setObject["repeats"] = documentAsJson.repeats.filter(function(repeat){ return !repeat.toDelete; });
+            }
     }
 
     if (documentAsJson.data && documentAsJson.data.length > 0) {
