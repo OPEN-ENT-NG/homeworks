@@ -35,8 +35,8 @@
                             <input type="text" ng-click="setInputFocus(homework)" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder"
                                 style="cursor: text;" id="i-[[homework._id]]" input-guard/>
                             <div class="homeworksRecurrence">
-                                <i class="recurrent" tooltip="homeworks.recurrent.create" ng-click="displayModal(homework)" ng-if="!homework.repeatId"></i>
-                                <i class="recurrent active" tooltip="homeworks.recurrent.modify" ng-click="displayModal(homework)" ng-if="homework.repeatId"></i>
+                                <i class="recurrent" ng-class="{active: homework.repeatId}" tooltip="homeworks.recurrent.create" ng-click="displayModal(homework, $event)" ng-if="!isFocus(homework)"></i>
+                                <i class="recurrent" ng-class="{active: homework.repeatId}" ng-if="isFocus(homework)"></i>
                                 <div class="modal" id="modal" ng-if="showModal(homework)">
                                     <i class="close" ng-click="undisplayModal(homework)"></i>
                                     <h2 ng-if="!homework.repeatId"><i18n>homeworks.recurrent.create</i18n></h2>

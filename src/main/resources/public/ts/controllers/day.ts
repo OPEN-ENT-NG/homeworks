@@ -22,8 +22,8 @@ interface DayControllerScope {
 	deleteEntry(entry: Entry): void;
 	selectedDayClass(dayNb: number): string
 	showModal(entry: Entry): boolean;
-	displayModal(entry: Entry): void;
-	undisplayModal(entry: Entry): void;
+	displayModal(entry: Entry, event: Event): void;
+	undisplayModal(): void;
 	saveRepeat(entry: Entry): void;
 	deleteRepeat(entry: Entry): void;
 	isFormValid(entry: Entry): boolean;
@@ -46,7 +46,6 @@ interface DayControllerScope {
 	options: {label: string, value: number}[];
 	inputFocus: string;
 	$apply: any;
-	$root: any;
 }
 
 moment.updateLocale(moment.locale(), {
@@ -56,7 +55,7 @@ moment.updateLocale(moment.locale(), {
 });
 
 //===Controller
-export const dayController = ng.controller('DayController', ['$scope','$q', ($scope: DayControllerScope, $q) => {
+export const dayController = ng.controller('DayController', ['$scope', ($scope: DayControllerScope) => {
 	//===Public methods
 	$scope.formatTitle = dt => moment(dt).format('dddd LL');
 	$scope.newLineTitle = idiom.translate('homeworks.newLineTitle');
@@ -74,12 +73,9 @@ export const dayController = ng.controller('DayController', ['$scope','$q', ($sc
 		return !!entry._id && shownModal == entry._id;
 	}
 	let patternDays: DayOfWeek[];
-	$scope.displayModal = function(entry: Entry) {
-		if (shownModal) {
-			// Restoring days of currently opened modal
-			let oldEntry = $scope.notebook.day.entries.find(entry => entry._id == shownModal);
-			if (oldEntry && oldEntry.repeat) oldEntry.repeat.pattern.days = [...patternDays];
-		}
+	$scope.displayModal = function(entry: Entry, event: Event) {
+		console.log("displayModal");
+		$scope.undisplayModal();
 		let today: DayOfWeek = $scope.notebook.current.getDay(new Date($scope.notebook.day.date));
 		if (entry.repeatId) {
 			entry.repeat = $scope.notebook.current.repeats.find(repeat => repeat.id == entry.repeatId);
@@ -100,10 +96,15 @@ export const dayController = ng.controller('DayController', ['$scope','$q', ($sc
 			patternDays = [today];
 		}
 		shownModal = entry._id;
+		event.stopImmediatePropagation();
 	}
-	$scope.undisplayModal = function(entry: Entry) {
+	$scope.undisplayModal = function() {
+		console.log("undisplayModal");
+		if (shownModal) {
+			let entry = $scope.notebook.day.entries.find(entry => entry._id == shownModal);
+			if (entry && entry.repeat) entry.repeat.pattern.days = [...patternDays];
+		}
 		shownModal = undefined;
-		entry.repeat.pattern.days = [...patternDays];
 	}
 	$scope.toggleDaySelection = function(homework: Entry, day: DayOfWeek) {
 		let index = homework.repeat.pattern.days.indexOf(day);
@@ -377,4 +378,12 @@ export const dayController = ng.controller('DayController', ['$scope','$q', ($sc
 		todayPlusOneYear.setFullYear(todayPlusOneYear.getFullYear() + 1);
 		return checkDateisBefore(date, todayPlusOneYear);
 	}
+
+	$(document).on('click', (e) => {
+		if (shownModal && $(e.target).closest('#modal').length == 0) {
+			$scope.undisplayModal();
+			setTimeout(() => $scope.$apply());
+		}
+	});
+
 }]);

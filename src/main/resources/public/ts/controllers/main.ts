@@ -12,9 +12,11 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
     $scope.lightboxes = {};
 
     $scope.notebook = {
-        current: new Notebook($q),
+        current: new Notebook(),
         list: NotebookCollection
     };
+
+    Notebook._$q = $q;
 
     // Url of the homepage of this application (works only because we use hash routing)
     $scope.homeurl = window.location.origin + window.location.pathname;

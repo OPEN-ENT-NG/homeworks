@@ -22,14 +22,14 @@ export class Notebook implements Shareable, Selectable  {
     rights: Rights<Notebook>;
     data: Day[];
     modified: Object;
-    $q: any;
+    static _$q: any;
+    get $q(){ return Notebook._$q; }
 
-	constructor(_$q){
+	constructor(){
         this.rights = new Rights<Notebook>(this);
         this.data = [];
         this.repeats = []
         this.modified = {$date: null};
-        this.$q = _$q;
     }
 
     findDay(date: string){

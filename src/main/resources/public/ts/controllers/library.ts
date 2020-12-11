@@ -36,7 +36,7 @@ interface FolderControllerScope {
 }
 type FolderType = "mine" | "shared" | "trash";
 //===Controller
-export let folderController = ng.controller('FolderController', ['$scope', 'model', '$location', '$q', ($scope: FolderControllerScope, model, $location, $q) => {
+export let folderController = ng.controller('FolderController', ['$scope', 'model', '$location', ($scope: FolderControllerScope, model, $location) => {
 	template.open('library/list', 'library/icons-list');
 	template.open('library/toaster', 'library/toaster');
 
@@ -132,7 +132,7 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 	};
 
 	$scope.newNotebook = () => {
-		$scope.notebook.current = new Notebook($q);
+		$scope.notebook.current = new Notebook();
 		$scope.notebook.list.notebooks.deselectAll();
 		$scope.select.all = false;
 		template.open('library/list', 'library/notebook-infos');
