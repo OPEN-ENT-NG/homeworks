@@ -22,7 +22,7 @@ interface DayControllerScope {
 	deleteEntry(entry: Entry): void;
 	selectedDayClass(dayNb: number): string
 	showModal(entry: Entry): boolean;
-	displayModal(entry: Entry, event: Event): void;
+	displayModal(entry: Entry): void;
 	undisplayModal(): void;
 	saveRepeat(entry: Entry): void;
 	deleteRepeat(entry: Entry): void;
@@ -42,6 +42,7 @@ interface DayControllerScope {
 	removeRecurrences(homework: Entry): void;
 	toggleDaySelection(homework: Entry, day: DayOfWeek);
 	isStartingDay(day: DayOfWeek): boolean;
+	stop(event: Event): void;
 	daysOfTheWeek: DayOfWeek[];
 	options: {label: string, value: number}[];
 	inputFocus: string;
@@ -73,8 +74,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		return !!entry._id && shownModal == entry._id;
 	}
 	let patternDays: DayOfWeek[];
-	$scope.displayModal = function(entry: Entry, event: Event) {
-		console.log("displayModal");
+	$scope.displayModal = function(entry: Entry) {
 		$scope.undisplayModal();
 		let today: DayOfWeek = $scope.notebook.current.getDay(new Date($scope.notebook.day.date));
 		if (entry.repeatId) {
@@ -96,10 +96,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			patternDays = [today];
 		}
 		shownModal = entry._id;
-		event.stopImmediatePropagation();
 	}
 	$scope.undisplayModal = function() {
-		console.log("undisplayModal");
 		if (shownModal) {
 			let entry = $scope.notebook.day.entries.find(entry => entry._id == shownModal);
 			if (entry && entry.repeat) entry.repeat.pattern.days = [...patternDays];
@@ -346,6 +344,10 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		let frequency = idiom.translate(`homeworks.reccurent.consultation.week.${repeat.pattern.paceSize == 1 ? 'one' : 'multiple'}`);
 		frequency = frequency.replace('{{number}}', `${repeat.pattern.paceSize}`);
 		return translate.replace('{{frequency}}', frequency);
+	}
+
+	$scope.stop = function(event: Event) {
+		event.stopImmediatePropagation();
 	}
 
 	let lastDate: Date; // Little hack to prevent weird behavior
