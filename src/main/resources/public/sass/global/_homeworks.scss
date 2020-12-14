@@ -338,7 +338,6 @@ $panda-blue: #3889c1;
     }
   }
   .homeworksLine {
-    position: relative;
     .contextual-editor {
       min-height: 24px;
       border: 0;
@@ -400,7 +399,6 @@ $panda-blue: #3889c1;
     display: table-cell;
   }
   .close {
-    position: absolute;
     top: 5px;
     right: 5px;
     z-index: 100;
