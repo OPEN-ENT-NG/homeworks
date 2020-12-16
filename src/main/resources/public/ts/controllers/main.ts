@@ -1,12 +1,13 @@
 import { template, ng } from 'entcore';
-import { Notebook, NotebookCollection } from '../model';
+import { Notebook, NotebookCollection, Preference } from '../model';
 import { moment } from 'entcore';
 
 export let homeworksController = ng.controller('HomeworksController', ['$scope', '$rootScope', 'route', 'model', '$q', ($scope, $rootScope, route, model, $q) => {
     $scope.template = template;
     
 	$scope.display = {
-        pickedDay: moment()
+        pickedDay: moment(),
+        quickStart: false
     };
 
     $scope.lightboxes = {};
@@ -37,5 +38,25 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
 
 	$scope.longDate = function(dateStr){
 		return moment(dateStr).format('DD MMMM YYYY');
-	};
+    };
+
+    Preference.getPreference().then(pref => {
+        let prefAsJson = JSON.parse(pref.data.preference) || {};
+        $scope.display.quickStart = !prefAsJson.quickstart || prefAsJson.quickstart == "notviewed";
+        //$scope.$apply();
+    }).catch(handleError);
+
+    $scope.onQuickstartFinished = function () {
+        Preference.getPreference().then(pref => {
+            const previous = JSON.parse(pref.data.preference) || {};
+            const viewed = { quickstart: "viewed" };
+            const current = { ...previous, ...viewed };
+            Preference.setPreference(current).catch(handleError);
+        }).catch(handleError);
+    }
+
+    function handleError(err) {
+        console.warn("[Homeworks] Error: " + err);
+    }
+
 }]);

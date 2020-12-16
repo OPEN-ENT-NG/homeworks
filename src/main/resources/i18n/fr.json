@@ -138,6 +138,9 @@
     "homeworks.reccurent.consultation.month.one": "tous les mois",
     "homeworks.reccurent.consultation.month.multiple": "tous les {{number}} mois",
     "homeworks.recurrent.validate": "Valider",
-    "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour"
+    "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour",
+
+    "homeworks.help.title": "Mon cahier de texte évolue !",
+    "homeworks.help.1": "Désormais, la récurrence des activités est à définir à une fréquence par semaine ou toutes les deux semaines, en sélectionnant le ou les jours de la semaine souhaités.<br /><br />Attention, certains devoirs récurrents à venir ont pu être modifiés ou supprimés."
 
 }
