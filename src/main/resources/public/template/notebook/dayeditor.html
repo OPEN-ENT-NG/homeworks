@@ -68,7 +68,7 @@
                             </div>
                         </div>
                         <div class="homeworksContent">
-                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" ng-model-options="{ updateOn: 'customUpdateTrigger'}" input-guard></editor>
+                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" ng-model-options="{ updateOn: 'default customUpdateTrigger'}" input-guard></editor>
                             <!-- Buttons for desktop only appear when editor is focused -->
                             <button class="right-magnet only-desktop" ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true" style="margin-top: 10px;" ng-if="isFocus(homework) && homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
                             <button class="right-magnet only-desktop" reset-guard="saveModification(homework)" style="margin-top: 10px;" ng-if="isFocus(homework) && !homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
