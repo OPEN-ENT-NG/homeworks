@@ -261,11 +261,14 @@ $panda-blue: #3889c1;
       color: $grey;
       font-size: 14px;
       @include run-transition(all);
-      &:hover,
       &.active {
         @include run-transition(all);
         color: $orange;
       }
+    }
+    .recurrentHover:hover {
+      @include run-transition(all);
+        color: $orange;
     }
     .modal {
       width: 400px;
