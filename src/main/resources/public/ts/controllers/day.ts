@@ -200,6 +200,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 					break;
 			}
 			promise.then(res => {
+				$scope.inputFocus = undefined;
 				$scope.closeEditor(homework);
 				$scope.closeLightboxes(homework);
 				notify.info(notification);
