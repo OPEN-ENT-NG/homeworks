@@ -17,7 +17,7 @@
 			<div class="twelve cell" ng-include="template.containers.lightbox"></div>
 		</lightbox>
 
-		<help-box can-close="false" direction="right" data-title="homeworks.help.title"
+		<help-box ng-if="showHelpBox()" can-close="false" direction="right" data-title="homeworks.help.title"
 			display="[[display.quickStart]]" on-finished="onQuickstartFinished()"></help-box>
 
 	</body>

@@ -40,10 +40,13 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
 		return moment(dateStr).format('DD MMMM YYYY');
     };
 
+    $scope.showHelpBox = function(): boolean {
+        return model.me.workflow.homeworks.create || $scope.notebook.current.myRights.contrib || $scope.notebook.current.myRights.manager;
+    }
+
     Preference.getPreference().then(pref => {
         let prefAsJson = JSON.parse(pref.data.preference) || {};
         $scope.display.quickStart = !prefAsJson.quickstart || prefAsJson.quickstart == "notviewed";
-        //$scope.$apply();
     }).catch(handleError);
 
     $scope.onQuickstartFinished = function () {
