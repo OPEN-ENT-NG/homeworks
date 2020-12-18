@@ -127,7 +127,6 @@ $panda-blue: #3889c1;
     .weekday,
     .day {
       opacity: 0.5;
-      //TODO : prefix
       -webkit-transition: all 0.25s ease-in-out 0s;
       -o-transition: all 0.25s ease-in-out 0s;
       transition: all 0.25s ease-in-out 0s;
@@ -225,7 +224,7 @@ $panda-blue: #3889c1;
     }
     &.focus {
       div[contenteditable] {
-        padding-top: 15px;/*http://support.web-education.net/issues/23700#change-145724*/
+        padding-top: 50px;
       }
     }
     > popover {
@@ -271,7 +270,6 @@ $panda-blue: #3889c1;
         color: $orange;
     }
     .modal {
-      width: 400px;
       margin-top: -20px;
       h2 {
         margin: 0;
@@ -287,10 +285,6 @@ $panda-blue: #3889c1;
         border: 1px solid $neutral-grey;
         padding: 0 10px;
       }
-      input[type="number"] {
-        padding: 0 0 0 10px;
-        width: 50px;
-      }
       select {
         border: 1px solid $neutral-grey;
         padding: 4px 10px;
@@ -301,6 +295,46 @@ $panda-blue: #3889c1;
       }
       .homeworksRecurrence--options {
         margin: 25px 0 5px;
+      }
+      .homeworksRecurrence--day {
+        > span {
+          margin-right: 40px;
+        }
+        input {
+          appearance: none;
+          background-color: white;
+          border: 1px solid $neutral-grey;
+          border-radius: 5px;
+          width: 30px;
+          height: 30px;
+          margin-left: -35px;
+          position: relative;
+          top: 5px;
+          &:hover {
+            background-color: rgba($panda-blue, 0.2);
+            border-color: rgba($panda-blue, 0.2);
+          }
+          &:checked {
+            background-color: $panda-blue;
+            border-color: $panda-blue;
+            & ~ label {
+              color: white;
+            }
+          }
+          &:disabled {
+            opacity: .5;
+          }
+        }
+        label {
+          position: relative;
+          display: inline-block;
+          width: 30px;
+          height: 30px;
+          line-height: 30px;
+          text-align: center;
+          left: -35px;
+          top: -5px;
+        }
       }
       .homeworksRecurrence--date {
         margin: 5px 0;
@@ -360,7 +394,7 @@ $panda-blue: #3889c1;
     }
     &.focus {
       div[contenteditable] {
-        padding-top: 15px;/*http://support.web-education.net/issues/23700#change-145724*/
+        padding-top: 50px;
       }
     }
     > popover{
@@ -402,6 +436,7 @@ $panda-blue: #3889c1;
     display: table-cell;
   }
   .close {
+    position: relative;
     top: 5px;
     right: 5px;
     z-index: 100;
@@ -548,6 +583,11 @@ $panda-blue: #3889c1;
       opacity: 1;
     }
     .editor {
+      &.focus {
+        [contenteditable] {
+          padding-top: 60px;
+        }
+      } 
       .homeworksLine + .homeworksLine,
       .homeworksSubject {
         border: none;
@@ -558,10 +598,30 @@ $panda-blue: #3889c1;
     }
     .homeworksLine [contenteditable] {
       background-color: white;
-      padding-top: 60px!important;
     }
     editor.focus .close-focus {
       width: 50px;
+    }
+    .homeworksSubject {
+      border-bottom: none!important;
+    }
+    .homeworksLine {
+      .close {
+        top: 15px;
+        right: 0;
+        font-size: 30px;
+      }
+    }
+    .homeworksRecurrence .recurrent {
+      right: -98%;
+      font-size: 20px;
+      top: -27px;
+    }
+  }
+  .daily-view,
+  .editor {
+    .homeworksLine + .homeworksLine {
+      border-top: 1px solid $neutral-grey!important;
     }
   }
 }
@@ -588,13 +648,19 @@ $panda-blue: #3889c1;
         width: inherit;
       }
       .homeworksSubject {
-        width: 100%;
         display: block;
         border-left: none;
         border-bottom: 1px solid $shadow-lightest;
+        max-width: calc(100% - 60px);
+        width: auto;
       }
       .homeworksContent {
         display: block;
+      }
+    }
+    .homeworksLine {
+      .close {
+        right: 15px;
       }
     }
   }
