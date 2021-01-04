@@ -1,0 +1,45 @@
+.notebook {
+    #topbar {
+        h1 {
+            font-size: 26px;
+        }
+        i {
+            display: inline-block;
+        }
+        i.calendar::before {
+            color: $orange;
+        }
+        i.arrow-right::before {
+            content: "\e823";
+        }
+        i.arrow-left::before {
+            content: "\e87b";
+        }
+    }
+    #side {
+        .day {
+            font-family: "Roboto";
+            font-size: 20px;
+        }
+    }
+    .weekly-view {
+        .homeworksDate {
+            font-family: "Roboto";
+        }
+    }
+    .daily-view .close,
+    .editor .close {
+        color: $red;
+    }
+    .homeworksRecurrence {
+        .modal {
+            .homeworksRecurrence--day label {
+                left: -33px;
+                top: 5px;
+            }
+            button {
+                margin-bottom: 0!important;
+            }
+        }
+    }
+}
