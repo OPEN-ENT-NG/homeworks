@@ -6,6 +6,9 @@
         i {
             display: inline-block;
         }
+        i.add {
+            height: inherit!important;
+        }
         i.calendar::before {
             color: $orange;
         }
@@ -40,6 +43,21 @@
             button {
                 margin-bottom: 0!important;
             }
+        }
+    }
+}
+@media screen and (max-width: $tablette) {
+    .notebook {
+        .homeworksLine {
+            .close {
+                top: 5px;
+                &::before {
+                    font-size: 20px;
+                }
+            }
+        }
+        editor.focus .close-focus {
+            width: 60px;
         }
     }
 }
