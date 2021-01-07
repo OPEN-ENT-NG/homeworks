@@ -121,7 +121,7 @@
     "homeworks.recurrent.repeat.week.sa": "S",
     "homeworks.recurrent.repeat.on": "Le : ",
     "homeworks.recurrent.until": "Jusqu'au",
-    "homeworks.recurrent.occurence": "occurrence(s)",
+    "homeworks.recurrent.occurence": "occurrences",
     "homeworks.recurrent.activity.modify": "Modification du contenu de votre activité récurrente",
     "homeworks.recurrent.activity.modify.content": "Vous avez modifié le contenu ou le titre d'une activité récurrente, voulez-vous appliquer cette modification à :",
     "homeworks.recurrent.activity.modify.back.edit": "Revenir à l'édition",
