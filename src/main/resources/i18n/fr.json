@@ -82,7 +82,7 @@
     "homeworks.recurrence.delete.lightbox.confirm": "Valider",
     "homeworks.recurrence.delete.lightbox.back.edit": "Revenir à l'édition",
     "homeworks.recurrence.modify.lightbox.title": "Modification de la récurrence de votre activité",
-    "homeworks.recurrence.modify.lightbox.content": "Le changement de la récurrence de cette activité entraîne une mise à jour des activités à venir, y compris de leur description. Êtes vous sûr de vouloir modifier la récurrence de cette activité ?",
+    "homeworks.recurrence.modify.lightbox.content": "Le changement de la récurrence de cette activité entraîne une mise à jour du contenu des activités à venir et ne prendra pas en compte des éventuelles modifications faites antérieurement. Êtes-vous sûr de vouloir modifier la récurrence de cette activité ?",
     "homeworks.recurrence.modify.lightbox.confirm": "Valider",
     "homeworks.recurrence.modify.lightbox.back.edit": "Revenir à l'édition",
 
