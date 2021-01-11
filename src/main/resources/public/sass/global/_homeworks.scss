@@ -264,11 +264,15 @@ $panda-blue: #3889c1;
         @include run-transition(all);
         color: $orange;
       }
+      &.disabled {
+        color: #d2d3d4;
+      }
     }
     .recurrentHover:hover {
       @include run-transition(all);
-        color: $orange;
+      color: $orange;
     }
+
     .modal {
       margin-top: -20px;
       h2 {
