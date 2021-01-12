@@ -1,4 +1,4 @@
-import { template, ng } from 'entcore';
+import { template, ng, ui } from 'entcore';
 import { Notebook, NotebookCollection, Preference } from '../model';
 import { moment } from 'entcore';
 
@@ -44,9 +44,13 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
         return model.me.workflow.homeworks.create || $scope.notebook.current.myRights.contrib || $scope.notebook.current.myRights.manager;
     }
 
-    Preference.getPreference().then(pref => {
-        let prefAsJson = JSON.parse(pref.data.preference) || {};
-        $scope.display.quickStart = !prefAsJson.quickstart || prefAsJson.quickstart == "notviewed";
+    ui.getCurrentThemeConf().then(conf => {
+        if (conf.parent == 'panda') { // display helpBox only in 1D
+            Preference.getPreference().then(pref => {
+                let prefAsJson = JSON.parse(pref.data.preference) || {};
+                $scope.display.quickStart = !prefAsJson.quickstart || prefAsJson.quickstart == "notviewed";
+            }).catch(handleError);
+        }
     }).catch(handleError);
 
     $scope.onQuickstartFinished = function () {
