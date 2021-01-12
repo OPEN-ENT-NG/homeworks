@@ -1,7 +1,7 @@
 <article class="icons-view">
 	<header>&nbsp;</header>
 	<div class="icons-view">
-		<div ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true" class="element reduce-block-six" ng-class="{ selected: notebook.selected }">
+		<div ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true" class="element reduce-block-six" ng-class="{ selected: notebook.selected }" style="margin: 8px">
 			<div ng-click="redirect('/view-homeworks/' + notebook._id)" class="img container">
 				<div>
                     <img class="twelve" skin-src="/img/illustrations/homeworks.svg" ng-if="notebook.thumbnail === undefined || notebook.thumbnail.trim().length === 0"/>

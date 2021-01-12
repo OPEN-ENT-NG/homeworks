@@ -222,11 +222,6 @@ $panda-blue: #3889c1;
     editor{
       margin: 0;
     }
-    &.focus {
-      div[contenteditable] {
-        padding-top: 50px;
-      }
-    }
     > popover {
       display: none !important;
     }
@@ -398,11 +393,6 @@ $panda-blue: #3889c1;
     editor{
       &:first-child{
         margin-top: -2px;
-    }
-    &.focus {
-      div[contenteditable] {
-        padding-top: 50px;
-      }
     }
     > popover{
       display: none !important;
@@ -630,8 +620,16 @@ $panda-blue: #3889c1;
     .homeworksLine + .homeworksLine {
       border-top: 1px solid $neutral-grey!important;
     }
+    .homeworksLine {
+      editor.focus {
+        div[contenteditable] {
+          padding-top: 50px;
+        }
+      }
+    }
   }
 }
+
 @media screen and (max-width: $small-tablette) {
   .notebook {
     #book_wrapper {
