@@ -79,8 +79,8 @@
                             <button class="right-magnet cancel zero-desktop" ng-click="homework.lightboxes.showConfirmRestore = true" style="margin-top: 10px;"><i18n>homeworks.discard.modification</i18n></button>
                         </div>
                         <lightbox show="homework.lightboxes.showConfirmRemove" on-close="closeLightboxes(homework)">
-                            <h2><i18n>remove</i18n></h2>
-                            <p><i18n>homeworks.remove.confirm</i18n></p>
+                            <h2><i18n>remove</i18n></h2><br />
+                            <div><i18n>homeworks.remove.confirm</i18n></div><br />
                             <div class="row">
                                 <button class="right-magnet" ng-click="deleteEntry(homework); closeLightboxes(homework)">
                                     <i18n>remove</i18n>
@@ -91,11 +91,11 @@
                             </div>
                         </lightbox>
                         <lightbox show="homework.lightboxes.showRecurrenceChoice" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrent.activity.modify</i18n></h2>
-                            <p class="horizontal-spacing"><i18n>homeworks.recurrent.activity.modify.content</i18n></p>
-                            <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="one" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'one'"><i18n>homeworks.recurrent.activity.one</i18n></label></p>
-                            <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="future" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'future'"><i18n>homeworks.recurrent.activity.future</i18n></label></p>
-                            <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="all" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'all'"><i18n>homeworks.recurrent.activity.all</i18n></label></p>
+                            <h2><i18n>homeworks.recurrent.activity.modify</i18n></h2><br />
+                            <div class="horizontal-spacing"><i18n>homeworks.recurrent.activity.modify.content</i18n></div><br />
+                            <div class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="one" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'one'"><i18n>homeworks.recurrent.activity.one</i18n></label></div>
+                            <div class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="future" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'future'"><i18n>homeworks.recurrent.activity.future</i18n></label></div>
+                            <div class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="all" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'all'"><i18n>homeworks.recurrent.activity.all</i18n></label></div><br />
                             <div class="row">
                                 <button class="right-magnet" reset-guard="modifyRecurrences(homework)">
                                     <i18n>homeworks.validate</i18n>
@@ -106,11 +106,11 @@
                             </div>
                         </lightbox>
                         <lightbox show="homework.lightboxes.showRecurrenceRemoveChoice" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrent.activity.remove</i18n></h2>
-                            <p class="horizontal-spacing"><i18n>homeworks.recurrent.activity.remove.content</i18n></p>
-                            <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="one" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'one'"><i18n>homeworks.recurrent.activity.one</i18n></label></p>
-                            <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="future" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'future'"><i18n>homeworks.recurrent.activity.future</i18n></label></p>
-                            <p class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="all" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'all'"><i18n>homeworks.recurrent.activity.all</i18n></label></p>
+                            <h2><i18n>homeworks.recurrent.activity.remove</i18n></h2><br />
+                            <div class="horizontal-spacing"><i18n>homeworks.recurrent.activity.remove.content</i18n></div><br />
+                            <div class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="one" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'one'"><i18n>homeworks.recurrent.activity.one</i18n></label></div>
+                            <div class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="future" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'future'"><i18n>homeworks.recurrent.activity.future</i18n></label></div>
+                            <div class="horizontal-spacing-twice" style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="all" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'all'"><i18n>homeworks.recurrent.activity.all</i18n></label></div><br />
                             <div class="row">
                                 <button class="right-magnet" ng-click="removeRecurrences(homework); closeLightboxes(homework); closeEditor(homework)">
                                     <i18n>homeworks.validate</i18n>
@@ -121,8 +121,8 @@
                             </div>
                         </lightbox>
                         <lightbox show="homework.lightboxes.showConfirmRestore" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.restore.lightbox.title</i18n></h2>
-                            <p><i18n>homeworks.restore.lightbox.content</i18n></p>
+                            <h2><i18n>homeworks.restore.lightbox.title</i18n></h2><br />
+                            <div><i18n>homeworks.restore.lightbox.content</i18n></div><br />
                             <div class="row">
                                 <button class="right-magnet" reset-guard="restoreValue(homework)">
                                     <i18n>homeworks.restore.lightbox.confirm</i18n>
@@ -133,8 +133,8 @@
                             </div>
                         </lightbox>
                         <lightbox show="homework.lightboxes.showRecurrenceModify" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrence.modify.lightbox.title</i18n></h2>
-                            <p><i18n>homeworks.recurrence.modify.lightbox.content</i18n></p>
+                            <h2><i18n>homeworks.recurrence.modify.lightbox.title</i18n></h2><br />
+                            <div><i18n>homeworks.recurrence.modify.lightbox.content</i18n></div><br />
                             <div class="row">
                                 <button class="right-magnet" ng-click="stop($event); saveRepeat(homework); closeLightboxes(homework)">
                                     <i18n>homeworks.recurrence.modify.lightbox.confirm</i18n>
@@ -145,8 +145,8 @@
                             </div>
                         </lightbox>
                         <lightbox show="homework.lightboxes.showRecurrenceFullDelete" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrence.delete.lightbox.title</i18n></h2>
-                            <p><i18n>homeworks.recurrence.delete.lightbox.content</i18n></p>
+                            <h2><i18n>homeworks.recurrence.delete.lightbox.title</i18n></h2><br />
+                            <div><i18n>homeworks.recurrence.delete.lightbox.content</i18n></div><br />
                             <div class="row">
                                 <button class="right-magnet" ng-click="stop($event); deleteRepeat(homework); closeLightboxes(homework)">
                                     <i18n>homeworks.recurrence.delete.lightbox.confirm</i18n>
