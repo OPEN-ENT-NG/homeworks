@@ -1,5 +1,6 @@
-import { idiom, ng, notify, angular } from 'entcore';
+import { idiom, ng, notify, angular, trackingService } from 'entcore';
 import { moment } from 'entcore';
+import { EditTrackingEvent } from 'entcore/types/src/ts/tracking/trackingEvents';
 import { Notebook } from '../model';
 import { Day, Entry, Repeat, DayOfWeek } from '../model/homework';
 //===Type
@@ -43,6 +44,8 @@ interface DayControllerScope {
 	toggleDaySelection(homework: Entry, day: DayOfWeek);
 	isStartingDay(day: DayOfWeek): boolean;
 	stop(event: Event): void;
+	getTracker(entry: Entry):EditTrackingEvent;
+	discardModification(homework: Entry):void;
 	daysOfTheWeek: DayOfWeek[];
 	options: {label: string, value: number}[];
 	inputFocus: string;
@@ -70,6 +73,13 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		{ label: idiom.translate("homeworks.recurrent.repeat.week.two"), value: 2 }
 	];
 	let shownModal: string;
+	let trackers : {[key:string]:EditTrackingEvent}={}
+	$scope.getTracker = function(entry: Entry):EditTrackingEvent{
+		if(!trackers[entry._id]){
+			trackers[entry._id] = trackingService.trackEdition({resourceId:entry._id,resourceUri:`/homework/${$scope.notebook.current._id}/${entry._id}`})
+		}
+		return trackers[entry._id];
+	}
 	$scope.showModal = function(entry: Entry): boolean {
 		return !!entry._id && shownModal == entry._id;
 	}
@@ -305,18 +315,28 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		$scope.inputFocus = homework._id;
 	}
 
+	$scope.discardModification = function(homework: Entry){
+		homework.lightboxes.showConfirmRestore = true;
+		setTimeout(() => $scope.$apply());
+	}
+
 	$scope.isFocus = function(homework: Entry): boolean {
 		return $(`#e-${homework._id}`).hasClass("focus") || $scope.inputFocus == homework._id;
 	}
 
 	$scope.saveModification = function(homework: Entry): Promise<void> {
 		return new Promise<void>(function(resolve, reject) {
+			const tracker = $scope.getTracker(homework);
+			tracker.onStop();
 			$scope.notebook.current.saveEntry($scope.notebook.day, homework)
 				.then(res => {
 					notify.info('homeworks.save.modification.confirm');
 					$scope.closeEditor(homework);
 					$scope.inputFocus = undefined;
 					resolve();
+					tracker.onFinish(true);
+				}).catch(e=>{
+					tracker.onFinish(false);
 				});
 		});
 	}
@@ -332,6 +352,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			// won't update in time for the input-guard to detect it as not having changed
 			$(`#e-${homework._id}`).triggerHandler("customUpdateTrigger");
 			resolve();
+			$scope.getTracker(homework).onCancel();
 		});
 	}
 

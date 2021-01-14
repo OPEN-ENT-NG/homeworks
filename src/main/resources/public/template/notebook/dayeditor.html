@@ -33,7 +33,7 @@
                         </a>
                         <div class="homeworksSubject" scroll-entry="homework.isnew">
                             <input type="text" ng-click="setInputFocus(homework)" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder"
-                                style="cursor: text;" id="i-[[homework._id]]" input-guard/>
+                                style="cursor: text;" id="i-[[homework._id]]" input-guard track-input-event="getTracker(homework)"/>
                             <div class="homeworksRecurrence">
                                 <i class="recurrent" ng-class="{active: homework.repeatId, recurrentHover: !isFocus(homework), disabled: isFocus(homework)}" tooltip="[[homework.repeatId ? 'homeworks.recurrent.modify' : 'homeworks.recurrent.create']]"
                                     tooltip-check="[[!isFocus(homework)]]" ng-click="isFocus(homework) || stop($event) || displayModal(homework)" ng-style="isFocus(homework) && {'cursor': 'default' }"></i>
@@ -68,15 +68,15 @@
                             </div>
                         </div>
                         <div class="homeworksContent clearfix">
-                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" ng-model-options="{ updateOn: 'default customUpdateTrigger'}" input-guard></editor>
+                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" ng-model-options="{ updateOn: 'default customUpdateTrigger'}" input-guard track-input-event="getTracker(homework)"></editor>
                             <!-- Buttons for desktop only appear when editor is focused -->
                             <button class="right-magnet only-desktop" ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true" style="margin-top: 10px;" ng-if="isFocus(homework) && homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
                             <button class="right-magnet only-desktop" reset-guard="saveModification(homework)" style="margin-top: 10px;" ng-if="isFocus(homework) && !homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
-                            <button class="right-magnet cancel only-desktop" ng-click="homework.lightboxes.showConfirmRestore = true" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.discard.modification</i18n></button>
+                            <button class="right-magnet cancel only-desktop" ng-click="discardModification(homework)" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.discard.modification</i18n></button>
                             <!-- Buttons for mobiles and tablettes always appear -->
                             <button class="right-magnet zero-desktop" ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true" style="margin-top: 10px;" ng-if="homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
                             <button class="right-magnet zero-desktop" reset-guard="saveModification(homework)" style="margin-top: 10px;" ng-if="!homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
-                            <button class="right-magnet cancel zero-desktop" ng-click="homework.lightboxes.showConfirmRestore = true" style="margin-top: 10px;"><i18n>homeworks.discard.modification</i18n></button>
+                            <button class="right-magnet cancel zero-desktop" ng-click="discardModification(homework)" style="margin-top: 10px;"><i18n>homeworks.discard.modification</i18n></button>
                         </div>
                         <lightbox show="homework.lightboxes.showConfirmRemove" on-close="closeLightboxes(homework)">
                             <h2><i18n>remove</i18n></h2><br />
