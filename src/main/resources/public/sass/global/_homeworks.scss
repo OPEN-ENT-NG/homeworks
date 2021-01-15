@@ -260,7 +260,7 @@ $panda-blue: #3889c1;
         color: $orange;
       }
       &.disabled {
-        color: #d2d3d4;
+        color: $neutral-grey;
       }
     }
     .recurrentHover:hover {
