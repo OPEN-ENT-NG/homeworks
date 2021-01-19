@@ -61,7 +61,7 @@
                                         <span ng-if="homework.repeat._endDate" class="homeworksRecurrence--counter">([[computeRecurrence(homework)]] <i18n>homeworks.recurrent.occurence</i18n>)</span>
                                     </div>
                                     <div class="modal--buttons">
-                                        <button ng-click="homework.lightboxes.showRecurrenceFullDelete = true" ng-if="homework.repeatId"><i18n>remove</i18n></button>
+                                        <button class="cancel" ng-click="homework.lightboxes.showRecurrenceFullDelete = true" ng-if="homework.repeatId"><i18n>remove</i18n></button>
                                         <button ng-click="saveRepeatModification(homework)" ng-disabled="!isFormValid(homework)"><i18n>homeworks.recurrent.validate</i18n></button>
                                     </div>
                                 </div>

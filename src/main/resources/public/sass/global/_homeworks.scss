@@ -550,6 +550,10 @@ $panda-blue: #3889c1;
     }
   }
   .notebook {
+    #book_wrapper {
+      table-layout: inherit;
+      width: 100%;
+    }
     #book {
       width: 100%;
       background-image: none;
@@ -632,10 +636,6 @@ $panda-blue: #3889c1;
 
 @media screen and (max-width: $small-tablette) {
   .notebook {
-    #book_wrapper {
-      table-layout: inherit;
-      width: 100%;
-    }
     .weekly-view {
       .homeworksSubject {
         width: 100%;
