@@ -11,10 +11,10 @@
 
 	<body ng-controller="HomeworksController" class="homeworks" ignore-editor-mousedown>
 		<portal>
-			<div class="twelve cell" ng-include="template.containers.main"></div>
+			<container template="main" class="twelve cell"></container>
 		</portal>
 		<lightbox show="display.lightbox" on-close="display.lightbox = false">
-			<div class="twelve cell" ng-include="template.containers.lightbox"></div>
+			<container template="lightbox" class="twelve cell"></container>
 		</lightbox>
 
 		<help-box ng-if="showHelpBox()" can-close="false" direction="right" data-title="homeworks.help.title"
