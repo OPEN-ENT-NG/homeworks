@@ -130,7 +130,7 @@
     "homeworks.recurrent.activity.one": "Uniquement cette activité",
     "homeworks.recurrent.activity.future": "Cette activité et toutes les prochaines",
     "homeworks.recurrent.activity.all": "Cette activité et toutes les activités passées et futures",
-    "homeworks.reccurent.consultation": "Cette activité à lieu <strong>{{frequency}}</strong> <br />jusqu'au <strong>{{endDate}}</strong>",
+    "homeworks.reccurent.consultation": "Cette activité a lieu <strong>{{frequency}}</strong> <br />jusqu'au <strong>{{endDate}}</strong>",
     "homeworks.reccurent.consultation.day.one": "tous les jours",
     "homeworks.reccurent.consultation.day.multiple": "tous les {{number}} jours",
     "homeworks.reccurent.consultation.week.one": "toutes les semaines",
