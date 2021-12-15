@@ -1,0 +1,31 @@
+{
+    "name": "{{ homeworksVersion }}",
+    "config": {
+        "main": "fr.wseduc.homeworks.Homeworks",
+        "port": 8224,
+        {% if csrfToken %}"csrf-token": true,{% endif %}
+        "app-name": "Cahier de texte",
+        "app-address": "/homeworks",
+        "app-icon": "cahier-de-texte-large",
+        "app-displayName": "homeworks",
+        "app-type" : "END_USER",
+        "host": "https://{{ host }}",
+        "ssl": true,
+        {% if overrideTheme %} "override-theme": {{ override1d }}, {% endif %}
+        "integration-mode": "HTTP",
+        "app-registry.port": 8012,
+        "auto-redeploy": false,
+        "mode": "prod",
+        "entcore.port": 8009,
+        "publicConf": {
+            "xiti": {
+                "ID_SERVICE": {
+                    "default": 9
+                },
+                "LIBELLE_SERVICE": {
+                    "default": "CAHIER_TEXTES"
+                }
+            }
+        }
+    }
+}
