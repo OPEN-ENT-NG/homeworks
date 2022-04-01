@@ -6,8 +6,7 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
     $scope.template = template;
     
 	$scope.display = {
-        pickedDay: moment(),
-        quickStart: false
+        pickedDay: moment()
     };
 
     $scope.lightboxes = {};
@@ -39,31 +38,5 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
 	$scope.longDate = function(dateStr){
 		return moment(dateStr).format('DD MMMM YYYY');
     };
-
-    $scope.showHelpBox = function(): boolean {
-        return model.me.workflow.homeworks.create || $scope.notebook.current.myRights.contrib || $scope.notebook.current.myRights.manager;
-    }
-
-    ui.getCurrentThemeConf().then(conf => {
-        if (conf.parent == 'panda') { // display helpBox only in 1D
-            Preference.getPreference().then(pref => {
-                let prefAsJson = JSON.parse(pref.data.preference) || {};
-                $scope.display.quickStart = !prefAsJson.quickstart || prefAsJson.quickstart == "notviewed";
-            }).catch(handleError);
-        }
-    }).catch(handleError);
-
-    $scope.onQuickstartFinished = function () {
-        Preference.getPreference().then(pref => {
-            const previous = JSON.parse(pref.data.preference) || {};
-            const viewed = { quickstart: "viewed" };
-            const current = { ...previous, ...viewed };
-            Preference.setPreference(current).catch(handleError);
-        }).catch(handleError);
-    }
-
-    function handleError(err) {
-        console.warn("[Homeworks] Error: " + err);
-    }
 
 }]);

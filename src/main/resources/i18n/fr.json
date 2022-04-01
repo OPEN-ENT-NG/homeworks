@@ -139,9 +139,5 @@
     "homeworks.reccurent.consultation.month.one": "tous les mois",
     "homeworks.reccurent.consultation.month.multiple": "tous les {{number}} mois",
     "homeworks.recurrent.validate": "Valider",
-    "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour",
-
-    "homeworks.help.title": "Mon cahier de textes évolue !",
-    "homeworks.help.1": "Suite à vos retours, nous avons fait évoluer la sélection de la récurrence des activités. Vous pouvez désormais sélectionner les jours de la semaine sur lesquels appliquer une récurrence hebdomadaire ou bimensuelle.<br /><br />Les anciennes récurrences qui ne respectaient pas ce format ont bien été conservées et peuvent être modifiées."
-
+    "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour"
 }
