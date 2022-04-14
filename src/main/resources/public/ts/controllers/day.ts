@@ -145,13 +145,9 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			$scope.notebook.current.repeats.push(entry.repeat);
 		}
 		entry.repeatId = entry.repeat.id;
-		$scope.notebook.current.save(false).then(res => {
-			$scope.notebook.current.deleteRecurrence(entry, $scope.notebook.day.date).then(res => {
-				$scope.notebook.current.createRecurrence($scope.notebook.day, entry).then(res => {
-					notify.info('homeworks.notify.modified');
-					shownModal = undefined;
-				});
-			});
+		$scope.notebook.current.saveRepeatAndEntries(entry.repeat, $scope.notebook.day, entry).then(res => {
+			notify.info('homeworks.notify.modified');
+			shownModal = undefined;
 		});
 	}
 	$scope.deleteRepeat = function(entry: Entry) {
@@ -159,14 +155,10 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		if (index != -1) {
 			$scope.notebook.current.repeats.splice(index, 1);
 		}
-		$scope.notebook.current.deleteRecurrence(entry, null).then(res => {
+		$scope.notebook.current.removeRepeatAndEntries(entry.repeat, $scope.notebook.day, entry).then(res => {
+			entry.repeat = undefined;
 			entry.repeatId = undefined;
-			$scope.notebook.current.saveEntry($scope.notebook.day, entry).then(res => {
-				$scope.notebook.current.save().then(res => {
-					entry.repeat = undefined;
-					shownModal = undefined;
-				});
-			});
+			shownModal = undefined;
 		});
 	}
 	$scope.computeRecurrence = function(entry: Entry): number {

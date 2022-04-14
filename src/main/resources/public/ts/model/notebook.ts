@@ -237,6 +237,11 @@ export class Notebook implements Shareable, Selectable  {
     }
 
     createRecurrence(day: Day, entry: Entry) {
+        return this.saveRecurrencesEntries(this.computeCreateRecurrence(day, entry));
+    }
+
+    computeCreateRecurrence(day: Day, entry: Entry) {
+        let res = [];
         if (entry.repeatId) {
             let repeat = this.repeats.find(repeat => repeat.id == entry.repeatId);
             if (repeat) {
@@ -245,7 +250,6 @@ export class Notebook implements Shareable, Selectable  {
                 let addDay = function() {
                     itemdate.add(1, 'days');
                 }
-                let res = [];
                 res.push({ date: itemdate.format('YYYY-MM-DD'), title: entry.title,
                     value: entry.value, entryid: entry._id, repeatid: entry.repeatId,
                 });
@@ -287,14 +291,18 @@ export class Notebook implements Shareable, Selectable  {
                     }
                     addDay();
                 }
-                return this.saveRecurrencesEntries(res);
             }
         }
+        return res;
     }
 
     deleteRecurrence(originalEntry: Entry, onlyAfter: string, removeOriginal: boolean = false) {
+        return this.deleteRecurrencesEntries(this.computeDeleteRecurrence(originalEntry, onlyAfter, removeOriginal));
+    }
+
+    computeDeleteRecurrence(originalEntry: Entry, onlyAfter: string, removeOriginal: boolean = false) {
+        let res = [];
         if (originalEntry.repeatId) {
-            let res = [];
             let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
             this.data.forEach(day => {
                 let dateAsMoment = moment(day.date).startOf('day');
@@ -306,13 +314,17 @@ export class Notebook implements Shareable, Selectable  {
                     res.push({ date: day.date, entryid: entry._id, repeatid: entry.repeatId });
                 }
             });
-            return this.deleteRecurrencesEntries(res);
         }
+        return res;
     }
 
     modifyRecurrence(modifiedEntry: Entry, onlyAfter: string) {
+        return this.saveRecurrencesEntries(this.computeModifyRecurrence(modifiedEntry, onlyAfter));
+    }
+
+    computeModifyRecurrence(modifiedEntry: Entry, onlyAfter: string) {
+        let res = [];
         if (modifiedEntry.repeatId) {
-            let res = [];
             let onlyAfterAsMoment = onlyAfter ? moment(onlyAfter).startOf('day') : null;
             this.data.forEach(day => {
                 let dateAsMoment = moment(day.date).startOf('day');
@@ -326,8 +338,42 @@ export class Notebook implements Shareable, Selectable  {
                     });
                 }
             });
-            return this.saveRecurrencesEntries(res);
         }
+        return res;
+    }
+
+    saveRepeatAndEntries(repeat: Repeat, day: Day, entry: Entry) {
+        let deleteEntries = this.computeDeleteRecurrence(entry, day.date);
+        let newEntries = this.computeCreateRecurrence(day, entry);
+        let data = {
+            "repeat": formatRepeat(repeat),
+            "deleteEntries": deleteEntries,
+            "newEntries": newEntries
+        };
+        let deferred = this.$q.defer();
+        let promise = http.put("/homeworks/" + this._id + "/entries/repeat", cleanJSON(data));
+        promise.then(res => {
+            this.modified["$date"] = new Date();
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
+    }
+
+    removeRepeatAndEntries(repeat: Repeat, day: Day, entry: Entry) {
+        let deleteEntries = this.computeDeleteRecurrence(entry, day.date);
+        let data = {
+            "repeatid": repeat.id,
+            "entryid": entry._id,
+            "date": day.date,
+            "deleteEntries": deleteEntries,
+        };
+        let deferred = this.$q.defer();
+        let promise = http.put("/homeworks/" + this._id + "/entries/repeat/delete", cleanJSON(data));
+        promise.then(res => {
+            this.modified["$date"] = new Date();
+            deferred.resolve(true);
+        }).catch(errorHandler(deferred));
+        return deferred.promise ;
     }
 }
 

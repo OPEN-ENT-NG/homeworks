@@ -3,6 +3,7 @@ package fr.wseduc.homeworks.services;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.vertx.core.Future;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
@@ -218,5 +219,73 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 	}
 
+	@Override
+	public void updateRepeat(String id, JsonObject repeat, Handler<Either<String, JsonObject>> handler) {
+		final String repeatId = repeat.getString("id");
+		final QueryBuilder criteriaBuilder = new QueryBuilder();
+		criteriaBuilder.put("_id").is(id)
+				.put("repeats").elemMatch(QueryBuilder.start("id").is(repeatId).get());
+		mongo.findOne(collection, MongoQueryBuilder.build(criteriaBuilder),
+				MongoDbResult.validResultHandler(res -> {
+					if (res.isLeft()) {
+						handler.handle(res);
+						return;
+					}
+					final JsonObject jo;
+					if (res.right().getValue().size() > 0) {
+						// The repeat already exists, we must update it
+						jo = new JsonObject()
+								.put("update", collection)
+								.put("updates", new JsonArray()
+										.add(new JsonObject()
+												.put("q", new JsonObject().put("_id", id))
+												.put("u", new JsonObject()
+														.put("$set", new JsonObject()
+																.put("repeats.$[repeat]", repeat)))
+												.put("arrayFilters", new JsonArray()
+														.add(new JsonObject().put("repeat.id", repeatId)))));
+					} else {
+						// The repeat doesn't exist, we must add it
+						jo = new JsonObject()
+								.put("update", collection)
+								.put("updates", new JsonArray()
+										.add(new JsonObject()
+												.put("q", new JsonObject().put("_id", id))
+												.put("u", new JsonObject()
+														.put("$push", new JsonObject()
+																.put("repeats", repeat)))));
+					}
+					mongo.command(jo.encode(), MongoDbResult.validResultHandler(handler));
+				}));
+	}
+
+	@Override
+	public void deleteRepeat(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+
+		final String repeatid = data.getString("repeatid");
+		final String entryid = data.getString("entryid");
+		final String date = data.getString("date");
+
+		JsonObject jo = new JsonObject()
+				.put("update", collection)
+				.put("updates", new JsonArray()
+						.add(new JsonObject()
+								.put("q", new JsonObject().put("_id", id))
+								.put("u", new JsonObject()
+										.put("$pull", new JsonObject()
+												.put("repeats", new JsonObject()
+														.put("id", repeatid)))
+										.put("$set", new JsonObject()
+												.put("entriesModified", MongoDb.now())
+												.put("modified", MongoDb.now()))
+										.put("$unset", new JsonObject()
+												.put("data.$[day].entries.$[entry].repeatId", "")))
+								.put("arrayFilters", new JsonArray()
+										.add(new JsonObject().put("day.date", date))
+										.add(new JsonObject().put("entry._id", entryid)))));
+
+		mongo.command(jo.encode(), MongoDbResult.validResultHandler(handler));
+
+	}
 
 }

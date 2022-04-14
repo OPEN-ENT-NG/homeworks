@@ -22,6 +22,7 @@ import fr.wseduc.webutils.request.RequestUtils;
 
 import io.vertx.core.CompositeFuture;
 import io.vertx.core.Future;
+import io.vertx.core.Promise;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import org.entcore.common.events.EventHelper;
@@ -275,6 +276,143 @@ public class HomeworksController extends MongoDbControllerHelper {
 	/////////////////
 	//// ENTRIES ////
 	/////////////////
+
+	@Put("/:id/entries/repeat")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void createRepeat(final HttpServerRequest request) {
+		final String homeworkId = request.params().get("id");
+		UserUtils.getUserInfos(eb, request, user -> {
+				if(user == null){
+					badRequest(request);
+					return;
+				}
+				RequestUtils.bodyToJson(request, pathPrefix + "repeat", data -> {
+					homeworksService.getHomework(homeworkId, event -> {
+						if(event.isLeft()){
+							defaultResponseHandler(request).handle(event);
+							return;
+						}
+						final JsonObject homework = event.right().getValue();
+						final boolean doNotify = shouldNotify(homework);
+
+						final JsonObject repeat = data.getJsonObject("repeat");
+						homeworksService.updateRepeat(homeworkId, repeat, handler -> {
+							if (handler.isLeft()) {
+								renderError(request, new JsonObject().put("error", handler.left().getValue()));
+								return;
+							}
+							final JsonArray deleteEntries = data.getJsonArray("deleteEntries");
+							final Promise<Void> deletePromise = Promise.promise();
+							final Handler<Either<String, JsonObject>> deleteHandler = new Handler<Either<String, JsonObject>>() {
+								@Override
+								public void handle(Either<String, JsonObject> event) {
+									if (event.isLeft()) {
+										deletePromise.fail(event.left().getValue());
+									}
+									else if (!deleteEntries.isEmpty()) {
+										final JsonObject entry = (JsonObject)(deleteEntries.remove(0));
+										homeworksService.deleteEntry(homeworkId, entry, this);
+									} else {
+										deletePromise.complete();
+									}
+								}
+							};
+							deleteHandler.handle(new Either.Right<>(null));
+							deletePromise.future().onComplete(finalDeleteHandler -> {
+								if (finalDeleteHandler.failed()) {
+									renderError(request, new JsonObject().put("error", finalDeleteHandler.cause().getMessage()));
+									return;
+								}
+								final JsonArray newEntries = data.getJsonArray("newEntries");
+								final Promise<Void> updatePromise = Promise.promise();
+								final Handler<Either<String, JsonObject>> updateHandler = new Handler<Either<String, JsonObject>>() {
+									@Override
+									public void handle(Either<String, JsonObject> event) {
+										if (event.isLeft()) {
+											updatePromise.fail(event.left().getValue());
+										}
+										else if (!newEntries.isEmpty()) {
+											final JsonObject entry = (JsonObject)(newEntries.remove(0));
+											homeworksService.updateEntry(homeworkId, entry, this);
+										} else {
+											updatePromise.complete();
+										}
+									}
+								};
+								updateHandler.handle(new Either.Right<>(null));
+								updatePromise.future().onComplete(finalUpdateHandler -> {
+									if (finalUpdateHandler.failed()) {
+										renderError(request, new JsonObject().put("error", finalUpdateHandler.cause().getMessage()));
+										return;
+									}
+									if (doNotify) {
+										notifyHomeWorkModified(request, homework, user);
+									}
+									request.response().setStatusCode(200).end();
+								});
+							});
+						});
+					});
+				});
+		});
+	}
+
+
+	@Put("/:id/entries/repeat/delete")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void deleteRepeat(final HttpServerRequest request) {
+		final String homeworkId = request.params().get("id");
+		UserUtils.getUserInfos(eb, request, user -> {
+			if (user == null) {
+				badRequest(request);
+				return;
+			}
+			RequestUtils.bodyToJson(request, pathPrefix + "delete", data -> {
+				homeworksService.getHomework(homeworkId, event -> {
+					if (event.isLeft()) {
+						defaultResponseHandler(request).handle(event);
+						return;
+					}
+					final JsonObject homework = event.right().getValue();
+					final boolean doNotify = shouldNotify(homework);
+
+					final JsonArray deleteEntries = data.getJsonArray("deleteEntries");
+					final Promise<Void> deletePromise = Promise.promise();
+					final Handler<Either<String, JsonObject>> deleteHandler = new Handler<Either<String, JsonObject>>() {
+						@Override
+						public void handle(Either<String, JsonObject> event) {
+							if (event.isLeft()) {
+								deletePromise.fail(event.left().getValue());
+							}
+							else if (!deleteEntries.isEmpty()) {
+								final JsonObject entry = (JsonObject)(deleteEntries.remove(0));
+								homeworksService.deleteEntry(homeworkId, entry, this);
+							} else {
+								deletePromise.complete();
+							}
+						}
+					};
+					deleteHandler.handle(new Either.Right<>(null));
+					deletePromise.future().onComplete(finalDeleteHandler -> {
+						if (finalDeleteHandler.failed()) {
+							renderError(request, new JsonObject().put("error", finalDeleteHandler.cause().getMessage()));
+							return;
+						}
+						homeworksService.deleteRepeat(homeworkId, data, finalHandler -> {
+							if (finalHandler.isLeft()) {
+								renderError(request, new JsonObject().put("error", finalHandler.left().getValue()));
+								return;
+							}
+							if (doNotify) {
+								notifyHomeWorkModified(request, homework, user);
+							}
+							request.response().setStatusCode(200).end();
+						});
+					});
+				});
+			});
+		});
+	}
 
 	/**
 	 * Given a list of dates and entryIds, create the entries or replaces the current value at their respective date.
