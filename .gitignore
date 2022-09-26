@@ -26,3 +26,4 @@ rev-manifest.json
 .idea
 gradle/
 gradlew*
+package-lock.json
