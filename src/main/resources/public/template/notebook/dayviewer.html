@@ -1,46 +1,102 @@
 <section class="notebook" ng-controller="DayController">
-    <div id="header">
-        <h2>[[notebook.current.title]]</h2>
-        <em translate content="homeworks.infos"></em>
-    </div>
-    <div id="book_wrapper" class="daily-view">
-        <div id="book" ng-class="display.background">
-            <div id="topbar">
-                <div class="floatleft">
-                    <h1>[[formatTitle(display.pickedDay)]]</h1>
-                </div>
-                <div class="floatright">
-                    <a ng-click="backToWeek()"><i18n>homeworks.backToWeek</i18n></a>
-                </div>
-            </div>
-            <div id="content">
-                <div class="homeworksTable">
-                    <div class="emptyscreen" ng-if="isEmptyDay()">
-                        <img class="emptyscreen-image__mini" src="/homeworks/public/img/5illus-cahier-texte.svg">
-                        <p class="emptyscreen-footer">
-                            <i18n>homeworks.empty.day</i18n>
-                        </p>
-                    </div>
-                    <span id="redMargin"></span>
-                    <div class="homeworksLine" ng-repeat="entry in notebook.day.entries | orderBy:entryGetterFunc:false">
-                        <div class="homeworksSubject">
-                            [[entry.title]]
-                            <div class="homeworksRecurrence" ng-if="entry.repeatId">
-                                <i class="recurrent active" tooltip="[[getTooltip(entry)]]"></i>
-                            </div>
-                        </div>
-                        <div class="homeworksContent" bind-html="entry.value"></div>
-                    </div>
-                </div>
-            </div>
+  <div id="header">
+    <h2>[[notebook.current.title]]</h2>
+    <em translate content="homeworks.infos"></em>
+  </div>
+  <div id="book_wrapper" class="daily-view">
+    <div id="topSide">
+      <div
+        class="week weekday"
+        id="backgroundWeek"
+        ng-click="backToWeek()"
+      >
+        <div class="noRotated">
+          <a><i18n>homeworks.backToWeek</i18n></a>
         </div>
-        <div id="side">
-            <div class="day" id="monday" ng-click="viewDay(0)" ng-class="selectedDayClass(0)"><div class="rotated"><a>[[translateWeekDay(0)]]</a></div></div>
-            <div class="day" id="tuesday" ng-click="viewDay(1)" ng-class="selectedDayClass(1)"><div class="rotated"><a>[[translateWeekDay(1)]]</a></div></div>
-            <div class="day" id="wednesday" ng-click="viewDay(2)" ng-class="selectedDayClass(2)"><div class="rotated"><a>[[translateWeekDay(2)]]</a></div></div>
-            <div class="day" id="thursday" ng-click="viewDay(3)" ng-class="selectedDayClass(3)"><div class="rotated"><a>[[translateWeekDay(3)]]</a></div></div>
-            <div class="day" id="friday" ng-click="viewDay(4)" ng-class="selectedDayClass(4)"><div class="rotated"><a>[[translateWeekDay(4)]]</a></div></div>
-            <div class="day" id="saturday" ng-click="viewDay(5)" ng-class="selectedDayClass(5)"><div class="rotated"><a>[[translateWeekDay(5)]]</a></div></div>
-        </div>
+      </div>
     </div>
+    <div id="book" ng-class="display.background">
+      <div id="topbar">
+        <div class="floatleft">
+          <h1>[[formatTitle(display.pickedDay)]]</h1>
+        </div>
+      </div>
+      <div id="content">
+        <div class="homeworksTable">
+          <div class="emptyscreen" ng-if="isEmptyDay()">
+            <img
+              class="emptyscreen-image__mini"
+              src="/homeworks/public/img/5illus-cahier-texte.svg"
+            />
+            <p class="emptyscreen-footer">
+              <i18n>homeworks.empty.day</i18n>
+            </p>
+          </div>
+          <span id="redMargin"></span>
+          <div
+            class="homeworksLine"
+            ng-repeat="entry in notebook.day.entries | orderBy:entryGetterFunc:false"
+          >
+            <div class="homeworksSubject">
+              [[entry.title]]
+              <div class="homeworksRecurrence" ng-if="entry.repeatId">
+                <i class="recurrent active" tooltip="[[getTooltip(entry)]]"></i>
+              </div>
+            </div>
+            <div class="homeworksContent" bind-html="entry.value"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="side">
+      <div
+        class="day"
+        id="monday"
+        ng-click="viewDay(0)"
+        ng-class="selectedDayClass(0)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(0)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="tuesday"
+        ng-click="viewDay(1)"
+        ng-class="selectedDayClass(1)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(1)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="wednesday"
+        ng-click="viewDay(2)"
+        ng-class="selectedDayClass(2)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(2)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="thursday"
+        ng-click="viewDay(3)"
+        ng-class="selectedDayClass(3)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(3)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="friday"
+        ng-click="viewDay(4)"
+        ng-class="selectedDayClass(4)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(4)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="saturday"
+        ng-click="viewDay(5)"
+        ng-class="selectedDayClass(5)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(5)]]</a></div>
+      </div>
+    </div>
+  </div>
 </section>

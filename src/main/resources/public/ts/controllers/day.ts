@@ -253,6 +253,12 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 	}
 
+	$scope.backToWeek = () => {
+		$scope.display.background = $scope.backgroundDay(6);
+		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(6);
+		$scope.template.open('notebook/main', 'notebook/weekviewer');
+	};
+
 	$scope.viewDay = function (day_nb) {
 		$scope.display.background = $scope.backgroundDay(day_nb);
 		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
@@ -262,10 +268,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	$scope.selectedDayClass = function (dayNum: number) {
 		return $scope.display.pickedDay.weekday() == dayNum ? "active" : "";
 	}
-
-	$scope.backToWeek = () => {
-		$scope.template.open('notebook/main', 'notebook/weekviewer');
-	};
 
 	$scope.deleteEntry = function (entry) {
 		$scope.notebook.current.deleteEntry($scope.notebook.day, entry)

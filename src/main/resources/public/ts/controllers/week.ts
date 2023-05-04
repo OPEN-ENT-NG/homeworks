@@ -24,6 +24,7 @@ interface WeekControllerScope {
 	viewDay(dayNb: number): void;
 	nextWeek(): void
 	previousWeek(): void
+	selectedWeekClass(): string
 	isEmptyWeek(): boolean
 	shouldDisplayDate(index: number): boolean
 	filterHomeworks(item: any): boolean
@@ -144,6 +145,10 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 		} catch (e) {
 			return true;
 		}
+	}
+
+	$scope.selectedWeekClass = () => {
+		return $scope.display.pickedDay.weekday() == 6 ? "active" : "";
 	}
 
 	$scope.viewDay = function (day_nb) {

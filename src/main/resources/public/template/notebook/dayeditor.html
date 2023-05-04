@@ -1,172 +1,470 @@
 <section class="notebook" ng-controller="DayController">
-    <div id="header">
-        <h2>[[notebook.current.title]]</h2>
-        <em><i18n>homeworks.infos</i18n></em>
-    </div>
-    <div id="book_wrapper" class="editor">
-        <div id="book" ng-class="display.background">
-            <div id="topbar">
-                <div class="floatleft">
-                    <h1>[[formatTitle(display.pickedDay)]]</h1>
-                </div>
-                <div class="floatright">
-                  <a ng-click="backToWeek()"><i18n>homeworks.backToWeek</i18n></a>
-                  <button ng-click="createLine()">
-                      <i class="add"></i><i18n>create</i18n>
-                  </button>
-                </div>
-            </div>
-            <div id="content">
-                <div class="homeworksTable">
-                    <div class="emptyscreen" ng-if="isEmptyDay()">
-                        <img class="emptyscreen-image__mini" src="/homeworks/public/img/5illus-cahier-texte.svg">
-                        <p class="emptyscreen-footer">
-                            <i18n>homeworks.empty.day</i18n>
-                        </p>
-                    </div>
-                    <span id="redMargin"></span>
-                    <!-- Fix #19196 This span is needed to fix, until someone could find the real source of the probleme & fit it -->
-                    <span></span>
-                    <div class="homeworksLine" ng-repeat="homework in notebook.day.entries | orderBy:entryGetterFunc:false" guard-root>
-                        <a ng-click="showRemoveLightbox(homework)">
-                          <i class="close right-magnet"></i>
-                        </a>
-                        <div class="homeworksSubject" scroll-entry="homework.isnew">
-                            <input type="text" ng-click="setInputFocus(homework)" ng-model="homework.title" i18n-placeholder="homeworks.titlePlaceholder"
-                                style="cursor: text;" id="i-[[homework._id]]" input-guard track-input-event="getTracker(homework)"/>
-                            <div class="homeworksRecurrence">
-                                <i class="recurrent" ng-class="{active: homework.repeatId, recurrentHover: !isFocus(homework), disabled: isFocus(homework)}" tooltip="[[homework.repeatId ? 'homeworks.recurrent.modify' : 'homeworks.recurrent.create']]"
-                                    tooltip-check="[[!isFocus(homework)]]" ng-click="isFocus(homework) || stop($event) || displayModal(homework)" ng-style="isFocus(homework) && {'cursor': 'default' }"></i>
-                                <div class="modal" id="modal" ng-if="showModal(homework)">
-                                    <i class="close" ng-click="undisplayModal(homework)"></i>
-                                    <h2 ng-if="!homework.repeatId"><i18n>homeworks.recurrent.create</i18n></h2>
-                                    <h2 ng-if="homework.repeatId"><i18n>homeworks.recurrent.modify</i18n></h2>
-                                    <div class="homeworksRecurrence--options">
-                                        <div class="row">
-                                            <span><i18n>homeworks.recurrent.repeat.all</i18n></span>
-                                            <select ng-model="homework.repeat.pattern.paceSize" ng-options="option.value as option.label for option in options"></select>
-                                        </div>
-                                        <div class="row homeworksRecurrence--day">
-                                            <span><i18n>homeworks.recurrent.repeat.on</i18n></span>
-                                            <div ng-repeat="day in daysOfTheWeek" style="display: contents;">
-                                                <input type="checkbox" name="days" value="[[day]]" id="[[day]]" ng-disabled="isStartingDay(day)"
-                                                ng-checked="homework.repeat.pattern.days.indexOf(day) > -1" ng-click="toggleDaySelection(homework, day)">
-                                                <label for="[[day]]" translate content="homeworks.recurrent.repeat.week.[[day.toLowerCase()]]"></label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="homeworksRecurrence--date">
-                                        <span><i18n>homeworks.recurrent.until</i18n></span>
-                                        <date-picker class="four" ng-model="homework.repeat._endDate" ng-change="checkDateAndNotify(homework.repeat._endDate)"></date-picker>
-                                        <span ng-if="homework.repeat._endDate" class="homeworksRecurrence--counter">([[computeRecurrence(homework)]] <i18n>homeworks.recurrent.occurence</i18n>)</span>
-                                    </div>
-                                    <div class="modal--buttons">
-                                        <button class="cancel" ng-click="homework.lightboxes.showRecurrenceFullDelete = true" ng-if="homework.repeatId"><i18n>remove</i18n></button>
-                                        <button ng-click="saveRepeatModification(homework)" ng-disabled="!isFormValid(homework)"><i18n>homeworks.recurrent.validate</i18n></button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="homeworksContent clearfix">
-                            <editor inline ng-model="homework.value" id="e-[[homework._id]]" ng-model-options="{ updateOn: 'default customUpdateTrigger'}" input-guard track-input-event="getTracker(homework)"></editor>
-                            <!-- Buttons for desktop only appear when editor is focused -->
-                            <button class="right-magnet only-desktop" ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true" style="margin-top: 10px;" ng-if="isFocus(homework) && homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
-                            <button class="right-magnet only-desktop" reset-guard="saveModification(homework)" style="margin-top: 10px;" ng-if="isFocus(homework) && !homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
-                            <button class="right-magnet cancel only-desktop" ng-click="discardModification(homework)" style="margin-top: 10px;" ng-if="isFocus(homework)"><i18n>homeworks.discard.modification</i18n></button>
-                            <!-- Buttons for mobiles and tablettes always appear -->
-                            <button class="right-magnet zero-desktop" ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true" style="margin-top: 10px;" ng-if="homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
-                            <button class="right-magnet zero-desktop" reset-guard="saveModification(homework)" style="margin-top: 10px;" ng-if="!homework.repeatId"><i18n>homeworks.save.modification</i18n></button>
-                            <button class="right-magnet cancel zero-desktop" ng-click="discardModification(homework)" style="margin-top: 10px;"><i18n>homeworks.discard.modification</i18n></button>
-                        </div>
-                        <lightbox show="homework.lightboxes.showConfirmRemove" on-close="closeLightboxes(homework)">
-                            <h2><i18n>remove</i18n></h2><br />
-                            <div><i18n>homeworks.remove.confirm</i18n></div><br />
-                            <div class="row">
-                                <button class="right-magnet" ng-click="deleteEntry(homework); closeLightboxes(homework)">
-                                    <i18n>remove</i18n>
-                                </button>
-                                <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
-                                    <i18n>cancel</i18n>
-                                </button>
-                            </div>
-                        </lightbox>
-                        <lightbox show="homework.lightboxes.showRecurrenceChoice" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrent.activity.modify</i18n></h2><br />
-                            <div><i18n>homeworks.recurrent.activity.modify.content</i18n></div><br />
-                            <div style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="one" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'one'"><i18n>homeworks.recurrent.activity.one</i18n></label></div>
-                            <div style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="future" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'future'"><i18n>homeworks.recurrent.activity.future</i18n></label></div>
-                            <div style="cursor: pointer;"><input type="radio" name="recurrenceModify" value="all" ng-model="homework.lightboxes.recurrenceModify"><label ng-click="homework.lightboxes.recurrenceModify = 'all'"><i18n>homeworks.recurrent.activity.all</i18n></label></div><br />
-                            <div class="row">
-                                <button class="right-magnet" reset-guard="modifyRecurrences(homework)">
-                                    <i18n>homeworks.validate</i18n>
-                                </button>
-                                <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
-                                    <i18n>homeworks.recurrent.activity.modify.back.edit</i18n>
-                                </button>
-                            </div>
-                        </lightbox>
-                        <lightbox show="homework.lightboxes.showRecurrenceRemoveChoice" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrent.activity.remove</i18n></h2><br />
-                            <div><i18n>homeworks.recurrent.activity.remove.content</i18n></div><br />
-                            <div style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="one" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'one'"><i18n>homeworks.recurrent.activity.one</i18n></label></div>
-                            <div style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="future" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'future'"><i18n>homeworks.recurrent.activity.future</i18n></label></div>
-                            <div style="cursor: pointer;"><input type="radio" name="recurrenceRemove" value="all" ng-model="homework.lightboxes.recurrenceRemove"><label ng-click="homework.lightboxes.recurrenceRemove = 'all'"><i18n>homeworks.recurrent.activity.all</i18n></label></div><br />
-                            <div class="row">
-                                <button class="right-magnet" ng-click="removeRecurrences(homework); closeLightboxes(homework); closeEditor(homework)">
-                                    <i18n>homeworks.validate</i18n>
-                                </button>
-                                <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
-                                    <i18n>homeworks.cancel</i18n>
-                                </button>
-                            </div>
-                        </lightbox>
-                        <lightbox show="homework.lightboxes.showConfirmRestore" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.restore.lightbox.title</i18n></h2><br />
-                            <div><i18n>homeworks.restore.lightbox.content</i18n></div><br />
-                            <div class="row">
-                                <button class="right-magnet" reset-guard="restoreValue(homework)">
-                                    <i18n>homeworks.restore.lightbox.confirm</i18n>
-                                </button>
-                                <button type="button" class="right-magnet cancel" ng-click="closeLightboxes(homework)">
-                                    <i18n>homeworks.restore.lightbox.back.edit</i18n>
-                                </button>
-                            </div>
-                        </lightbox>
-                        <lightbox show="homework.lightboxes.showRecurrenceModify" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrence.modify.lightbox.title</i18n></h2><br />
-                            <div><i18n>homeworks.recurrence.modify.lightbox.content</i18n></div><br />
-                            <div class="row">
-                                <button class="right-magnet" ng-click="stop($event); saveRepeat(homework); closeLightboxes(homework)">
-                                    <i18n>homeworks.recurrence.modify.lightbox.confirm</i18n>
-                                </button>
-                                <button type="button" class="right-magnet cancel" ng-click="stop($event); closeLightboxes(homework)">
-                                    <i18n>homeworks.recurrence.modify.lightbox.back.edit</i18n>
-                                </button>
-                            </div>
-                        </lightbox>
-                        <lightbox show="homework.lightboxes.showRecurrenceFullDelete" on-close="closeLightboxes(homework)">
-                            <h2><i18n>homeworks.recurrence.delete.lightbox.title</i18n></h2><br />
-                            <div><i18n>homeworks.recurrence.delete.lightbox.content</i18n></div><br />
-                            <div class="row">
-                                <button class="right-magnet" ng-click="stop($event); deleteRepeat(homework); closeLightboxes(homework)">
-                                    <i18n>homeworks.recurrence.delete.lightbox.confirm</i18n>
-                                </button>
-                                <button type="button" class="right-magnet cancel" ng-click="stop($event); closeLightboxes(homework)">
-                                    <i18n>homeworks.recurrence.delete.lightbox.back.edit</i18n>
-                                </button>
-                            </div>
-                        </lightbox>
-                    </div>
-                </div>
-            </div>
+  <div id="header">
+    <h2>[[notebook.current.title]]</h2>
+    <em><i18n>homeworks.infos</i18n></em>
+  </div>
+  <div id="book_wrapper" class="editor">
+    <div id="topSide">
+      <div class="week weekday" id="backgroundWeek" ng-click="backToWeek()">
+        <div class="noRotated">
+          <a><i18n>homeworks.backToWeek</i18n></a>
         </div>
-        <div id="side">
-            <div class="day" id="monday" ng-click="viewDay(0)" ng-class="selectedDayClass(0)"><div class="rotated"><a>[[translateWeekDay(0)]]</a></div></div>
-            <div class="day" id="tuesday" ng-click="viewDay(1)" ng-class="selectedDayClass(1)"><div class="rotated"><a>[[translateWeekDay(1)]]</a></div></div>
-            <div class="day" id="wednesday" ng-click="viewDay(2)" ng-class="selectedDayClass(2)"><div class="rotated"><a>[[translateWeekDay(2)]]</a></div></div>
-            <div class="day" id="thursday" ng-click="viewDay(3)" ng-class="selectedDayClass(3)"><div class="rotated"><a>[[translateWeekDay(3)]]</a></div></div>
-            <div class="day" id="friday" ng-click="viewDay(4)" ng-class="selectedDayClass(4)"><div class="rotated"><a>[[translateWeekDay(4)]]</a></div></div>
-            <div class="day" id="saturday" ng-click="viewDay(5)" ng-class="selectedDayClass(5)"><div class="rotated"><a>[[translateWeekDay(5)]]</a></div></div>
-        </div>
+      </div>
     </div>
+    <div id="book" ng-class="display.background">
+      <div id="topbar">
+        <div class="floatleft">
+          <h1>[[formatTitle(display.pickedDay)]]</h1>
+        </div>
+        <div class="floatright">
+          <button ng-click="createLine()">
+            <i class="add"></i><i18n>create</i18n>
+          </button>
+        </div>
+      </div>
+      <div id="content">
+        <div class="homeworksTable">
+          <div class="emptyscreen" ng-if="isEmptyDay()">
+            <img
+              class="emptyscreen-image__mini"
+              src="/homeworks/public/img/5illus-cahier-texte.svg"
+            />
+            <p class="emptyscreen-footer">
+              <i18n>homeworks.empty.day</i18n>
+            </p>
+          </div>
+          <span id="redMargin"></span>
+          <!-- Fix #19196 This span is needed to fix, until someone could find the real source of the probleme & fit it -->
+          <span></span>
+          <div
+            class="homeworksLine"
+            ng-repeat="homework in notebook.day.entries | orderBy:entryGetterFunc:false"
+            guard-root
+          >
+            <a ng-click="showRemoveLightbox(homework)">
+              <i class="close right-magnet"></i>
+            </a>
+            <div class="homeworksSubject" scroll-entry="homework.isnew">
+              <div>
+                <input
+                  type="text"
+                  ng-click="setInputFocus(homework)"
+                  ng-model="homework.title"
+                  i18n-placeholder="homeworks.titlePlaceholder"
+                  style="cursor: text"
+                  id="i-[[homework._id]]"
+                  input-guard
+                  track-input-event="getTracker(homework)"
+                />
+                <div class="homeworksRecurrence">
+                  <i
+                    class="recurrent"
+                    ng-class="{active: homework.repeatId, recurrentHover: !isFocus(homework), disabled: isFocus(homework)}"
+                    tooltip="[[homework.repeatId ? 'homeworks.recurrent.modify' : 'homeworks.recurrent.create']]"
+                    tooltip-check="[[!isFocus(homework)]]"
+                    ng-click="isFocus(homework) || stop($event) || displayModal(homework)"
+                    ng-style="isFocus(homework) && {'cursor': 'default' }"
+                  ></i>
+                  <div class="modal" id="modal" ng-if="showModal(homework)">
+                    <i class="close" ng-click="undisplayModal(homework)"></i>
+                    <h2 ng-if="!homework.repeatId">
+                      <i18n>homeworks.recurrent.create</i18n>
+                    </h2>
+                    <h2 ng-if="homework.repeatId">
+                      <i18n>homeworks.recurrent.modify</i18n>
+                    </h2>
+                    <div class="homeworksRecurrence--options">
+                      <div class="row">
+                        <span><i18n>homeworks.recurrent.repeat.all</i18n></span>
+                        <select
+                          ng-model="homework.repeat.pattern.paceSize"
+                          ng-options="option.value as option.label for option in options"
+                        ></select>
+                      </div>
+                      <div class="row homeworksRecurrence--day">
+                        <span><i18n>homeworks.recurrent.repeat.on</i18n></span>
+                        <div
+                          ng-repeat="day in daysOfTheWeek"
+                          style="display: contents"
+                        >
+                          <input
+                            type="checkbox"
+                            name="days"
+                            value="[[day]]"
+                            id="[[day]]"
+                            ng-disabled="isStartingDay(day)"
+                            ng-checked="homework.repeat.pattern.days.indexOf(day) > -1"
+                            ng-click="toggleDaySelection(homework, day)"
+                          />
+                          <label
+                            for="[[day]]"
+                            translate
+                            content="homeworks.recurrent.repeat.week.[[day.toLowerCase()]]"
+                          ></label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="homeworksRecurrence--date">
+                      <span><i18n>homeworks.recurrent.until</i18n></span>
+                      <date-picker
+                        class="four"
+                        ng-model="homework.repeat._endDate"
+                        ng-change="checkDateAndNotify(homework.repeat._endDate)"
+                      ></date-picker>
+                      <span
+                        ng-if="homework.repeat._endDate"
+                        class="homeworksRecurrence--counter"
+                        >([[computeRecurrence(homework)]]
+                        <i18n>homeworks.recurrent.occurence</i18n>)</span
+                      >
+                    </div>
+                    <div class="modal--buttons">
+                      <button
+                        class="cancel"
+                        ng-click="homework.lightboxes.showRecurrenceFullDelete = true"
+                        ng-if="homework.repeatId"
+                      >
+                        <i18n>remove</i18n>
+                      </button>
+                      <button
+                        ng-click="saveRepeatModification(homework)"
+                        ng-disabled="!isFormValid(homework)"
+                      >
+                        <i18n>homeworks.recurrent.validate</i18n>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="homeworksContent clearfix">
+              <editor
+                inline
+                ng-model="homework.value"
+                id="e-[[homework._id]]"
+                ng-model-options="{ updateOn: 'default customUpdateTrigger'}"
+                input-guard
+                track-input-event="getTracker(homework)"
+              ></editor>
+              <!-- Buttons for desktop only appear when editor is focused -->
+              <button
+                class="right-magnet only-desktop"
+                ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true"
+                style="margin-top: 10px"
+                ng-if="isFocus(homework) && homework.repeatId"
+              >
+                <i18n>homeworks.save.modification</i18n>
+              </button>
+              <button
+                class="right-magnet only-desktop"
+                reset-guard="saveModification(homework)"
+                style="margin-top: 10px"
+                ng-if="isFocus(homework) && !homework.repeatId"
+              >
+                <i18n>homeworks.save.modification</i18n>
+              </button>
+              <button
+                class="right-magnet cancel only-desktop"
+                ng-click="discardModification(homework)"
+                style="margin-top: 10px"
+                ng-if="isFocus(homework)"
+              >
+                <i18n>homeworks.discard.modification</i18n>
+              </button>
+              <!-- Buttons for mobiles and tablettes always appear -->
+              <button
+                class="right-magnet zero-desktop"
+                ng-click="homework.lightboxes['recurrenceModify'] = 'one'; homework.lightboxes['showRecurrenceChoice'] = true"
+                style="margin-top: 10px"
+                ng-if="homework.repeatId"
+              >
+                <i18n>homeworks.save.modification</i18n>
+              </button>
+              <button
+                class="right-magnet zero-desktop"
+                reset-guard="saveModification(homework)"
+                style="margin-top: 10px"
+                ng-if="!homework.repeatId"
+              >
+                <i18n>homeworks.save.modification</i18n>
+              </button>
+              <button
+                class="right-magnet cancel zero-desktop"
+                ng-click="discardModification(homework)"
+                style="margin-top: 10px"
+              >
+                <i18n>homeworks.discard.modification</i18n>
+              </button>
+            </div>
+            <lightbox
+              show="homework.lightboxes.showConfirmRemove"
+              on-close="closeLightboxes(homework)"
+            >
+              <h2><i18n>remove</i18n></h2>
+              <br />
+              <div><i18n>homeworks.remove.confirm</i18n></div>
+              <br />
+              <div class="row">
+                <button
+                  class="right-magnet"
+                  ng-click="deleteEntry(homework); closeLightboxes(homework)"
+                >
+                  <i18n>remove</i18n>
+                </button>
+                <button
+                  type="button"
+                  class="right-magnet cancel"
+                  ng-click="closeLightboxes(homework)"
+                >
+                  <i18n>cancel</i18n>
+                </button>
+              </div>
+            </lightbox>
+            <lightbox
+              show="homework.lightboxes.showRecurrenceChoice"
+              on-close="closeLightboxes(homework)"
+            >
+              <h2><i18n>homeworks.recurrent.activity.modify</i18n></h2>
+              <br />
+              <div>
+                <i18n>homeworks.recurrent.activity.modify.content</i18n>
+              </div>
+              <br />
+              <div style="cursor: pointer">
+                <input
+                  type="radio"
+                  name="recurrenceModify"
+                  value="one"
+                  ng-model="homework.lightboxes.recurrenceModify"
+                /><label ng-click="homework.lightboxes.recurrenceModify = 'one'"
+                  ><i18n>homeworks.recurrent.activity.one</i18n></label
+                >
+              </div>
+              <div style="cursor: pointer">
+                <input
+                  type="radio"
+                  name="recurrenceModify"
+                  value="future"
+                  ng-model="homework.lightboxes.recurrenceModify"
+                /><label
+                  ng-click="homework.lightboxes.recurrenceModify = 'future'"
+                  ><i18n>homeworks.recurrent.activity.future</i18n></label
+                >
+              </div>
+              <div style="cursor: pointer">
+                <input
+                  type="radio"
+                  name="recurrenceModify"
+                  value="all"
+                  ng-model="homework.lightboxes.recurrenceModify"
+                /><label ng-click="homework.lightboxes.recurrenceModify = 'all'"
+                  ><i18n>homeworks.recurrent.activity.all</i18n></label
+                >
+              </div>
+              <br />
+              <div class="row">
+                <button
+                  class="right-magnet"
+                  reset-guard="modifyRecurrences(homework)"
+                >
+                  <i18n>homeworks.validate</i18n>
+                </button>
+                <button
+                  type="button"
+                  class="right-magnet cancel"
+                  ng-click="closeLightboxes(homework)"
+                >
+                  <i18n>homeworks.recurrent.activity.modify.back.edit</i18n>
+                </button>
+              </div>
+            </lightbox>
+            <lightbox
+              show="homework.lightboxes.showRecurrenceRemoveChoice"
+              on-close="closeLightboxes(homework)"
+            >
+              <h2><i18n>homeworks.recurrent.activity.remove</i18n></h2>
+              <br />
+              <div>
+                <i18n>homeworks.recurrent.activity.remove.content</i18n>
+              </div>
+              <br />
+              <div style="cursor: pointer">
+                <input
+                  type="radio"
+                  name="recurrenceRemove"
+                  value="one"
+                  ng-model="homework.lightboxes.recurrenceRemove"
+                /><label ng-click="homework.lightboxes.recurrenceRemove = 'one'"
+                  ><i18n>homeworks.recurrent.activity.one</i18n></label
+                >
+              </div>
+              <div style="cursor: pointer">
+                <input
+                  type="radio"
+                  name="recurrenceRemove"
+                  value="future"
+                  ng-model="homework.lightboxes.recurrenceRemove"
+                /><label
+                  ng-click="homework.lightboxes.recurrenceRemove = 'future'"
+                  ><i18n>homeworks.recurrent.activity.future</i18n></label
+                >
+              </div>
+              <div style="cursor: pointer">
+                <input
+                  type="radio"
+                  name="recurrenceRemove"
+                  value="all"
+                  ng-model="homework.lightboxes.recurrenceRemove"
+                /><label ng-click="homework.lightboxes.recurrenceRemove = 'all'"
+                  ><i18n>homeworks.recurrent.activity.all</i18n></label
+                >
+              </div>
+              <br />
+              <div class="row">
+                <button
+                  class="right-magnet"
+                  ng-click="removeRecurrences(homework); closeLightboxes(homework); closeEditor(homework)"
+                >
+                  <i18n>homeworks.validate</i18n>
+                </button>
+                <button
+                  type="button"
+                  class="right-magnet cancel"
+                  ng-click="closeLightboxes(homework)"
+                >
+                  <i18n>homeworks.cancel</i18n>
+                </button>
+              </div>
+            </lightbox>
+            <lightbox
+              show="homework.lightboxes.showConfirmRestore"
+              on-close="closeLightboxes(homework)"
+            >
+              <h2><i18n>homeworks.restore.lightbox.title</i18n></h2>
+              <br />
+              <div><i18n>homeworks.restore.lightbox.content</i18n></div>
+              <br />
+              <div class="row">
+                <button
+                  class="right-magnet"
+                  reset-guard="restoreValue(homework)"
+                >
+                  <i18n>homeworks.restore.lightbox.confirm</i18n>
+                </button>
+                <button
+                  type="button"
+                  class="right-magnet cancel"
+                  ng-click="closeLightboxes(homework)"
+                >
+                  <i18n>homeworks.restore.lightbox.back.edit</i18n>
+                </button>
+              </div>
+            </lightbox>
+            <lightbox
+              show="homework.lightboxes.showRecurrenceModify"
+              on-close="closeLightboxes(homework)"
+            >
+              <h2><i18n>homeworks.recurrence.modify.lightbox.title</i18n></h2>
+              <br />
+              <div>
+                <i18n>homeworks.recurrence.modify.lightbox.content</i18n>
+              </div>
+              <br />
+              <div class="row">
+                <button
+                  class="right-magnet"
+                  ng-click="stop($event); saveRepeat(homework); closeLightboxes(homework)"
+                >
+                  <i18n>homeworks.recurrence.modify.lightbox.confirm</i18n>
+                </button>
+                <button
+                  type="button"
+                  class="right-magnet cancel"
+                  ng-click="stop($event); closeLightboxes(homework)"
+                >
+                  <i18n>homeworks.recurrence.modify.lightbox.back.edit</i18n>
+                </button>
+              </div>
+            </lightbox>
+            <lightbox
+              show="homework.lightboxes.showRecurrenceFullDelete"
+              on-close="closeLightboxes(homework)"
+            >
+              <h2><i18n>homeworks.recurrence.delete.lightbox.title</i18n></h2>
+              <br />
+              <div>
+                <i18n>homeworks.recurrence.delete.lightbox.content</i18n>
+              </div>
+              <br />
+              <div class="row">
+                <button
+                  class="right-magnet"
+                  ng-click="stop($event); deleteRepeat(homework); closeLightboxes(homework)"
+                >
+                  <i18n>homeworks.recurrence.delete.lightbox.confirm</i18n>
+                </button>
+                <button
+                  type="button"
+                  class="right-magnet cancel"
+                  ng-click="stop($event); closeLightboxes(homework)"
+                >
+                  <i18n>homeworks.recurrence.delete.lightbox.back.edit</i18n>
+                </button>
+              </div>
+            </lightbox>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="side">
+      <div
+        class="day"
+        id="monday"
+        ng-click="viewDay(0)"
+        ng-class="selectedDayClass(0)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(0)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="tuesday"
+        ng-click="viewDay(1)"
+        ng-class="selectedDayClass(1)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(1)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="wednesday"
+        ng-click="viewDay(2)"
+        ng-class="selectedDayClass(2)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(2)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="thursday"
+        ng-click="viewDay(3)"
+        ng-class="selectedDayClass(3)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(3)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="friday"
+        ng-click="viewDay(4)"
+        ng-class="selectedDayClass(4)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(4)]]</a></div>
+      </div>
+      <div
+        class="day"
+        id="saturday"
+        ng-click="viewDay(5)"
+        ng-class="selectedDayClass(5)"
+      >
+        <div class="rotated"><a>[[translateWeekDay(5)]]</a></div>
+      </div>
+    </div>
+  </div>
 </section>
