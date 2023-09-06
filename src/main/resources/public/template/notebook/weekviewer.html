@@ -11,7 +11,7 @@
         ng-class="selectedWeekClass()"
       >
         <div class="noRotated">
-          <a><i18n>homeworks.backToWeek</i18n></a>
+          <a><i18n>homeworks.week</i18n></a>
         </div>
       </div>
     </div>
@@ -70,25 +70,28 @@
                     style="right: -145px"
                   ></i>
                 </div>
-                <div class="switchContainer">
-									<label class="switch">
-									  <input type="checkbox" />
-									  <span class="slider round"></span>
-									</label>
-									<span>Devoir fait</span>
-								  </div>
-                <div class="homeworkDoContainer">
-                  Marqué fait :
-                  <div class="homeworkBadge" ng-class="badgeColorAllStudents()" ng-click="showLightbox()">
-                    [[countHomeworkValid()]] / [[countObject(testArray)]]
+                <div class="homeworkDoContainer" ng-show="toggleFinishVisible()">
+                  <i18n>homeworks.label.done</i18n>
+                  <div class="homeworkBadge" ng-class="badgeColorAllStudents(homeworkBySubject.homeworks)">
+                    [[countHomeworkValid(homeworkBySubject.homeworks)]] / [[countObject(homeworkBySubject.homeworks)]]
                   </div>
                 </div>
               </div>
               <div class="homeworksContent">
-                <div
-                  bind-html="homework.value"
-                  ng-repeat="homework in homeworkBySubject.homeworks"
-                ></div>
+                <div ng-repeat="homework in homeworkBySubject.homeworks">
+                  <div class="d-none d-md-inline-flex gap-12">
+                    <!-- DISABLE IN WEEKLY VIEW
+                    <div class="switchContainer" ng-click="toggleFinish(homework)" ng-show="toggleFinishVisible()">
+                      <label class="switch">
+                        <input type="checkbox" ng-model="homework.finished"/>
+                        <span class="slider round"></span>
+                      </label>
+                      <span><i18n>homeworks.finished</i18n></span>
+                    </div>
+                    -->
+                    <div bind-html="homework.value"></div>
+                  </div>
+              </div>
               </div>
             </div>
             <lightbox

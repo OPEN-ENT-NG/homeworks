@@ -30,7 +30,9 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
         viewNotebook: (params) => {
             $scope.notebook.current._id  = params.id;
             $scope.notebook.current.get()
-                .then(res => template.open('main', 'notebook'))
+                .then(res => {
+                    template.open('main', 'notebook')
+                })
                 .catch(err => template.open('main', 'notfound'));
         }
 	});

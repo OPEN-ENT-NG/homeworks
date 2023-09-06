@@ -1,4 +1,4 @@
-import { idiom, ng, notify, angular, trackingService } from 'entcore';
+import { idiom, ng, notify, angular, trackingService, model } from 'entcore';
 import { moment } from 'entcore';
 import { EditTrackingEvent } from 'entcore/types/src/ts/tracking/trackingEvents';
 import { Notebook } from '../model';
@@ -30,6 +30,8 @@ interface DayControllerScope {
 	isFormValid(entry: Entry): boolean;
 	computeRecurrence(entry: Entry): number;
 	getTooltip(entry: Entry): string;
+	toggleFinishVisible():boolean
+	toggleFinish(entry: Entry): Promise<void>;
 	checkDateAndNotify(date: Date): void;
 	showRemoveLightbox(homework: Entry): void;
 	closeLightboxes(homework: Entry): void;
@@ -361,7 +363,36 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		frequency = frequency.replace('{{number}}', `${repeat.pattern.paceSize}`);
 		return translate.replace('{{frequency}}', frequency);
 	}
-
+	$scope.toggleFinishVisible=function(){
+		// only student can see it
+		const isStudent = model.me.profiles.indexOf('Student') > -1
+		if(!isStudent){
+			return false
+		}
+		// only student with readonly right can check
+		const myRights = $scope.notebook.current?.rights?.myRights
+		if(myRights?.contrib){
+			return false
+		}
+		return true
+	}
+	$scope.toggleFinish = async function(entry: Entry){
+		if(!$scope.toggleFinishVisible()){
+			return
+		}
+		const tracker = $scope.getTracker(entry);
+		try{
+			tracker.onStop();
+			const finished = !entry.finished
+			await $scope.notebook.current.updateEntryStatus(entry, finished)
+			entry.finished = finished
+			notify.info('homeworks.save.success');
+			$scope.closeEditor(entry); 
+			tracker.onFinish(true);
+		}catch(e){
+			tracker.onFinish(false);
+		}
+	}
 	$scope.stop = function(event: Event) {
 		event.stopImmediatePropagation();
 	}

@@ -1,4 +1,4 @@
-import { ng } from 'entcore';
+import { model, ng, notify } from 'entcore';
 import { moment } from 'entcore';
 import { Notebook } from '../model';
 import { Day, Entry } from '../model/homework';
@@ -11,31 +11,6 @@ type HomeWorkBySubjectArrayType = { subject: string, homeworks: Array<HomeWorkTy
 type HomeWorkByDateAndSubjectArrayType = { date: number, homeworks: Array<HomeWorkBySubjectArrayType> };
 
 let BOOLEAN_MODAL = false;
-const TEST_ELEVE_VALUE = [{
-	lastName: "Test1",
-	firstName: "Ouioui",
-	homeworkDo: true
-}, {
-	lastName: "Test2",
-	firstName: "NonNon",
-	homeworkDo: true
-}, {
-	lastName: "Test3",
-	firstName: "Ouioui",
-	homeworkDo: true
-}, {
-	lastName: "Test4",
-	firstName: "NonNon",
-	homeworkDo: true
-}, {
-	lastName: "Test5",
-	firstName: "NonNon",
-	homeworkDo: false
-}, {
-	lastName: "Test6",
-	firstName: "Ouioui",
-	homeworkDo: true
-}];
 
 interface WeekControllerScope {
 	notebook: {
@@ -48,14 +23,13 @@ interface WeekControllerScope {
 		pickedDayOfWeek?: any//moment object
 	}
 	template: any;
-	testArray: any;
 	ligthBox: boolean;
 	showLightbox(): void;
-	badgeColorAllStudents(): string;
+	badgeColorAllStudents(entries:Entry[]): string;
 	undisplayModal();
 	showModal(entry: Entry): boolean;
-	countHomeworkValid(): number;
-	countObject(array): number;
+	countHomeworkValid(entries:Entry[]): number;
+	countObject(entries:Entry[]): number;
 	homeworkDoClass(value: boolean): string;
 	homeworkDoIcon(value: boolean): string;
 	viewDay(dayNb: number): void;
@@ -65,6 +39,8 @@ interface WeekControllerScope {
 	isEmptyWeek(): boolean
 	shouldDisplayDate(index: number): boolean
 	filterHomeworks(item: any): boolean
+	toggleFinishVisible():boolean
+	toggleFinish(entry:Entry):Promise<void>
 	getFormattedFirstOfWeek(date: any): string
 	getFormattedLastOfWeek(date: any): string
 	shouldDisplaySubject(index: number, entries: Array<{ title: string }>): boolean
@@ -77,7 +53,6 @@ interface WeekControllerScope {
 export let weekController = ng.controller('WeekController', ['$scope', ($scope: WeekControllerScope) => {
 	let _cache: Array<HomeWorkByDateArrayType> = null;
 	let _cacheSorted: Array<HomeWorkByDateAndSubjectArrayType> = null;
-	$scope.testArray = TEST_ELEVE_VALUE;
 	//===Private methods
 	const resetCache = () => {
 		_cache = null;
@@ -153,7 +128,32 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 		//#25115 keep natural sort
 		return getFilteredHomeworksByDateAndSubject(false);
 	}
-
+	$scope.toggleFinishVisible=function(){
+		// only student can see it
+		const isStudent = model.me.profiles.indexOf('Student') > -1
+		if(!isStudent){
+			return false
+		}
+		// only student with readonly right can check
+		const myRights = $scope.notebook.current?.rights?.myRights
+		if(myRights?.contrib){
+			return false
+		}
+		return true
+	}
+	$scope.toggleFinish = async function(entry: Entry){
+		if(!$scope.toggleFinishVisible()){
+			return
+		}
+		try{
+			const finished = !entry.finished
+			await $scope.notebook.current.updateEntryStatus(entry, finished)
+			entry.finished = finished
+			notify.info('homeworks.save.success');
+		}catch(e){
+			console.error(e)
+		}
+	}
 	$scope.filterHomeworks = function (item) {
 		return item.entries.length > 0 &&
 			moment(item.date) >= moment($scope.display.pickedDayOfWeek).startOf('week') &&
@@ -196,18 +196,12 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 		console.log($scope.ligthBox);
 	}
 
-	$scope.countObject = function(array): number {
-		var result = 0;
-  		for(var prop in array) {
-    		if ($scope.testArray.hasOwnProperty(prop)) {
-      			result++;
-    		}
-  		}
-  		return result;
+	$scope.countObject = function(array:Entry[]): number {
+		return array.length
 	}
 
-	$scope.countHomeworkValid = function(): number {
-		var homeworkDo = $scope.testArray.filter((item => item.homeworkDo == true));
+	$scope.countHomeworkValid = function(entries:Entry[]): number {
+		var homeworkDo = entries.filter((item => item.finished == true));
 		return $scope.countObject(homeworkDo); 
 	}
 
@@ -219,9 +213,9 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 		return value ? "borderGreen" : "borderRed";
 	}
 
-	$scope.badgeColorAllStudents = function (): string {
-		var nbStudentHomeworkDo = $scope.countHomeworkValid();
-		var nbStudents = $scope.countObject($scope.testArray);
+	$scope.badgeColorAllStudents = function (entries:Entry[]): string {
+		var nbStudentHomeworkDo = $scope.countHomeworkValid(entries);
+		var nbStudents = $scope.countObject(entries);
 		return nbStudentHomeworkDo == nbStudents ? "borderGreen" : "borderRed";
 	}
 

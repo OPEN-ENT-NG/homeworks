@@ -2,8 +2,14 @@ package fr.wseduc.homeworks.services;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import fr.wseduc.homeworks.to.EntryStatus;
 import io.vertx.core.Future;
+import io.vertx.core.Promise;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
@@ -24,7 +30,8 @@ import fr.wseduc.webutils.Either;
  * Methods are self-explanatory. (CRUD)
  */
 public class HomeworksServiceMongoImpl extends MongoDbCrudService implements HomeworksService{
-
+	static final String HOMEWORK_ENTRIES_STATUS = "homeworks.entriesStatus";
+	static final Logger log = LoggerFactory.getLogger(HomeworksServiceMongoImpl.class);
 	private final String collection;
 	private final MongoDb mongo;
 
@@ -91,7 +98,15 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 
 	public void deleteHomework(String id, Handler<Either<String, JsonObject>> handler) {
-		super.delete(id, handler);
+		super.delete(id, e -> {
+			if(e.isRight()){
+				this.deleteEntryStatus(new EntryStatusFilter(id)).onComplete(event -> {
+					handler.handle(e);
+				});
+			}else {
+				handler.handle(e);
+			}
+		});
 	}
 
 	public void updateEntry(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
@@ -215,8 +230,104 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 								.put("arrayFilters", new JsonArray()
 										.add(new JsonObject().put("day.date", date)))));
 
-		mongo.command(jo.encode(), MongoDbResult.validResultHandler(handler));
+		mongo.command(jo.encode(), MongoDbResult.validResultHandler(e -> {
+			if(e.isRight()){
+				this.deleteEntryStatus(new EntryStatusFilter(id, entryid)).onComplete(event -> {
+					handler.handle(e);
+				});
+			}else {
+				handler.handle(e);
+			}
+		}));
 
+	}
+
+	@Override
+	public Future<List<EntryStatus>> getEntriesStatus(EntryStatusFilter filter, UserInfos user) {
+		final Promise<List<EntryStatus>> promise = Promise.promise();
+		final QueryBuilder query = QueryBuilder.start("homeworkId").is(filter.homeworkId).and("userId").is(user.getUserId());
+		if(filter.entryId.isPresent()){
+			query.and("entryId").is(filter.entryId.get());
+		}
+		if(filter.repeatId.isPresent()){
+			query.and("repeatId").is(filter.repeatId.get());
+		}
+		mongo.find(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(query), MongoDbResult.validResultsHandler(event -> {
+			if (event.isRight()) {
+				promise.complete(event.right().getValue().stream().map(object -> {
+					return ((JsonObject)object).mapTo(EntryStatus.class);
+				}).collect(Collectors.toList()));
+			} else {
+				log.error("[getEntryStatus]",event.left().getValue());
+				promise.fail(event.left().getValue());
+			}
+		}));
+		return promise.future();
+	}
+
+	@Override
+	public Future<JsonObject> updateEntryStatus(EntryId id, UserInfos user, boolean finished) {
+		final Promise<JsonObject> promise = Promise.promise();
+		getHomework(id.homeworkId, homeworkEvent -> {
+			if(homeworkEvent.isLeft()){
+				promise.fail("homework.notfound");
+				return;
+			}
+			final JsonArray datas = homeworkEvent.right().getValue().getJsonArray("data", new JsonArray());
+			Optional<String> repeatIdOpt = Optional.empty();
+			// search repeatId if exists
+			for(final Object data : datas){
+				if(data instanceof  JsonObject){
+					final JsonArray entries = ((JsonObject) data).getJsonArray("entries", new JsonArray());
+					for(Object entry : entries){
+						if(entry instanceof  JsonObject){
+							final String currentEntryId = ((JsonObject) entry).getString("_id");
+							final String currentRepeatId = ((JsonObject) entry).getString("repeatId");
+							if(id.entryId.equals(currentEntryId)){
+								repeatIdOpt = Optional.ofNullable(currentRepeatId);
+							}
+						}
+					}
+				}
+			}
+			final QueryBuilder query = QueryBuilder.start("homeworkId").is(id.homeworkId)
+					.and("entryId").is(id.entryId).and("userId").is(user.getUserId());
+			final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
+			modifier.set("finished", finished);
+			if(repeatIdOpt.isPresent()){
+				modifier.set("repeatId",repeatIdOpt.get());
+			}
+			mongo.update(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(query), modifier.build(), true, false, MongoDbResult.validResultHandler(event -> {
+				if (event.isRight()) {
+					promise.complete(event.right().getValue());
+				} else {
+					log.error("[updateEntryStatus]",event.left().getValue());
+					promise.fail(event.left().getValue());
+				}
+			}));
+		});
+		return promise.future();
+	}
+
+	@Override
+	public Future<Void> deleteEntryStatus(EntryStatusFilter filter) {
+		final Promise<Void> promise = Promise.promise();
+		final QueryBuilder query = QueryBuilder.start("homeworkId").is(filter.homeworkId);
+		if(filter.entryId.isPresent()){
+			query.and("entryId").is(filter.entryId.get());
+		}
+		if(filter.repeatId.isPresent()){
+			query.and("repeatId").is(filter.repeatId.get());
+		}
+		this.mongo.delete(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(query), MongoDbResult.validActionResultHandler(event->{
+			if (event.isRight()) {
+				promise.complete();
+			} else {
+				log.error("[deleteEntryStatus]",event.left().getValue());
+				promise.fail(event.left().getValue());
+			}
+		}));
+		return promise.future();
 	}
 
 	@Override
@@ -265,7 +376,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		final String repeatid = data.getString("repeatid");
 		final String entryid = data.getString("entryid");
 		final String date = data.getString("date");
-
+		// dont need to delete EntryStatus by repeat
 		JsonObject jo = new JsonObject()
 				.put("update", collection)
 				.put("updates", new JsonArray()

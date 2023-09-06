@@ -22,11 +22,12 @@ export class NotebookCollection {
         if (forceRefresh)
             this.provider.refresh();
         let data = await this.provider.data();
+        const all = await Promise.all(data.map(async d => {
+            await d.rights.fromBehaviours();
+            return d
+        }));
         this.all.splice(0, this.all.length);
-        data.forEach(d => {
-            d.rights.fromBehaviours();
-            this.all.push(d);
-        });
+        all.forEach(a=>this.all.push(a))
     }
 
     static async remove(){
