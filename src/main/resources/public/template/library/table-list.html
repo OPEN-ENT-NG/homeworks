@@ -18,7 +18,7 @@
     		</tr>
 		</thead>
 		<tbody>
-    		<tr ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true | orderBy:ordering" ng-class="{ checked: notebook.selected }">
+    		<tr ng-repeat="notebook in notebook.list.notebooks.all | filter:filterNotebooks:true | orderBy:ordering track by $index" ng-class="{ checked: notebook.selected }">
     			<td class="icon">
 					<resource-right name="manager" resource="notebook">
 						<input type="checkbox" ng-model="notebook.selected"/>
