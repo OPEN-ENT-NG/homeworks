@@ -376,12 +376,15 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 		return true
 	}
+	// avoid running twice
+	const pending : Record<string, boolean>= {}
 	$scope.toggleFinish = async function(entry: Entry){
-		if(!$scope.toggleFinishVisible()){
+		if(!$scope.toggleFinishVisible() || pending[entry._id]){
 			return
 		}
 		const tracker = $scope.getTracker(entry);
 		try{
+			pending[entry._id] = true
 			tracker.onStop();
 			const finished = !entry.finished
 			await $scope.notebook.current.updateEntryStatus(entry, finished)
@@ -391,6 +394,8 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 			tracker.onFinish(true);
 		}catch(e){
 			tracker.onFinish(false);
+		}finally{
+			pending[entry._id] = false
 		}
 	}
 	$scope.stop = function(event: Event) {
