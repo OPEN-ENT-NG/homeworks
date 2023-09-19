@@ -141,7 +141,8 @@
     "homeworks.reccurent.consultation.month.multiple": "tous les {{number}} mois",
     "homeworks.recurrent.validate": "Valider",
     "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour",
-    "homeworks.finished": "Devoir fait",
+    "homeworks.finished": "Fait",
     "homeworks.save.success": "Sauvegardé avec succès",
-    "homeworks.label.done": "Marqué fait :"
+    "homeworks.label.done": "Fait",
+    "homeworks.label.todo": "A faire"
 }
