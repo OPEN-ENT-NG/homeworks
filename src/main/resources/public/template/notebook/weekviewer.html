@@ -70,11 +70,9 @@
                     style="right: -145px"
                   ></i>
                 </div>
-                <div class="homeworkDoContainer" ng-show="toggleFinishVisible()">
-                  <i18n>homeworks.label.done</i18n>
-                  <div class="homeworkBadge" ng-class="badgeColorAllStudents(homeworkBySubject.homeworks)">
-                    [[countHomeworkValid(homeworkBySubject.homeworks)]] / [[countObject(homeworkBySubject.homeworks)]]
-                  </div>
+                <div class="homeworkDoContainer" ng-show="toggleFinishVisible()" ng-class="badgeColorDone(homeworkBySubject.homeworks)">
+                  <i18n ng-if="isHomeworkDone()">homeworks.label.done</i18n>
+                  <i18n ng-if="!isHomeworkDone()">homeworks.label.todo</i18n>
                 </div>
               </div>
               <div class="homeworksContent">

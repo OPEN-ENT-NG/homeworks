@@ -25,9 +25,11 @@ interface WeekControllerScope {
 	template: any;
 	ligthBox: boolean;
 	showLightbox(): void;
+	badgeColorDone(entries:Entry[]): string
 	badgeColorAllStudents(entries:Entry[]): string;
 	undisplayModal();
 	showModal(entry: Entry): boolean;
+	isHomeworkDone(entries:Entry[]): boolean;
 	countHomeworkValid(entries:Entry[]): number;
 	countObject(entries:Entry[]): number;
 	homeworkDoClass(value: boolean): string;
@@ -200,6 +202,11 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 		return array.length
 	}
 
+	$scope.isHomeworkDone = function(entries:Entry[]): boolean {
+		var homeworkDone = entries.filter((item => item.finished == true));
+		return homeworkDone.length === entries.length
+	}
+
 	$scope.countHomeworkValid = function(entries:Entry[]): number {
 		var homeworkDo = entries.filter((item => item.finished == true));
 		return $scope.countObject(homeworkDo); 
@@ -219,6 +226,12 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 		return nbStudentHomeworkDo == nbStudents ? "borderGreen" : "borderRed";
 	}
 
+	$scope.badgeColorDone = function (entries:Entry[]): string {
+		var nbStudentHomeworkDo = $scope.countHomeworkValid(entries);
+		var nbStudents = $scope.countObject(entries);
+		return nbStudentHomeworkDo == nbStudents ? "colorGreen" : "colorRed";
+	}
+	
 	$scope.viewDay = function (day_nb) {
 		$scope.display.pickedDay = moment($scope.display.pickedDayOfWeek).startOf('day').weekday(day_nb);
 
