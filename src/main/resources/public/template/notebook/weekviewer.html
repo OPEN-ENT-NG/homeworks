@@ -71,8 +71,8 @@
                   ></i>
                 </div>
                 <div class="homeworkDoContainer" ng-show="toggleFinishVisible()" ng-class="badgeColorDone(homeworkBySubject.homeworks)">
-                  <i18n ng-if="isHomeworkDone()">homeworks.label.done</i18n>
-                  <i18n ng-if="!isHomeworkDone()">homeworks.label.todo</i18n>
+                  <i18n ng-if="isHomeworkDone(homeworkBySubject.homeworks)">homeworks.label.done</i18n>
+                  <i18n ng-if="!isHomeworkDone(homeworkBySubject.homeworks)">homeworks.label.todo</i18n>
                 </div>
               </div>
               <div class="homeworksContent">
