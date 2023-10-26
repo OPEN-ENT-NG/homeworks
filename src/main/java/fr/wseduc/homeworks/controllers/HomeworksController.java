@@ -3,11 +3,10 @@ package fr.wseduc.homeworks.controllers;
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import fr.wseduc.homeworks.Homeworks;
 import fr.wseduc.homeworks.services.HomeworksService;
@@ -576,6 +575,57 @@ public class HomeworksController extends MongoDbControllerHelper {
 			}
 		});
 
+	}
+
+	@Get("/:id/entry/status")
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
+	public void getEntryStatus(final HttpServerRequest request) {
+		final String homeworkId = request.params().get("id");
+		final String entryid = request.params().get("entryid");
+		final String repeatid = request.params().get("repeatid");
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
+			// only students has status
+			if (!"Student".equals(user.getType())) {
+				renderJson(request, new JsonArray());
+				return;
+			}
+			final HomeworksService.EntryStatusFilter filter = new HomeworksService.EntryStatusFilter(homeworkId, entryid, repeatid);
+			this.homeworksService.getEntriesStatus(filter, user).onSuccess(e -> {
+				final List<JsonObject> jsons = e.stream().map(JsonObject::mapFrom).collect(Collectors.toList());
+				renderJson(request, new JsonArray(jsons));
+			}).onFailure(e->{
+				renderError(request, new JsonObject().put("error", e.getMessage()));
+			});
+		});
+	}
+	/**
+	 * Set an entry as finished for current user (if have read access on homeworks)
+	 * @param request Request containing the notebook id.
+	 */
+	@Put("/:id/entry/status")
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
+	public void updateEntryStatus(final HttpServerRequest request) {
+		final String homeworkId = request.params().get("id");
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
+			// only students can
+			if(!"Student".equals(user.getType())){
+				forbidden(request);
+				return;
+			}
+			RequestUtils.bodyToJson(request, pathPrefix + "entryStatus", data -> {
+				if(data==null){
+					badRequest(request);
+					return;
+				}
+				final String entryid = data.getString("entryid");
+				final boolean finished = data.getBoolean("finished", false);
+				this.homeworksService.updateEntryStatus(new HomeworksService.EntryId(homeworkId, entryid), user, finished).onSuccess(e -> {
+					renderJson(request, e);
+				}).onFailure(e->{
+					renderError(request, new JsonObject().put("error", e.getMessage()));
+				});
+			});
+		});
 	}
 
 	/**

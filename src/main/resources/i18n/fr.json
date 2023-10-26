@@ -24,7 +24,8 @@
     "group.school.Student": "Élèves de l'{0}.",
     "group.school.Teacher": "Enseignants de l'{0}.",
     "group.school.Guest": "Invités de l'{0}.",
-    "homeworks.backToWeek": "Afficher la vue semaine",
+    "homeworks.backToWeek": "Semaine",
+    "homeworks.week": "Semaine",
     "homeworks.contrib": "Contribuer",
     "homeworks.copy": "Copier dans mes cahiers",
     "homeworks.edit.properties": "Modifier les propriétés",
@@ -139,5 +140,9 @@
     "homeworks.reccurent.consultation.month.one": "tous les mois",
     "homeworks.reccurent.consultation.month.multiple": "tous les {{number}} mois",
     "homeworks.recurrent.validate": "Valider",
-    "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour"
+    "homeworks.recurrent.date.error": "Veuillez sélectionner une date ultérieure à la date du jour",
+    "homeworks.finished": "Fait",
+    "homeworks.save.success": "Sauvegardé avec succès",
+    "homeworks.label.done": "Fait",
+    "homeworks.label.todo": "A faire"
 }

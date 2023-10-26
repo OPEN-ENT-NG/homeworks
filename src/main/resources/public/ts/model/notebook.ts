@@ -110,12 +110,19 @@ export class Notebook implements Shareable, Selectable  {
         return deferred.promise ;
     }
 
+    async updateEntryStatus( entry: Entry, finished:boolean){
+        await http.put(`${API_PATH}/${this._id}/entry/status`, {
+            finished,
+            entryid: entry._id
+        });
+    }
+
     saveEntry(day: Day, entry: Entry) {
         let data = {
             date: day.date,
             title: entry.title,
             value: entry.value,
-            entryid: entry._id
+            entryid: entry._id,
         }
         if (entry.repeatId) data["repeatid"] = entry.repeatId;
         let deferred = this.$q.defer();
@@ -214,8 +221,10 @@ export class Notebook implements Shareable, Selectable  {
 	get() {
         let that = this;
         let deferred = this.$q.defer();
+        let promiseStatus = http.get(`${API_PATH}/${this._id}/entry/status`);
         let promise = http.get(API_PATH + "/get/" + this._id);
-        promise.then(response => {
+        promise.then(async response => {
+            const entries:Array<{entryId:string, finished:boolean}> = (await promiseStatus).data
             that.data = new Array<Day>(); // Clear old data so it doesn't carry over to new notebooks
             for (const prop in response.data) {
                 if (response.data.hasOwnProperty(prop)){
@@ -226,11 +235,12 @@ export class Notebook implements Shareable, Selectable  {
                 entry.originalValue = entry.value;
                 entry.originalTitle = entry.title;
                 entry.lightboxes = {}
+                entry.finished = entries.filter(e => e.entryId===entry._id)[0]?.finished
             }));
             that.repeats.forEach(repeat => {
                 repeat._endDate = new Date(repeat.endDate);
             });
-            that.rights.fromBehaviours();
+            await that.rights.fromBehaviours();
             deferred.resolve(true);
         });
         return deferred.promise ;
