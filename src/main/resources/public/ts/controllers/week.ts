@@ -133,10 +133,11 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 	$scope.toggleFinishVisible=function(){
 		// only student can see it
 		const isStudent = model.me.profiles.indexOf('Student') > -1
-		if(!isStudent){
+		const isRelative = model.me.profiles.indexOf('Relative') > -1
+		if(!isStudent && !isRelative){
 			return false
 		}
-		// only student with readonly right can check
+		// only readonly right can check
 		const myRights = $scope.notebook.current?.rights?.myRights
 		if(myRights?.contrib){
 			return false
