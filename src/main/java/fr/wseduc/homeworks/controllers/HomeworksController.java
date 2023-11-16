@@ -585,7 +585,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 		final String repeatid = request.params().get("repeatid");
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
 			// only students has status
-			if (!"Student".equals(user.getType())) {
+			if (!"Student".equals(user.getType()) && !"Relative".equals(user.getType())) {
 				renderJson(request, new JsonArray());
 				return;
 			}
@@ -608,7 +608,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 		final String homeworkId = request.params().get("id");
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
 			// only students can
-			if(!"Student".equals(user.getType())){
+			if(!"Student".equals(user.getType()) && !"Relative".equals(user.getType())){
 				forbidden(request);
 				return;
 			}
