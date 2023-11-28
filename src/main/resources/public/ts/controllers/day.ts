@@ -1,4 +1,4 @@
-import { idiom, ng, notify, angular, trackingService } from 'entcore';
+import { idiom, ng, notify, angular, trackingService, model } from 'entcore';
 import { moment } from 'entcore';
 import { EditTrackingEvent } from 'entcore/types/src/ts/tracking/trackingEvents';
 import { Notebook } from '../model';
@@ -30,6 +30,8 @@ interface DayControllerScope {
 	isFormValid(entry: Entry): boolean;
 	computeRecurrence(entry: Entry): number;
 	getTooltip(entry: Entry): string;
+	toggleFinishVisible():boolean
+	toggleFinish(entry: Entry): Promise<void>;
 	checkDateAndNotify(date: Date): void;
 	showRemoveLightbox(homework: Entry): void;
 	closeLightboxes(homework: Entry): void;
@@ -253,6 +255,12 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		}
 	}
 
+	$scope.backToWeek = () => {
+		$scope.display.background = $scope.backgroundDay(6);
+		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(6);
+		$scope.template.open('notebook/main', 'notebook/weekviewer');
+	};
+
 	$scope.viewDay = function (day_nb) {
 		$scope.display.background = $scope.backgroundDay(day_nb);
 		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
@@ -262,10 +270,6 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 	$scope.selectedDayClass = function (dayNum: number) {
 		return $scope.display.pickedDay.weekday() == dayNum ? "active" : "";
 	}
-
-	$scope.backToWeek = () => {
-		$scope.template.open('notebook/main', 'notebook/weekviewer');
-	};
 
 	$scope.deleteEntry = function (entry) {
 		$scope.notebook.current.deleteEntry($scope.notebook.day, entry)
@@ -359,7 +363,42 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 		frequency = frequency.replace('{{number}}', `${repeat.pattern.paceSize}`);
 		return translate.replace('{{frequency}}', frequency);
 	}
-
+	$scope.toggleFinishVisible=function(){
+		// only student or relative can see it
+		const isStudent = model.me.profiles.indexOf('Student') > -1
+		const isRelative = model.me.profiles.indexOf('Relative') > -1
+		if(!isStudent && !isRelative){
+			return false
+		}
+		// only readonly right can check
+		const myRights = $scope.notebook.current?.rights?.myRights
+		if(myRights?.contrib){
+			return false
+		}
+		return true
+	}
+	// avoid running twice
+	const pending : Record<string, boolean>= {}
+	$scope.toggleFinish = async function(entry: Entry){
+		if(!$scope.toggleFinishVisible() || pending[entry._id]){
+			return
+		}
+		const tracker = $scope.getTracker(entry);
+		try{
+			pending[entry._id] = true
+			tracker.onStop();
+			const finished = !entry.finished
+			await $scope.notebook.current.updateEntryStatus(entry, finished)
+			entry.finished = finished
+			notify.info('homeworks.save.success');
+			$scope.closeEditor(entry); 
+			tracker.onFinish(true);
+		}catch(e){
+			tracker.onFinish(false);
+		}finally{
+			pending[entry._id] = false
+		}
+	}
 	$scope.stop = function(event: Event) {
 		event.stopImmediatePropagation();
 	}

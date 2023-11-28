@@ -1,57 +1,160 @@
 <section class="notebook" ng-controller="WeekController">
-	<div id="header">
-		<h2>[[notebook.current.title]]</h2>
-		<em><i18n>homeworks.infos</i18n></em>
-	</div>
-	<div id="book_wrapper" class="weekly-view">
-		<div id="book" style="background-color: #3889c1;">
-			<div id="topbar">
-				<div class="floatleft">
-					<h1><i18n>homeworks.weekTitle</i18n></h1>
-				</div>
-				<div class="floatright">
-					<a ng-click="previousWeek()">
-						<i class="arrow-left" tooltip="homeworks.tooltip.previousWeek"></i>
-					</a>
-					<date-picker-icon ng-model="display.pickedDayOfWeek" ng-change="onPickedDayChanges()" tooltip="homeworks.tooltip.calendar"></date-picker-icon>
-					<a ng-click="nextWeek()">
-						<i class="arrow-right" tooltip="homeworks.tooltip.nextWeek"></i>
-					</a>
-				</div>
-			</div>
-			<div id="content">
-				<div class="homeworksTable">
-					<div class="emptyscreen" ng-if="isEmptyWeek()">
-							<img class="emptyscreen-image" src="/homeworks/public/img/5illus-fil-nouveautes.svg">
-							<p class="emptyscreen-footer">
-								<i18n>homeworks.empty.week</i18n>
-							</p>
-						</div>
-					<div class="homeworksLine" ng-class="classForDate(homeworksByDate)" ng-repeat="homeworksByDate in getHomeworksByWeek()">
-						<div class="homeworksDate">[[formatLongDate(homeworksByDate.date)]]</div>
-						<div class="homeworksItem" ng-repeat="homeworkBySubject in homeworksByDate.homeworks">
-							<div class="homeworksSubject">
-								[[homeworkBySubject.subject]]
-								<!-- TODO :  CAS SPÉCIAL WEEK - Afficher ce div uniquement quand une activité est récurrente -->
-								<div class="homeworksRecurrence" ng-if="homeworkBySubject.repeatId">
-									<i class="recurrent active" tooltip="[[getTooltip(homeworkBySubject)]]" style="right: -145px"></i>
-								</div>
-							</div>
-							<div class="homeworksContent">
-								<div bind-html="homework.value" ng-repeat="homework in homeworkBySubject.homeworks"></div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div id="side">
-			<div class="day weekday" id="monday" ng-click="viewDay(0)"><div class="rotated"><a>[[translateWeekDay(0)]]</a></div></div>
-			<div class="day weekday" id="tuesday" ng-click="viewDay(1)"><div class="rotated"><a>[[translateWeekDay(1)]]</a></div></div>
-			<div class="day weekday" id="wednesday" ng-click="viewDay(2)"><div class="rotated"><a>[[translateWeekDay(2)]]</a></div></div>
-			<div class="day weekday" id="thursday" ng-click="viewDay(3)"><div class="rotated"><a>[[translateWeekDay(3)]]</a></div></div>
-			<div class="day weekday" id="friday" ng-click="viewDay(4)"><div class="rotated"><a>[[translateWeekDay(4)]]</a></div></div>
-			<div class="day weekday" id="saturday" ng-click="viewDay(5)"><div class="rotated"><a>[[translateWeekDay(5)]]</a></div></div>
-		</div>
-	</div>
+  <div id="header">
+    <h2>[[notebook.current.title]]</h2>
+    <em><i18n>homeworks.infos</i18n></em>
+  </div>
+  <div id="book_wrapper" class="weekly-view">
+    <div id="topSide">
+      <div
+        class="week active"
+        id="backgroundWeek"
+        ng-class="selectedWeekClass()"
+      >
+        <div class="noRotated">
+          <a><i18n>homeworks.week</i18n></a>
+        </div>
+      </div>
+    </div>
+    <div id="book" style="background-color: #3889c1">
+      <div id="topbar">
+        <div class="floatleft">
+          <h1><i18n>homeworks.weekTitle</i18n></h1>
+        </div>
+        <div class="floatright">
+          <a ng-click="previousWeek()">
+            <i class="arrow-left" tooltip="homeworks.tooltip.previousWeek"></i>
+          </a>
+          <date-picker-icon
+            ng-model="display.pickedDayOfWeek"
+            ng-change="onPickedDayChanges()"
+            tooltip="homeworks.tooltip.calendar"
+          ></date-picker-icon>
+          <a ng-click="nextWeek()">
+            <i class="arrow-right" tooltip="homeworks.tooltip.nextWeek"></i>
+          </a>
+        </div>
+      </div>
+      <div id="content">
+        <div class="homeworksTable">
+          <div class="emptyscreen" ng-if="isEmptyWeek()">
+            <img
+              class="emptyscreen-image"
+              src="/homeworks/public/img/5illus-fil-nouveautes.svg"
+            />
+            <p class="emptyscreen-footer">
+              <i18n>homeworks.empty.week</i18n>
+            </p>
+          </div>
+          <div
+            class="homeworksLine"
+            ng-class="classForDate(homeworksByDate)"
+            ng-repeat="homeworksByDate in getHomeworksByWeek()"
+          >
+            <div class="homeworksDate">
+              [[formatLongDate(homeworksByDate.date)]]
+            </div>
+            <div
+              class="homeworksItem"
+              ng-repeat="homeworkBySubject in homeworksByDate.homeworks"
+            >
+              <div class="homeworksSubject">
+                [[homeworkBySubject.subject]]
+                <!-- TODO :  CAS SPÉCIAL WEEK - Afficher ce div uniquement quand une activité est récurrente -->
+                <div
+                  class="homeworksRecurrence"
+                  ng-if="homeworkBySubject.repeatId"
+                >
+                  <i
+                    class="recurrent active"
+                    tooltip="[[getTooltip(homeworkBySubject)]]"
+                    style="right: -145px"
+                  ></i>
+                </div>
+                <div class="homeworkDoContainer" ng-show="toggleFinishVisible()" ng-class="badgeColorDone(homeworkBySubject.homeworks)">
+                  <i18n ng-if="isHomeworkDone(homeworkBySubject.homeworks)">homeworks.label.done</i18n>
+                  <i18n ng-if="!isHomeworkDone(homeworkBySubject.homeworks)">homeworks.label.todo</i18n>
+                </div>
+              </div>
+              <div class="homeworksContent">
+                <div ng-repeat="homework in homeworkBySubject.homeworks">
+                  <div class="d-md-inline-flex gap-12">
+                    <!-- DISABLE IN WEEKLY VIEW
+                    <div class="switchContainer" ng-click="toggleFinish(homework)" ng-show="toggleFinishVisible()">
+                      <label class="switch">
+                        <input type="checkbox" ng-model="homework.finished"/>
+                        <span class="slider round"></span>
+                      </label>
+                      <span><i18n>homeworks.finished</i18n></span>
+                    </div>
+                    -->
+                    <div bind-html="homework.value"></div>
+                  </div>
+              </div>
+              </div>
+            </div>
+            <lightbox
+            class="homeworkModal"
+              show="ligthBox"
+              on-close="showLightbox()"
+            >
+            <h2>
+              <i18n
+                >Liste des devoirs faits
+                </i18n>
+            </h2>
+            <div class="homeworkDoTable">
+              <table style="width: 100%">
+                <thead>
+                  <tr>
+                    <th colspan="1">Nom</th>
+                    <th colspan="1">Prenom</th>
+                    <th id="thCenter" colspan="1">Devoirs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr ng-repeat="student in testArray">
+                    <td>[[student.lastName]]</td>
+                    <td>[[student.firstName]]</td>
+                    <td id="tdCenter">
+                      <div class="homeworkBadge" ng-class="homeworkDoClass(student.homeworkDo)">
+                      <i ng-class="homeworkDoIcon(student.homeworkDo)"></i>
+                      [[student.homeworkDo ? "Fait" : "Pas fait"]]
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+              <div class="row">
+                <button
+                  class="right-magnet"
+                  ng-click="showLightbox()"
+                >
+                  <i18n>Fermer</i18n>
+                </button>
+              </div>
+            </lightbox>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="side">
+      <div class="day weekday" id="monday" ng-click="viewDay(0)">
+        <div class="rotated"><a>[[translateWeekDay(0)]]</a></div>
+      </div>
+      <div class="day weekday" id="tuesday" ng-click="viewDay(1)">
+        <div class="rotated"><a>[[translateWeekDay(1)]]</a></div>
+      </div>
+      <div class="day weekday" id="wednesday" ng-click="viewDay(2)">
+        <div class="rotated"><a>[[translateWeekDay(2)]]</a></div>
+      </div>
+      <div class="day weekday" id="thursday" ng-click="viewDay(3)">
+        <div class="rotated"><a>[[translateWeekDay(3)]]</a></div>
+      </div>
+      <div class="day weekday" id="friday" ng-click="viewDay(4)">
+        <div class="rotated"><a>[[translateWeekDay(4)]]</a></div>
+      </div>
+      <div class="day weekday" id="saturday" ng-click="viewDay(5)">
+        <div class="rotated"><a>[[translateWeekDay(5)]]</a></div>
+      </div>
+    </div>
+  </div>
 </section>
