@@ -1,6 +1,6 @@
 {
   "name": "community",
-  "version": "1.13",
+  "version": "1.14.1",
   "description": "Community-building tool for ENT Core.",
   "main": "gulpfile.js",
   "dependencies": {
