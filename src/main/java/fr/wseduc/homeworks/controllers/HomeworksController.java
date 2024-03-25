@@ -440,11 +440,11 @@ public class HomeworksController extends MongoDbControllerHelper {
 								final boolean doNotify = shouldNotify(homework);
 
 								final JsonArray dates = data.getJsonArray("entries");
-								List<Future> list = new ArrayList<>();
+								List<Future<Void>> list = new ArrayList<>();
 
 								dates.forEach(elem -> {
-									final Future promise = Future.future();
-									list.add(promise);
+									final Promise<Void> promise = Promise.promise();
+									list.add(promise.future());
 									homeworksService.updateEntry(homeworkId, (JsonObject)elem, handler -> {
 										if (handler.isRight()) {
 											promise.complete();
@@ -454,7 +454,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 									});
 								});
 
-								CompositeFuture.join(list).setHandler(compositeFutureAsyncResult -> {
+								Future.join(list).onComplete(compositeFutureAsyncResult -> {
 									if (compositeFutureAsyncResult.succeeded() && doNotify) {
 										notifyHomeWorkModified(request, homework, user);
 									}
@@ -496,11 +496,11 @@ public class HomeworksController extends MongoDbControllerHelper {
 								final boolean doNotify = shouldNotify(homework);
 
 								final JsonArray dates = data.getJsonArray("entries");
-								List<Future> list = new ArrayList<>();
+								List<Future<Void>> list = new ArrayList<>();
 
 								dates.forEach(elem -> {
-									final Future promise = Future.future();
-									list.add(promise);
+									final Promise<Void> promise = Promise.promise();
+									list.add(promise.future());
 									homeworksService.deleteEntry(homeworkId, (JsonObject)elem, handler -> {
 										if (handler.isRight()) {
 											promise.complete();
@@ -510,7 +510,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 									});
 								});
 
-								CompositeFuture.join(list).setHandler(compositeFutureAsyncResult -> {
+								Future.join(list).onComplete(compositeFutureAsyncResult -> {
 									if (compositeFutureAsyncResult.succeeded() && doNotify) {
 										notifyHomeWorkModified(request, homework, user);
 									}

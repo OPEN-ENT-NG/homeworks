@@ -10,6 +10,7 @@ import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
+import org.bson.conversions.Bson;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
@@ -18,12 +19,13 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 
 import com.mongodb.DBObject;
-import com.mongodb.QueryBuilder;
 
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.mongodb.MongoUpdateBuilder;
 import fr.wseduc.webutils.Either;
+
+import static com.mongodb.client.model.Filters.*;
 
 /**
  * MongoDB implementation of the homework notebooks REST service.
@@ -48,15 +50,15 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 
 	public void listHomeworks(UserInfos user, Handler<Either<String, JsonArray>> handler) {
-		List<DBObject> groups = new ArrayList<>();
-		groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
+		List<Bson> groups = new ArrayList<>();
+		groups.add(eq("userId", user.getUserId()));
 		for (String gpId : user.getGroupsIds()) {
-			groups.add(QueryBuilder.start("groupId").is(gpId).get());
+			groups.add(eq("groupId", gpId));
 		}
 
-		QueryBuilder query = new QueryBuilder().or(
-				QueryBuilder.start("owner.userId").is(user.getUserId()).get(),
-				QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get()).get());
+		Bson query = or(
+				eq("owner.userId", user.getUserId()),
+				elemMatch("shared", or(groups)));
 
 		JsonObject projection = new JsonObject();
 		projection.put("data", 0);
@@ -68,7 +70,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 
 	public void getHomework(String id, Handler<Either<String, JsonObject>> handler) {
-		mongo.findOne(collection, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler));
+		mongo.findOne(collection, MongoQueryBuilder.build(eq("_id", id)), MongoDbResult.validResultHandler(handler));
 	}
 
 	public void updateHomework(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
@@ -80,7 +82,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 
 	public void trashHomework(String id, Handler<Either<String, JsonObject>> handler) {
-		QueryBuilder query = QueryBuilder.start("_id").is(id);
+		Bson query = eq("_id", id);
 		MongoUpdateBuilder modifier = new MongoUpdateBuilder();
 		modifier.set("trashed", 1)
 				.set("modified", MongoDb.now())
@@ -121,11 +123,9 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 		//1st request to initialize the object within the "data" array if the date key is not present
 
-		final QueryBuilder criteriaBuilder = new QueryBuilder();
-		criteriaBuilder.put("_id").is(id);
-		criteriaBuilder.put("data.date").notIn(dateArray);
+		final Bson criteriaBuilder = and(eq("_id", id), nin("data.date", dateArray));
 
-		final QueryBuilder entry_query = QueryBuilder.start().put("date").is(date).put("entries").is(new ArrayList<String>());
+		final Bson entry_query = and(eq("date", date), eq("entries", new ArrayList<String>()));
 		final MongoUpdateBuilder modifierBuilder = new MongoUpdateBuilder();
 		modifierBuilder.addToSet("data", MongoQueryBuilder.build(entry_query));
 
@@ -140,10 +140,10 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 						final ArrayList<String> entryidArray = new ArrayList<>();
 						entryidArray.add(entryid);
 
-						final QueryBuilder criteriaBuilder2 = new QueryBuilder();
-						criteriaBuilder2.put("_id").is(id)
-								.put("data").elemMatch(QueryBuilder.start("date").is(date)
-									.put("entries").elemMatch(QueryBuilder.start("_id").is(entryid).get()).get());
+						final Bson criteriaBuilder2 = and(
+								eq("_id", id),
+								elemMatch("data", eq("date", date)),
+								elemMatch("entries", eq("_id", entryid)));
 
 						mongo.findOne(collection, MongoQueryBuilder.build(criteriaBuilder2),
 								MongoDbResult.validResultHandler(res -> {
@@ -245,14 +245,16 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	@Override
 	public Future<List<EntryStatus>> getEntriesStatus(EntryStatusFilter filter, UserInfos user) {
 		final Promise<List<EntryStatus>> promise = Promise.promise();
-		final QueryBuilder query = QueryBuilder.start("homeworkId").is(filter.homeworkId).and("userId").is(user.getUserId());
+		final List<Bson> filters = new ArrayList<>();
+		filters.add(eq("homeworkId", filter.homeworkId));
+		filters.add(eq("userId", user.getUserId()));
 		if(filter.entryId.isPresent()){
-			query.and("entryId").is(filter.entryId.get());
+			filters.add(eq("entryId", filter.entryId.get()));
 		}
 		if(filter.repeatId.isPresent()){
-			query.and("repeatId").is(filter.repeatId.get());
+			filters.add(eq("repeatId", filter.repeatId.get()));
 		}
-		mongo.find(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(query), MongoDbResult.validResultsHandler(event -> {
+		mongo.find(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(and(filters)), MongoDbResult.validResultsHandler(event -> {
 			if (event.isRight()) {
 				promise.complete(event.right().getValue().stream().map(object -> {
 					return ((JsonObject)object).mapTo(EntryStatus.class);
@@ -290,8 +292,9 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 					}
 				}
 			}
-			final QueryBuilder query = QueryBuilder.start("homeworkId").is(id.homeworkId)
-					.and("entryId").is(id.entryId).and("userId").is(user.getUserId());
+			final Bson query = and(eq("homeworkId", id.homeworkId),
+					eq("entryId", id.entryId),
+					eq("userId", user.getUserId()));
 			final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
 			modifier.set("finished", finished);
 			if(repeatIdOpt.isPresent()){
@@ -312,14 +315,15 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	@Override
 	public Future<Void> deleteEntryStatus(EntryStatusFilter filter) {
 		final Promise<Void> promise = Promise.promise();
-		final QueryBuilder query = QueryBuilder.start("homeworkId").is(filter.homeworkId);
+		final List<Bson> filters = new ArrayList<>();
+		filters.add(eq("homeworkId", filter.homeworkId));
 		if(filter.entryId.isPresent()){
-			query.and("entryId").is(filter.entryId.get());
+			filters.add(eq("entryId", filter.entryId.get()));
 		}
 		if(filter.repeatId.isPresent()){
-			query.and("repeatId").is(filter.repeatId.get());
+			filters.add(eq("repeatId", filter.repeatId.get()));
 		}
-		this.mongo.delete(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(query), MongoDbResult.validActionResultHandler(event->{
+		this.mongo.delete(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(and(filters)), MongoDbResult.validActionResultHandler(event->{
 			if (event.isRight()) {
 				promise.complete();
 			} else {
@@ -333,9 +337,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	@Override
 	public void updateRepeat(String id, JsonObject repeat, Handler<Either<String, JsonObject>> handler) {
 		final String repeatId = repeat.getString("id");
-		final QueryBuilder criteriaBuilder = new QueryBuilder();
-		criteriaBuilder.put("_id").is(id)
-				.put("repeats").elemMatch(QueryBuilder.start("id").is(repeatId).get());
+		final Bson criteriaBuilder = and(eq("_id", id), elemMatch("repeats", eq("id", repeatId)));
 		mongo.findOne(collection, MongoQueryBuilder.build(criteriaBuilder),
 				MongoDbResult.validResultHandler(res -> {
 					if (res.isLeft()) {
