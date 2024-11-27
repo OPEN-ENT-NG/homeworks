@@ -10,6 +10,7 @@ import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
+import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
@@ -125,9 +126,9 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 
 		final Bson criteriaBuilder = and(eq("_id", id), nin("data.date", dateArray));
 
-		final Bson entry_query = and(eq("date", date), eq("entries", new ArrayList<String>()));
+		final JsonObject entry_query = new JsonObject().put("date", date).put("entries", new ArrayList<String>());
 		final MongoUpdateBuilder modifierBuilder = new MongoUpdateBuilder();
-		modifierBuilder.addToSet("data", MongoQueryBuilder.build(entry_query));
+		modifierBuilder.addToSet("data", entry_query);
 
 		mongo.update(collection, MongoQueryBuilder.build(criteriaBuilder), modifierBuilder.build(),
 				MongoDbResult.validResultHandler(event-> {
