@@ -19,11 +19,11 @@ import java.util.Optional;
 public interface HomeworksService {
 
 	//CRUD
-	public void createHomework(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
+	public void createHomework(UserInfos user, JsonObject data, final Optional<Number> folderId, Handler<Either<String, JsonObject>> handler);
 	public void getHomework(String id, Handler<Either<String, JsonObject>> handler);
 	public void listHomeworks(UserInfos user, Handler<Either<String, JsonArray>> handler);
-	public void updateHomework(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
-	public void deleteHomework(String id, Handler<Either<String, JsonObject>> handler);
+	public void updateHomework(UserInfos user, String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
+	public void deleteHomework(UserInfos user, String id, Handler<Either<String, JsonObject>> handler);
 	
 	//TRASHBIN
 	public void trashHomework(String id, Handler<Either<String, JsonObject>> handler);

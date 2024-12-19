@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import fr.wseduc.homeworks.explorer.HomeworksExplorerPlugin;
 import fr.wseduc.homeworks.to.EntryStatus;
 import io.vertx.core.Future;
 import io.vertx.core.Promise;
@@ -37,17 +38,41 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	static final Logger log = LoggerFactory.getLogger(HomeworksServiceMongoImpl.class);
 	private final String collection;
 	private final MongoDb mongo;
+	private final HomeworksExplorerPlugin explorerPlugin;
 
-	public HomeworksServiceMongoImpl(final String collection) {
+	public HomeworksServiceMongoImpl(final String collection, final HomeworksExplorerPlugin plugin) {
 		super(collection);
+		this.explorerPlugin = plugin;
 		this.collection = collection;
 		this.mongo = MongoDb.getInstance();
 	}
 
-	public void createHomework(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+	public void createHomework(UserInfos user, JsonObject data, final Optional<Number> folderId, Handler<Either<String, JsonObject>> handler) {
 		data.put("trashed", 0);
 		data.put("name", data.getString("title"));
-		super.create(data, user, handler);
+		super.create(data, user, res -> {
+			if(res.isRight()){
+				// If the homeworks has been created, notify Explorer
+				final JsonObject newHomework = data.copy();
+				// set the version to the current timestamp
+				newHomework.put("version", System.currentTimeMillis());
+				// set the id to the id of the created homework
+				newHomework.put("_id", res.right().getValue().getString("_id"));
+				// notify the explorer
+				explorerPlugin.notifyUpsert(user, newHomework, folderId)
+						.onSuccess(e -> {
+							// on success return data
+							handler.handle(res);
+						})
+						.onFailure(e -> {
+							// on error return message
+							handler.handle(new Either.Left<>(e.getMessage()));
+						});
+			} else {
+				// on error return message
+				handler.handle(res);
+			}
+		});
 	}
 
 	public void listHomeworks(UserInfos user, Handler<Either<String, JsonArray>> handler) {
@@ -74,12 +99,32 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		mongo.findOne(collection, MongoQueryBuilder.build(eq("_id", id)), MongoDbResult.validResultHandler(handler));
 	}
 
-	public void updateHomework(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+	public void updateHomework(UserInfos user, String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 		String thumbnail = data.getString("thumbnail");
 		data.put("thumbnail", thumbnail == null ? "" : thumbnail);
 		if(data.containsKey("title"))
 			data.put("name", data.getString("title")).put("modified", MongoDb.now());
-		super.update(id, data, handler);
+		super.update(id, data, res -> {
+			if (res.isRight()) {
+				// If the homework has been updated, notify Explorer
+				data.put("_id", id);
+				// set the version to the current timestamp
+				data.put("version", System.currentTimeMillis());
+				// notify the explorer
+				explorerPlugin.notifyUpsert(user, data)
+						.onSuccess(e -> {
+							// on success return data
+							handler.handle(res);
+						})
+						.onFailure(e -> {
+							// on error return message
+							handler.handle(new Either.Left<>(e.getMessage()));
+						});
+			} else {
+				// on error return message
+				handler.handle(res);
+			}
+		});
 	}
 
 	public void trashHomework(String id, Handler<Either<String, JsonObject>> handler) {
@@ -100,13 +145,24 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		super.update(id, data, handler);
 	}
 
-	public void deleteHomework(String id, Handler<Either<String, JsonObject>> handler) {
+	public void deleteHomework(UserInfos user, String id, Handler<Either<String, JsonObject>> handler) {
 		super.delete(id, e -> {
 			if(e.isRight()){
+				// If the homework has been deleted, delete the entry status
 				this.deleteEntryStatus(new EntryStatusFilter(id)).onComplete(event -> {
-					handler.handle(e);
+					// If the entry status has been deleted, notify Explorer
+					explorerPlugin.notifyDeleteById(user, new IdAndVersion(id, System.currentTimeMillis()))
+							.onSuccess(onSuccess -> {
+								// on success return data
+								handler.handle(e);
+							})
+							.onFailure(error -> {
+								// on error return message
+								handler.handle(new Either.Left<>(error.getMessage()));
+							});
 				});
 			}else {
+				// on error return message
 				handler.handle(e);
 			}
 		});

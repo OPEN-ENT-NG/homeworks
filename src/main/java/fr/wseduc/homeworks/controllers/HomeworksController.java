@@ -5,10 +5,12 @@ import static org.entcore.common.http.response.DefaultResponseHandler.defaultRes
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import fr.wseduc.homeworks.Homeworks;
+import fr.wseduc.homeworks.explorer.HomeworksExplorerPlugin;
 import fr.wseduc.homeworks.services.HomeworksService;
 import fr.wseduc.homeworks.services.HomeworksServiceMongoImpl;
 import fr.wseduc.mongodb.MongoDb;
@@ -19,9 +21,7 @@ import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.I18n;
 import fr.wseduc.webutils.request.RequestUtils;
 
-import io.vertx.core.CompositeFuture;
-import io.vertx.core.Future;
-import io.vertx.core.Promise;
+import io.vertx.core.*;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import org.entcore.common.events.EventHelper;
@@ -30,7 +30,6 @@ import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
-import io.vertx.core.Handler;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -46,6 +45,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 	static final String RESOURCE_NAME = "homework";
 	static final String ACTIVITY_RESOURCE_NAME = "homework_activity";
 	private final I18n i18n = I18n.getInstance();
+	private final HomeworksExplorerPlugin explorerPlugin;
 
 	private static final Logger log = LoggerFactory.getLogger(HomeworksController.class);
 
@@ -61,11 +61,26 @@ public class HomeworksController extends MongoDbControllerHelper {
 	 * Creates a new homeworks controller.
 	 * @param collection Name of the collection stored in the mongoDB database.
 	 */
-	public HomeworksController(String collection) {
+	public HomeworksController(String collection, final HomeworksExplorerPlugin plugin) {
 		super(collection);
-		homeworksService = new HomeworksServiceMongoImpl(collection);
+		this.explorerPlugin = plugin;
+		homeworksService = new HomeworksServiceMongoImpl(collection, plugin);
 		final EventStore eventStore = EventStoreFactory.getFactory().getEventStore(Homeworks.class.getSimpleName());
 		this.eventHelper = new EventHelper(eventStore);
+	}
+
+	@Override
+	protected void init(Vertx vertx, JsonObject config) {
+		super.init(vertx, config);
+		final Map<String, List<String>> groupedActions = new HashMap<>();
+		this.shareService = this.explorerPlugin.createShareService(groupedActions);
+	}
+
+	@Override
+	protected Function<JsonObject, Optional<String>> jsonToOwnerId() {
+		return json -> {
+			return this.explorerPlugin.getCreatorForModel(json).map(user -> user.getUserId());
+		};
 	}
 
 	/**
@@ -75,8 +90,27 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Get("")
 	@SecuredAction(read_only)
 	public void view(HttpServerRequest request) {
-		renderView(request);
 		eventHelper.onAccess(request);
+		// Get the view parameter from the request
+		final String view = request.params().get("view");
+		// Get the use-explorer-ui configuration from the config
+		final boolean useNewUi = this.config.getBoolean("use-explorer-ui", true);
+		// If the view is home, use the old ui by default
+		if("home".equals(view)){
+			if(useNewUi){
+				// use new ui by default
+				renderView(request, new JsonObject(), "homeworks-explorer.html", null);
+			}else{
+				// use old ui by default
+				renderView(request);
+			}
+		}else if("resource".equals(view)){
+			// force new ui
+			renderView(request, new JsonObject(), "homeworks-explorer.html", null);
+		}else {
+			// use old ui by default for routing
+			renderView(request);
+		}
 	}
 
 	//////////////
@@ -90,19 +124,12 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Post("")
 	@SecuredAction(modify)
 	public void createHomework(final HttpServerRequest request) {
-		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
-			public void handle(final UserInfos user) {
-				if (user != null) {
-					RequestUtils.bodyToJson(request, pathPrefix + "create", new Handler<JsonObject>() {
-						public void handle(JsonObject data) {
-							final Handler<Either<String, JsonObject>> handler = defaultResponseHandler(request);
-							homeworksService.createHomework(user, data, eventHelper.onCreateResource(request, RESOURCE_NAME, handler));
-						}
-					});
-				} else {
-					unauthorized(request);
-				}
-			}
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
+			RequestUtils.bodyToJson(request, pathPrefix + "create", data -> {
+				final Handler<Either<String, JsonObject>> handler = defaultResponseHandler(request);
+				final Optional<Number> folderId = Optional.ofNullable(data.getNumber("folder"));
+				homeworksService.createHomework(user, data, folderId, eventHelper.onCreateResource(request, RESOURCE_NAME, handler));
+			});
 		});
 	}
 
@@ -142,10 +169,11 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Put("/:id")
 	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void updateHomeworks(final HttpServerRequest request) {
-		RequestUtils.bodyToJson(request, pathPrefix + "update", new Handler<JsonObject>() {
-			public void handle(JsonObject data) {
-				homeworksService.updateHomework(request.params().get("id"), data, defaultResponseHandler(request));
-			}
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
+			final String id = request.params().get("id");
+			RequestUtils.bodyToJson(request, pathPrefix + "update", data -> {
+				homeworksService.updateHomework(user, id, data, defaultResponseHandler(request));
+			});
 		});
 	}
 
@@ -156,7 +184,10 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@Delete("/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void deleteHomeworks(final HttpServerRequest request) {
-		homeworksService.deleteHomework(request.params().get("id"), defaultResponseHandler(request));
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
+			final String id = request.params().get("id");
+			homeworksService.deleteHomework(user, id, defaultResponseHandler(request));
+		});
 	}
 
 	///////////////////
