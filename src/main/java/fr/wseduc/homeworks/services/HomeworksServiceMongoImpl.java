@@ -11,13 +11,13 @@ import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
-import org.bson.Document;
-import org.bson.conversions.Bson;
 import org.entcore.common.explorer.IdAndVersion;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
 import io.vertx.core.Handler;
+import org.bson.Document;
+import org.bson.conversions.Bson;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 

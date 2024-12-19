@@ -1,7 +1,8 @@
 package fr.wseduc.homeworks;
 
 import fr.wseduc.homeworks.explorer.HomeworksExplorerPlugin;
-import io.vertx.core.Promise;
+import org.entcore.common.explorer.IExplorerPluginClient;
+import org.entcore.common.explorer.impl.ExplorerRepositoryEvents;
 import org.entcore.common.http.BaseServer;
 import org.entcore.common.http.filter.ShareAndOwner;
 import org.entcore.common.mongodb.MongoDbConf;
@@ -26,15 +27,38 @@ public class Homeworks extends BaseServer {
 	private HomeworksExplorerPlugin plugin;
 
 	@Override
-	public void start(Promise<Void> startPromise) throws Exception {
-		super.start(startPromise);
-		addController(new HomeworksController(HOMEWORKS_COLLECTION, plugin));
+	public void start() throws Exception {
+		super.start();
+		// Create Explorer plugin
+		this.plugin = HomeworksExplorerPlugin.create(securedActions);
+
+		// Add the controller
+		addController(new HomeworksController(HOMEWORKS_COLLECTION, this.plugin));
+
+		// Define the main collection
 		MongoDbConf.getInstance().setCollection(HOMEWORKS_COLLECTION);
 
 		// Define resource filter
 		setDefaultResourceFilter(new ShareAndOwner());
-		setRepositoryEvents(new MongoDbRepositoryEvents(vertx));
-		startPromise.tryComplete();
+
+		// Create Repository Event with Explorer Proxy
+		final IExplorerPluginClient mainClient = IExplorerPluginClient.withBus(vertx, APPLICATION, TYPE);
+		final Map<String, IExplorerPluginClient> pluginClientPerCollection = new HashMap<>();
+		pluginClientPerCollection.put(HOMEWORKS_COLLECTION, mainClient);
+		setRepositoryEvents(new ExplorerRepositoryEvents(new MongoDbRepositoryEvents(vertx), pluginClientPerCollection, mainClient));
+
+		// Start Explorer plugin
+		this.plugin.start();
+	}
+
+	@Override
+	public void stop() throws Exception {
+		super.stop();
+
+		// Stop explorer plugin if started
+		if (this.plugin != null) {
+			this.plugin.stop();
+		}
 	}
 
 }
