@@ -23,6 +23,12 @@ routes.define(function($routeProvider){
 			action: 'createHomeworks'
 		})
 		.otherwise({
+			action: 'defaultView'
+		})
+		.when('/create-homeworks', {
+			action: 'createHomeworks'
+		})
+		.otherwise({
 		  action: HAS_VIEW && "defaultView",
 		  redirectTo: redirectToReact,
 		});
