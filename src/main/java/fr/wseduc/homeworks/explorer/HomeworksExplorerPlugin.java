@@ -72,7 +72,7 @@ public class HomeworksExplorerPlugin extends ExplorerPluginResourceMongo {
         // Set the name
         message.withName(source.getString("title", ""));
         // Homeworks does not have content
-        message.withContent("", ExplorerMessage.ExplorerContentType.Text);
+        message.withContent(source.getString("description", ""), ExplorerMessage.ExplorerContentType.Text);
         // Homeworks are not public
         message.withPublic(false);
         // Set the trashed status
