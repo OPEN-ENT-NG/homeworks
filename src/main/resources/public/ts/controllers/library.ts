@@ -45,10 +45,18 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 	$scope.ordering = 'title';
 	//===Listeners
 	$rootScope.$on('createNewNotebook', () => {
-        $scope.newNotebook();
+		// hack to wait until everything is loaded
+		setTimeout(() => {
+			$scope.newNotebook();
+			$scope.$apply();
+		});
     });
 	$rootScope.$on('editNotebook', () => {
-        $scope.editInfos();
+		// hack to wait until everything is loaded
+		setTimeout(() => {
+			$scope.editInfos();
+			$scope.$apply();
+		});
     });
 	//===Private methods
 	const defaultView = () => {
