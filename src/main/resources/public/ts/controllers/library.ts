@@ -93,7 +93,11 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 			return true;
 		}
 	}
-	$scope.closeInfos = () => defaultView();
+	$scope.closeInfos = () => {
+		setTimeout(() => {
+			window.open("/homeworks?view=home", "_self");
+		}, 1000);
+	}
 	$scope.shareNotebook = () => $scope.lightboxes.share = true;
 	$scope.removeIcon = () => $scope.notebook.current.thumbnail = "";
 
@@ -166,7 +170,11 @@ export let folderController = ng.controller('FolderController', ['$scope', 'mode
 
 		const promise = $scope.notebook.current.save();
 		
-		return promise.then(function() { defaultView(); });
+		return promise.then(function() { 
+			setTimeout(() => {
+				window.open("/homeworks?view=home", "_self");
+			}, 1000);
+		});
 	}
 
 	$scope.removeSelection = async () => {
