@@ -7,6 +7,12 @@ routes.define(function($routeProvider){
 		.when('/view-homeworks/:id', {
 			action: 'viewNotebook'
 		})
+		.when('/edit-homeworks/:id', {
+			action: 'editNotebook'
+		})
+		.when('/create-homeworks', {
+			action: 'createHomeworks'
+		})
 		.otherwise({
 			action: 'defaultView'
 		})

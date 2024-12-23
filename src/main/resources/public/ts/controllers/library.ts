@@ -36,13 +36,20 @@ interface FolderControllerScope {
 }
 type FolderType = "mine" | "shared" | "trash";
 //===Controller
-export let folderController = ng.controller('FolderController', ['$scope', 'model', '$location', ($scope: FolderControllerScope, model, $location) => {
+export let folderController = ng.controller('FolderController', ['$scope', 'model', '$location', '$rootScope', ($scope: FolderControllerScope, model, $location, $rootScope) => {
 	template.open('library/list', 'library/icons-list');
 	template.open('library/toaster', 'library/toaster');
 
 	$scope.filterNotebooks = {} as any;
 	$scope.select = { all: false };
 	$scope.ordering = 'title';
+	//===Listeners
+	$rootScope.$on('createNewNotebook', () => {
+        $scope.newNotebook();
+    });
+	$rootScope.$on('editNotebook', () => {
+        $scope.editInfos();
+    });
 	//===Private methods
 	const defaultView = () => {
 		if (model.me.workflow.homeworks.create !== true) {

@@ -27,6 +27,23 @@ export let homeworksController = ng.controller('HomeworksController', ['$scope',
             await $scope.notebook.list.sync();
             $scope.$apply();
 		},
+        createHomeworks: async () => {
+            template.open('main', 'library');
+            await $scope.notebook.list.sync();
+            $scope.$apply();
+            $rootScope.$emit('createNewNotebook');
+            $scope.$apply();
+        },
+        editNotebook: async (params) => {
+            template.open('main', 'library');
+            await $scope.notebook.list.sync();
+            $scope.$apply();
+            $scope.notebook.list.notebooks.all
+				.filter(item => item._id === params.id)
+				.forEach(item => item.selected = true);
+            $rootScope.$emit('editNotebook');
+            $scope.$apply();
+        },
         viewNotebook: (params) => {
             $scope.notebook.current._id  = params.id;
             $scope.notebook.current.get()
