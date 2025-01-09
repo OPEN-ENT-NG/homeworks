@@ -1,5 +1,6 @@
 package fr.wseduc.homeworks;
 
+import fr.wseduc.homeworks.explorer.HomeworksExplorerPlugin;
 import io.vertx.core.Promise;
 import org.entcore.common.http.BaseServer;
 import org.entcore.common.http.filter.ShareAndOwner;
@@ -27,7 +28,7 @@ public class Homeworks extends BaseServer {
 	@Override
 	public void start(Promise<Void> startPromise) throws Exception {
 		super.start(startPromise);
-		addController(new HomeworksController(HOMEWORKS_COLLECTION));
+		addController(new HomeworksController(HOMEWORKS_COLLECTION, plugin));
 		MongoDbConf.getInstance().setCollection(HOMEWORKS_COLLECTION);
 
 		// Define resource filter
