@@ -144,7 +144,7 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 						final Bson criteriaBuilder2 = and(
 								eq("_id", id),
 								elemMatch("data", eq("date", date)),
-								elemMatch("entries", eq("_id", entryid)));
+								elemMatch("data.entries", eq("_id", entryid)));
 
 						mongo.findOne(collection, MongoQueryBuilder.build(criteriaBuilder2),
 								MongoDbResult.validResultHandler(res -> {
