@@ -24,6 +24,7 @@ import fr.wseduc.webutils.request.RequestUtils;
 import io.vertx.core.*;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.controller.ControllerHelper;
 import org.entcore.common.events.EventHelper;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
@@ -33,6 +34,7 @@ import org.entcore.common.events.EventStoreFactory;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
+import org.vertx.java.core.http.RouteMatcher;
 
 /**
  * Vert.x back end controller for the [Homework notebooks] application.
@@ -70,10 +72,10 @@ public class HomeworksController extends MongoDbControllerHelper {
 	}
 
 	@Override
-	protected void init(Vertx vertx, JsonObject config) {
-		super.init(vertx, config);
+	public void init(Vertx vertx, JsonObject config, RouteMatcher rm, Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
+		super.init(vertx, config, rm, securedActions);
 		final Map<String, List<String>> groupedActions = new HashMap<>();
-		this.shareService = this.explorerPlugin.createShareService(groupedActions);
+		this.setShareService(this.explorerPlugin.createShareService(groupedActions));
 	}
 
 	@Override
@@ -268,37 +270,33 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void shareResource(final HttpServerRequest request) {
 		request.pause();
-		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
-			@Override
-			public void handle(final UserInfos user) {
-				if (user != null) {
-					final String id = request.params().get("id");
-					if(id == null || id.trim().isEmpty()) {
-						badRequest(request, "invalid.id");
-						return;
-					}
-
-					homeworksService.getHomework(id, new Handler<Either<String,JsonObject>>() {
-						public void handle(Either<String, JsonObject> event) {
-							if(event.isRight()){
-								final JsonObject homework = event.right().getValue();
-
-								JsonObject params = new JsonObject()
-									.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
-									.put("username", user.getUsername())
-									.put("resourceUri", pathPrefix + "#/view-homeworks/" + id)
-									.put("pushNotif", new JsonObject().put("title", "homeworks.share").put("body",
-										user.getUsername() + " : "
-												//+ I18n.getInstance().translate("pushnotif.homeworks.shared", getHost(request), I18n.acceptLanguage(request))
-												//+ " "
-												+ homework.getString("name", "")));
-
-								request.resume();
-								shareResource(request, "homeworks.share", false, params, null);
-							}
-						}
-					});
+		UserUtils.getUserInfos(eb, request, user -> {
+			if (user != null) {
+				final String id = request.params().get("id");
+				if(id == null || id.trim().isEmpty()) {
+					badRequest(request, "invalid.id");
+					return;
 				}
+
+				homeworksService.getHomework(id, event -> {
+					if(event.isRight()){
+						final JsonObject homework = event.right().getValue();
+
+						JsonObject params = new JsonObject()
+							.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+							.put("username", user.getUsername())
+							.put("resourceUri", pathPrefix + "#/view-homeworks/" + id)
+							.put("pushNotif", new JsonObject().put("title", "homeworks.share").put("body",
+								user.getUsername() + " : "
+										//+ I18n.getInstance().translate("pushnotif.homeworks.shared", getHost(request), I18n.acceptLanguage(request))
+										//+ " "
+										+ homework.getString("name", "")));
+
+						request.resume();
+
+						shareResource(request, "homeworks.share", false, params, null);
+					}
+				});
 			}
 		});
 	}
