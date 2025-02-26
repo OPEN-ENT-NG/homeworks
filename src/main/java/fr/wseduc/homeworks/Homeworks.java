@@ -1,6 +1,7 @@
 package fr.wseduc.homeworks;
 
 import fr.wseduc.homeworks.explorer.HomeworksExplorerPlugin;
+import io.vertx.core.Promise;
 import org.entcore.common.explorer.IExplorerPluginClient;
 import org.entcore.common.explorer.impl.ExplorerRepositoryEvents;
 import org.entcore.common.http.BaseServer;
@@ -27,8 +28,8 @@ public class Homeworks extends BaseServer {
 	private HomeworksExplorerPlugin plugin;
 
 	@Override
-	public void start() throws Exception {
-		super.start();
+	public void start(final Promise<Void> startPromise) throws Exception {
+		super.start(startPromise);
 		// Create Explorer plugin
 		this.plugin = HomeworksExplorerPlugin.create(securedActions);
 
@@ -49,6 +50,7 @@ public class Homeworks extends BaseServer {
 
 		// Start Explorer plugin
 		this.plugin.start();
+		startPromise.tryComplete();
 	}
 
 	@Override
