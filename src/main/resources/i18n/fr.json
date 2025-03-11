@@ -176,5 +176,5 @@
     "explorer.emptyScreen.txt2d.consultation": "Avec l'application Cahier de textes, plus d'excuse pour les jeunes étourdis. Notez toutes les activités, partagez-les aux enfants, aux parents et tout le monde est au courant !",
     "explorer.emptyScreen.search.text": "Désolé, il n’y a rien sous ce nom-là... Aucun cahier de textes ne correspond à votre recherche. Modifiez les critères et tentez à nouveau !",
     "explorer.emptyScreen.search.alt": "Illustration de la recherche de ressources",
-    "explorer.tooltip.shared": "Cahier de textes partagé"
+    "tooltip.shared": "Cahier de textes partagé"
 }
