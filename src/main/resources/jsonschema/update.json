@@ -4,6 +4,7 @@
 	"additionalProperties": false,
 	"properties": {
 		"title": 		{ "type": "string" },
+		"description": 	{ "type": "string" },
 		"thumbnail": 	{ "type": "string" },
 		"trashed": 		{ "type": "integer" },
 		"data": {
