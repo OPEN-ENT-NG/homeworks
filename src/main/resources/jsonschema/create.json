@@ -14,7 +14,10 @@
 		},
 		"repeats": {
 			"type": "array"
-		}
+		},
+        "folder": {
+            "type": "number"
+        }
  	},
 	"required": [ "title" ]
 }
