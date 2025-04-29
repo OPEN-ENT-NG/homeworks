@@ -34,7 +34,7 @@ export class Notebook implements Shareable, Selectable  {
 
     findDay(date: string){
         return this.data.find(
-			d => moment(d.date).startOf('day').diff(moment(date).startOf('day')) === 0
+			d => moment.utc(d.date).startOf('day').diff(moment.utc(date).startOf('day')) === 0
 		);
     }
 
