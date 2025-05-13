@@ -41,19 +41,11 @@ export class Notebook implements Shareable, Selectable {
     this.modified = { $date: null };
   }
 
-  findDay(date: string) {
-    const entry = this.data.find(
-      (d) =>
-        moment
-          .utc(d.date)
-          .startOf("day")
-          .diff(moment.utc(date).startOf("day")) === 0
-    );
-
-    return entry
-      ? moment.utc(entry.date)
-      : undefined;
-  }
+  findDay(date: string){
+    return this.data.find(
+  d => moment.utc(d.date).startOf('day').diff(moment.utc(date).startOf('day')) === 0
+);
+}
 
   addDay(date: string) {
     const day = {
