@@ -74,7 +74,7 @@ export class Notebook implements Shareable, Selectable {
   }
 
   getDay(date: Date): DayOfWeek {
-    switch (date.getDay()) {
+    switch (date.getUTCDay()) {
       case 0:
         return "Su";
       case 1:
