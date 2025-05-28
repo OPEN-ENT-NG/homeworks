@@ -257,13 +257,13 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 
 	$scope.backToWeek = () => {
 		$scope.display.background = $scope.backgroundDay(6);
-		$scope.display.pickedDay = moment.utc($scope.display.pickedDay).weekday(6);
+		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(6);
 		$scope.template.open('notebook/main', 'notebook/weekviewer');
 	};
 
 	$scope.viewDay = function (day_nb) {
 		$scope.display.background = $scope.backgroundDay(day_nb);
-		$scope.display.pickedDay = moment.utc($scope.display.pickedDay).weekday(day_nb);
+		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
 		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
 	};
 
