@@ -234,7 +234,7 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 	}
 	
 	$scope.viewDay = function (day_nb) {
-		$scope.display.pickedDay = moment($scope.display.pickedDayOfWeek).startOf('day').weekday(day_nb);
+		$scope.display.pickedDay = moment.utc($scope.display.pickedDayOfWeek).startOf('day').weekday(day_nb);
 
 		const notebook = $scope.notebook.current as Notebook;
 		$scope.notebook.day = notebook.findDay($scope.display.pickedDay);
