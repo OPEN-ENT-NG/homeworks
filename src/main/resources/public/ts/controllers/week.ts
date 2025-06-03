@@ -21,7 +21,6 @@ interface WeekControllerScope {
 		background?: string,
 		pickedDay?: any,//moment object
 		pickedDayOfWeek?: any//moment object
-		pickedFindDay?: any
 	}
 	template: any;
 	ligthBox: boolean;
@@ -235,7 +234,7 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 	}
 	
 	$scope.viewDay = function (day_nb) {
-		$scope.display.pickedDay = moment($scope.display.pickedDayOfWeek).startOf('day').weekday(day_nb);
+		$scope.display.pickedDay = moment($scope.display.pickedDayOfWeek).startOf('week').add(day_nb, 'days');
 
 		const notebook = $scope.notebook.current as Notebook;
 		$scope.notebook.day = notebook.findDay($scope.display.pickedDay);
