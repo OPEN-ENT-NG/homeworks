@@ -39,6 +39,6 @@
   "homepage": "https://github.com/OPEN-ENT-NG/community",
   "packageManager": "yarn@1.22.19",
   "engines": {
-    "node": "16.x"
+    "node": "16.x || 22"
   }
 }
