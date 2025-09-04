@@ -31,12 +31,10 @@ public class HomeworksExplorerPlugin extends ExplorerPluginResourceMongo {
     private final MongoClient mongoClient;
     private ShareService shareService;
 
-    public static HomeworksExplorerPlugin create(final Map<String, SecuredAction> securedActions) throws Exception  {
-        // Create the explorer plugin using mongo
-        final IExplorerPlugin plugin = ExplorerPluginFactory.createMongoPlugin((params)->{
+    public static Future<HomeworksExplorerPlugin> create(final Map<String, SecuredAction> securedActions)  {
+        return ExplorerPluginFactory.createMongoPlugin((params)->{
             return new HomeworksExplorerPlugin(params.getCommunication(), params.getDb(), securedActions);
-        });
-        return (HomeworksExplorerPlugin) plugin;
+        }).map(plugin -> (HomeworksExplorerPlugin) plugin);
     }
 
     protected HomeworksExplorerPlugin(final IExplorerPluginCommunication communication, final MongoClient mongoClient, final Map<String, SecuredAction> securedActions) {
