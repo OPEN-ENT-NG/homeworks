@@ -237,7 +237,7 @@ export let weekController = ng.controller('WeekController', ['$scope', ($scope: 
 		$scope.display.pickedDay = moment($scope.display.pickedDayOfWeek).startOf('week').add(day_nb, 'days');
 
 		const notebook = $scope.notebook.current as Notebook;
-		$scope.notebook.day = notebook.findDay($scope.display.pickedDay.utc(true));
+		$scope.notebook.day = notebook.findDay($scope.display.pickedDay);
 		if (notebook.myRights.contrib) {
 			$scope.template.open('notebook/main', 'notebook/dayeditor');
 		}

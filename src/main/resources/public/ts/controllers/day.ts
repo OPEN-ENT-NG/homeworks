@@ -263,7 +263,7 @@ export const dayController = ng.controller('DayController', ['$scope', ($scope: 
 
 	$scope.viewDay = function (day_nb) {
 		$scope.display.background = $scope.backgroundDay(day_nb);
-		$scope.display.pickedDay = moment.utc($scope.display.pickedDay.utc(true)).weekday(day_nb);
+		$scope.display.pickedDay = moment($scope.display.pickedDay).weekday(day_nb);
 		$scope.notebook.day = $scope.notebook.current.findDay($scope.display.pickedDay);
 	};
 
