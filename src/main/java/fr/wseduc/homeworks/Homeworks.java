@@ -18,6 +18,7 @@ import java.util.Map;
 
 public class Homeworks extends BaseServer {
 
+	public static final String MANAGER_RIGHT = "fr-wseduc-homeworks-controllers-HomeworksController|deleteHomeworks";
 	// Define the explorer application name
 	public static final String APPLICATION = "homeworks";
 	// Define the explorer type
@@ -26,6 +27,7 @@ public class Homeworks extends BaseServer {
 	public final static String HOMEWORKS_COLLECTION = "homeworks";
 	// The explorer plugin
 	private HomeworksExplorerPlugin plugin;
+	
 
 	@Override
 	public void start(final Promise<Void> startPromise) throws Exception {
@@ -46,7 +48,7 @@ public class Homeworks extends BaseServer {
 		final IExplorerPluginClient mainClient = IExplorerPluginClient.withBus(vertx, APPLICATION, TYPE);
 		final Map<String, IExplorerPluginClient> pluginClientPerCollection = new HashMap<>();
 		pluginClientPerCollection.put(HOMEWORKS_COLLECTION, mainClient);
-		setRepositoryEvents(new ExplorerRepositoryEvents(new MongoDbRepositoryEvents(vertx), pluginClientPerCollection, mainClient));
+		setRepositoryEvents(new ExplorerRepositoryEvents(new MongoDbRepositoryEvents(vertx, MANAGER_RIGHT, null, null), pluginClientPerCollection, mainClient));
 
 		// Start Explorer plugin
 		this.plugin.start();
