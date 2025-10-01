@@ -313,7 +313,7 @@ export class Notebook implements Shareable, Selectable {
       let repeat = this.repeats.find((repeat) => repeat.id == entry.repeatId);
       if (repeat) {
         let itemdate = moment.utc(day.date).startOf("day");
-        let endDate = moment.utc(repeat._endDate).startOf("day");
+        let endDate = moment(repeat._endDate).startOf("day");
         let addDay = function () {
           itemdate.add(1, "days");
         };
