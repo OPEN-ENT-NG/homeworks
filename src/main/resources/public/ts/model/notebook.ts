@@ -84,6 +84,25 @@ export class Notebook implements Shareable, Selectable {
     }
   }
 
+  getLocalDay(date: Date): DayOfWeek {
+    switch (date.getDay()) {
+      case 0:
+        return "Su";
+      case 1:
+        return "M";
+      case 2:
+        return "Tu";
+      case 3:
+        return "W";
+      case 4:
+        return "Th";
+      case 5:
+        return "F";
+      case 6:
+        return "Sa";
+    }
+  }
+
   get myRights() {
     return this.rights.myRights;
   }
@@ -312,7 +331,7 @@ export class Notebook implements Shareable, Selectable {
     if (entry.repeatId) {
       let repeat = this.repeats.find((repeat) => repeat.id == entry.repeatId);
       if (repeat) {
-        let itemdate = moment.utc(day.date).startOf("day");
+        let itemdate = moment(day.date).startOf("day");
         let endDate = moment(repeat._endDate).startOf("day");
         let addDay = function () {
           itemdate.add(1, "days");
@@ -329,7 +348,7 @@ export class Notebook implements Shareable, Selectable {
         while (itemdate.isBefore(endDate) || itemdate.isSame(endDate, "date")) {
           cpt++;
           if (
-            repeat.pattern.days.indexOf(this.getDay(itemdate.toDate())) !==
+            repeat.pattern.days.indexOf(this.getLocalDay(itemdate.toDate())) !==
               -1 &&
             (repeat.pattern.paceSize !== 2 || Math.floor(cpt / 7) % 2 !== 1)
           ) {
