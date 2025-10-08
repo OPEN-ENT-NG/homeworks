@@ -127,7 +127,7 @@
   "homeworks.recurrent.repeat.week.tu": "Ma",
   "homeworks.recurrent.repeat.week.two": "2 semaines",
   "homeworks.recurrent.repeat.week.w": "Me",
-  "homeworks.recurrent.until": "Jusqu'au (exclu)",
+  "homeworks.recurrent.until": "Jusqu'au (inclus)",
   "homeworks.recurrent.validate": "Valider",
   "homeworks.remove.confirm": "Confirmez-vous la suppression de cette activité ?",
   "homeworks.restore.lightbox.back.edit": "Revenir à l'édition",
