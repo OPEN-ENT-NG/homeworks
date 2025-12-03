@@ -586,8 +586,16 @@ public class HomeworksController extends MongoDbControllerHelper {
 
 								homeworksService.updateEntry(homeworkId, data, new Handler<Either<String,JsonObject>>() {
 									public void handle(Either<String, JsonObject> event) {
-										if(event.isRight() && doNotify){
-											notifyHomeWorkModified(request, homework, user);
+										if(event.isRight()){
+											log.info(String.format(
+												"User %s updated entry %s in homeworks %s",
+												user.getUserId(),
+												data.getString("entryid"),
+												homeworkId
+											));
+											if(doNotify) {
+												notifyHomeWorkModified(request, homework, user);
+											}
 										}
 										if (event.isLeft()) {
 											log.error("[Homeworks] Error: " + event.left().getValue());
