@@ -12,9 +12,9 @@
 
     <groupId>fr.wseduc</groupId>
     <artifactId>homeworks</artifactId>
-    <version>3.1-zookeeper-SNAPSHOT</version>
+    <version>3.1-SNAPSHOT</version>
 
-    <scm><!-- Adapter avec l'url du repertoire (github, gitlab...) -->
+    <scm>
         <connection>scm:git:https://github.com/edificeio/homeworks.git</connection>
         <developerConnection>scm:git:https://github.com/edificeio/homeworks.git</developerConnection>
         <url>https://github.com/edificeio/homeworks</url>
@@ -28,11 +28,11 @@
         </repository>
     </repositories>
 
-    <properties><!-- Reporter les versions des dépendances de gradle.properties -->
-        <entcore.version>6.10-zookeeper-SNAPSHOT</entcore.version>
+    <properties>
+        <entcore.version>6.13-SNAPSHOT</entcore.version>
     </properties>
 
-    <dependencies><!-- Reporter les dépendances qui étaient dans build.gradle > dependencies -->
+    <dependencies>
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-core</artifactId>
