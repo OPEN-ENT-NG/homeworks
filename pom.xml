@@ -12,7 +12,7 @@
 
     <groupId>fr.wseduc</groupId>
     <artifactId>homeworks</artifactId>
-    <version>3.1.2</version>
+    <version>3.1-SNAPSHOT</version>
 
     <scm>
         <connection>scm:git:https://github.com/edificeio/homeworks.git</connection>
@@ -29,7 +29,7 @@
     </repositories>
 
     <properties>
-        <entcore.version>6.13.3</entcore.version>
+        <entcore.version>6.13-SNAPSHOT</entcore.version>
     </properties>
 
     <dependencies>
