@@ -2,6 +2,10 @@
   "name": "fr.wseduc~homeworks",
   "config": {
     "main": "fr.wseduc.homeworks.Homeworks",
+    "probes": [
+      "org.entcore.common.http.health.Neo4jProbe",
+      "org.entcore.common.http.health.MongoProbe"
+    ],
     "port": 8224,
     "csrf-token": {{ csrfToken | default('true') }},
     "app-name": "Cahier de texte",
