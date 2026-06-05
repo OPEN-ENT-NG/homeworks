@@ -1,6 +1,6 @@
 {
   "name": "@edifice.io/homeworks",
-  "version": "4.0.1-dev.0",
+  "version": "4.0.1-develop-pedago.0",
   "private": true,
   "description": "Homeworks application",
   "author": "Edifice",
@@ -42,8 +42,8 @@
   },
   "pnpm": {
     "overrides": {
-      "@edifice.io/react": "develop",
-      "@edifice.io/client": "develop",
+      "@edifice.io/react": "develop-pedago",
+      "@edifice.io/client": "develop-pedago",
       "@tanstack/react-query": "5.90.21",
       "react": "18.3.1",
       "react-dom": "18.3.1"
