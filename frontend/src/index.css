@@ -1,0 +1,873 @@
+/* Homeworks — Notebook visual styles */
+/* Faithfully reproducing legacy notebook appearance */
+
+:root {
+  --hw-monday: var(--edifice-green);
+  --hw-tuesday: var(--edifice-purple);
+  --hw-wednesday: var(--edifice-blue);
+  --hw-thursday: var(--edifice-red);
+  --hw-friday: var(--edifice-orange);
+  --hw-saturday: var(--edifice-yellow);
+  --hw-border: #3889c1;
+  --hw-text: #414254;
+}
+
+.notebook {
+  color: var(--hw-text);
+}
+
+.notebook * {
+  box-sizing: border-box;
+}
+
+/* Breadcrumb — "Carnet d'activités" above the notebook */
+/* Card wrapping metadata + notebook book — white panel on grey page background */
+.notebook-card {
+  background: #fff;
+  border-radius: 2px;
+  padding: 20px 0;
+}
+
+/* Metadata — notebook title + author/date info */
+.notebook-metadata {
+  margin: 0 0 15px;
+}
+
+.notebook-metadata em {
+  font-size: 1.6rem;
+  color: #666;
+}
+
+.notebook-metadata .notebook-owner-link {
+  color: var(--hw-border);
+  font-style: italic;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.notebook-metadata .notebook-owner-link:hover {
+  color: #ff8d2e;
+  text-decoration: none;
+}
+
+/* Book wrapper — flex layout for book + side tabs */
+.notebook-wrapper {
+  display: flex;
+  min-height: 770px;
+  justify-content: center;
+}
+
+/* Book container — top/bottom/right blue border + spiral background (repeat-y) */
+.notebook-book {
+  /* Fluid: keep the 875px design width but shrink to fit narrow desktops so the
+     day tabs and spiral never overflow the card (down to the 800px breakpoint). */
+  flex: 0 1 875px;
+  min-width: 0;
+  padding-bottom: 16px;
+  position: relative;
+  max-height: 100%;
+  transition: background-color 0.2s ease-in 0s;
+  border-top: 7px solid var(--notebook-border-color, var(--hw-border));
+  border-bottom: 7px solid var(--notebook-border-color, var(--hw-border));
+  border-right: 7px solid var(--notebook-border-color, var(--hw-border));
+}
+
+/* Spiral PNG — above borders, below content */
+.notebook-book::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background-image: var(--notebook-bg);
+  background-repeat: repeat-y;
+  background-position: left top;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Left blue border — offset to center on the spiral binding */
+.notebook-book::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  left: 17px;
+  width: 7px;
+  background-color: var(--notebook-border-color, var(--hw-border));
+  z-index: 0;
+}
+
+/* Topbar — notebook header with week label and navigation */
+.notebook-topbar {
+  padding-top: 15px;
+  height: 70px;
+  margin-left: 70px;
+  margin-right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.notebook-topbar-week-label {
+  font-size: 2.6rem;
+  max-width: 450px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: uppercase;
+  margin: 0;
+  font-weight: normal;
+  font-family: var(--edifice-family-primary);
+  color: var(--notebook-border-color, var(--hw-border));
+}
+
+.notebook-topbar h2 {
+  font-size: 2.6rem;
+  max-width: 450px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  color: var(--notebook-border-color, var(--hw-border));
+}
+
+.notebook-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notebook-topbar-nav .btn,
+.notebook-topbar-day-nav .btn {
+  --edifice-btn-color: var(--notebook-border-color, var(--hw-border));
+  --edifice-btn-hover-color: var(--notebook-border-color, var(--hw-border));
+}
+
+.notebook-topbar-nav .calendar-icon {
+  color: var(--hw-friday);
+  font-size: 1.8rem;
+  display: flex;
+  align-items: center;
+}
+
+.hw-week-picker-wrapper {
+  position: relative;
+}
+
+.hw-week-picker-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* Content — main white area inside the notebook */
+.notebook-content {
+  /* Fluid: fills the book width minus the spiral binding gutter (margin-left),
+     so it shrinks with the book instead of forcing a fixed 808px width. */
+  width: auto;
+  min-width: 0;
+  margin-left: 60px;
+  padding: 15px;
+  overflow: auto;
+  background: white;
+  position: relative;
+  z-index: 2;
+}
+
+/* Side — day tabs sidebar (positioned on the RIGHT) */
+.notebook-side {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* SEMAINE tab — absolutely positioned inside notebook-book, above the top border */
+.notebook-side-week-tab {
+  position: absolute;
+  top: -47px;
+  right: 30px;
+  width: 120px;
+  height: 40px;
+  border-radius: 10px 10px 0 0;
+  text-transform: uppercase;
+  font-size: 1.4rem;
+  font-family: 'Roboto', sans-serif;
+  cursor: pointer;
+  border: none;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--hw-border);
+  color: white;
+  font-weight: bold;
+  letter-spacing: 1px;
+  transition: opacity 0.25s ease-in-out;
+  z-index: 2;
+}
+
+.notebook-side-week-tab:hover {
+  opacity: 0.8;
+}
+
+.notebook-side-week-tab.active {
+  opacity: 1;
+}
+
+.notebook-side-week-tab-label {
+  font-size: 2.4rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: var(--edifice-family-primary);
+}
+
+/* Day tabs */
+.notebook-side-tab {
+  width: 40px;
+  height: 125px;
+  border-radius: 0 20px 20px 0;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  font-size: 2.4rem;
+  font-family: var(--edifice-family-primary);
+  cursor: pointer;
+  opacity: 0.5;
+  transition: all 0.25s ease-in-out 0s;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notebook-side-tab:hover,
+.notebook-side-tab.active {
+  opacity: 1;
+}
+
+.notebook-side-tab:focus-visible {
+  outline: 2px solid var(--hw-border);
+  outline-offset: 2px;
+}
+
+/* Short labels and the inline "Semaine" tab are mobile-only (see media query) */
+.notebook-side-tab-short {
+  display: none;
+}
+
+.notebook-side-tab-week {
+  display: none;
+}
+
+.notebook-side-tab.monday {
+  background-color: var(--hw-monday);
+}
+.notebook-side-tab.tuesday {
+  background-color: var(--hw-tuesday);
+}
+.notebook-side-tab.wednesday {
+  background-color: var(--hw-wednesday);
+}
+.notebook-side-tab.thursday {
+  background-color: var(--hw-thursday);
+}
+.notebook-side-tab.friday {
+  background-color: var(--hw-friday);
+}
+.notebook-side-tab.saturday {
+  background-color: var(--hw-saturday);
+}
+
+.notebook-side-tab-label {
+  transform: rotate(90deg);
+  transform-origin: center center;
+  text-align: center;
+  color: black;
+  font-weight: bold;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  font-size: 2.4rem;
+}
+
+[data-product='neo'] {
+  .notebook-side-week-tab-label {
+    font-size: 1.8rem;
+  }
+  .notebook-side-tab-label {
+    font-size: 1.8rem;
+  }
+}
+
+/* Table — entries table inside content */
+.notebook-table {
+  line-height: 24px;
+  min-height: 650px;
+  width: 100%;
+  position: relative;
+}
+
+/* Weekly view */
+.weekly-view .homework-day {
+  border-left: 5px solid;
+  margin-bottom: 0;
+}
+
+.weekly-view .homework-day.monday {
+  border-left-color: var(--hw-monday);
+}
+.weekly-view .homework-day.tuesday {
+  border-left-color: var(--hw-tuesday);
+}
+.weekly-view .homework-day.wednesday {
+  border-left-color: var(--hw-wednesday);
+}
+.weekly-view .homework-day.thursday {
+  border-left-color: var(--hw-thursday);
+}
+.weekly-view .homework-day.friday {
+  border-left-color: var(--hw-friday);
+}
+.weekly-view .homework-day.saturday {
+  border-left-color: var(--hw-saturday);
+}
+
+/* Day date header — colored dashed separator */
+.weekly-view .homework-day-date {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  font-family: 'Roboto', sans-serif;
+  text-transform: uppercase;
+  text-align: left;
+  font-weight: bold;
+  font-size: 2rem;
+  padding: 10px 25px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+  border-radius: 0;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  cursor: pointer;
+  height: auto;
+  min-height: unset;
+}
+
+.weekly-view .homework-day.monday .homework-day-date {
+  --edifice-btn-color: var(--hw-monday);
+  --edifice-btn-hover-color: var(--hw-monday);
+  color: var(--hw-monday);
+  border-bottom-color: var(--hw-monday);
+}
+.weekly-view .homework-day.tuesday .homework-day-date {
+  --edifice-btn-color: var(--hw-tuesday);
+  --edifice-btn-hover-color: var(--hw-tuesday);
+  color: var(--hw-tuesday);
+  border-bottom-color: var(--hw-tuesday);
+}
+.weekly-view .homework-day.wednesday .homework-day-date {
+  --edifice-btn-color: var(--hw-wednesday);
+  --edifice-btn-hover-color: var(--hw-wednesday);
+  color: var(--hw-wednesday);
+  border-bottom-color: var(--hw-wednesday);
+}
+.weekly-view .homework-day.thursday .homework-day-date {
+  --edifice-btn-color: var(--hw-thursday);
+  --edifice-btn-hover-color: var(--hw-thursday);
+  color: var(--hw-thursday);
+  border-bottom-color: var(--hw-thursday);
+}
+.weekly-view .homework-day.friday .homework-day-date {
+  --edifice-btn-color: var(--hw-friday);
+  --edifice-btn-hover-color: var(--hw-friday);
+  color: var(--hw-friday);
+  border-bottom-color: var(--hw-friday);
+}
+.weekly-view .homework-day.saturday .homework-day-date {
+  --edifice-btn-color: var(--hw-saturday);
+  --edifice-btn-hover-color: var(--hw-saturday);
+  color: var(--hw-saturday);
+  border-bottom-color: var(--hw-saturday);
+}
+
+/* Dotted colored separator between day sections */
+.weekly-view .homework-day + .homework-day {
+  border-top: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.weekly-view .homework-day.monday + .homework-day.tuesday {
+  border-top-color: var(--hw-monday);
+}
+.weekly-view .homework-day.tuesday + .homework-day.wednesday {
+  border-top-color: var(--hw-tuesday);
+}
+.weekly-view .homework-day.wednesday + .homework-day.thursday {
+  border-top-color: var(--hw-wednesday);
+}
+.weekly-view .homework-day.thursday + .homework-day.friday {
+  border-top-color: var(--hw-thursday);
+}
+.weekly-view .homework-day.friday + .homework-day.saturday {
+  border-top-color: var(--hw-friday);
+}
+
+/* Entry item */
+.homework-entry {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.homework-entry + .homework-entry {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.homework-entry-subject {
+  width: 200px;
+  flex-shrink: 0;
+  align-self: stretch;
+  padding: 15px;
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 1.8rem;
+  font-weight: bold;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  overflow: visible;
+}
+
+.homework-entry-content {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 15px;
+}
+
+.homework-entry-content p {
+  margin: 0;
+  padding: 0;
+}
+
+.homework-entry--editing .homework-entry-editor .tiptap {
+  min-height: 80px;
+}
+
+.homework-entry-content img {
+  vertical-align: text-bottom;
+  max-width: 100%;
+}
+
+/* Daily view */
+.daily-view-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.notebook-topbar-day-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-view .homework-entry {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.daily-view .homework-entry:first-child {
+  border-top: none;
+}
+
+.daily-view .homework-entry-subject {
+  padding: 10px 5px;
+}
+
+.homework-entry-subject-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+}
+
+.homework-entry-subject-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.hw-tooltip-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.hw-tooltip-content {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+  background: #333;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: normal;
+  line-height: 1.5;
+  padding: 6px 10px;
+  border-radius: 4px;
+  width: max-content;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.hw-tooltip-wrapper:hover .hw-tooltip-content {
+  display: block;
+}
+
+.hw-status-done {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #2ecc71;
+}
+
+.hw-status-todo {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #e74c3c;
+}
+
+.homework-entry--editing {
+  align-items: flex-start;
+}
+
+.homework-entry--editing .homework-entry-subject {
+  align-self: stretch;
+}
+
+.daily-view .homework-entry-content {
+  padding: 10px;
+}
+
+.daily-view .homework-entry-delete {
+  flex-shrink: 0;
+  color: var(--hw-thursday);
+}
+
+/* Entry status checkbox */
+.homework-entry-status {
+  flex-shrink: 0;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Empty screen — centered in full zone, image respects its aspect ratio */
+.notebook-table:has(.emptyscreen) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notebook-table .emptyscreen img {
+  height: auto;
+  max-width: unset;
+}
+
+.notebook-table .emptyscreen .emptyscreen-image {
+  max-width: unset;
+}
+
+/* Responsive — tablet */
+@media screen and (max-width: 800px) {
+  .notebook-wrapper {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .notebook-book {
+    width: 100%;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    border-right: none;
+    padding-bottom: 0;
+    background-image: none !important;
+  }
+
+  .notebook-book::before,
+  .notebook-book::after {
+    display: none;
+  }
+
+  /* Day navigation becomes a horizontal segmented tab bar at the top */
+  .notebook-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 16px 8px;
+    order: -1;
+    margin: 0 0 16px;
+    padding: 4px 0;
+  }
+
+  .notebook-side-tab {
+    width: auto;
+    min-width: 44px;
+    height: 40px;
+    padding: 0 12px;
+    margin: 0;
+    border-radius: 10px;
+    opacity: 0.6;
+    flex: 0 0 auto;
+  }
+
+  .notebook-side-tab.active {
+    opacity: 1;
+    box-shadow:
+      0 0 0 2px rgba(0, 0, 0, 0.12),
+      0 2px 5px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Swap the vertical full label for the compact horizontal short label */
+  .notebook-side-tab-label {
+    display: none;
+  }
+
+  .notebook-side-tab-short {
+    display: inline;
+    transform: none;
+    color: #000;
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* Inline "Semaine" tab — own full-width row above the day tabs.
+     Per design: always keep its active (full) color, whatever view is shown
+     — so it never dims to the inactive 0.6 opacity like the day tabs. */
+  .notebook-side-tab-week {
+    display: flex;
+    flex-basis: 100%;
+    background-color: var(--hw-border);
+    order: -1;
+    opacity: 1;
+  }
+
+  .notebook-side-tab-week .notebook-side-tab-short {
+    color: #fff;
+    text-transform: uppercase;
+  }
+
+  /* Desktop's absolutely-positioned week tab is replaced by the inline one */
+  .notebook-side-week-tab {
+    display: none;
+  }
+
+  .notebook-topbar {
+    margin-left: 0;
+    height: 50px;
+    padding-top: 10px;
+  }
+
+  /* Week view: stack the nav (arrows + calendar) on its own row above the
+     "Semaine du X au X" label, which never fit together on a phone width.
+     Scoped to the week topbar via :has so the day topbar is unaffected. */
+  .notebook-topbar:has(.notebook-topbar-week-label) {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    gap: 4px;
+    /* Breathing room between the week label and the entries below */
+    margin-bottom: 16px;
+  }
+
+  .notebook-topbar:has(.notebook-topbar-week-label) .notebook-topbar-nav {
+    order: -1;
+    justify-content: flex-end;
+  }
+
+  /* Day view: drop the "Créer" button onto its own row so it can't collide
+     with the date on narrow screens. Scoped to the day topbar via :has. */
+  .notebook-topbar:has(.notebook-topbar-day-nav) {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    gap: 8px;
+  }
+
+  .notebook-topbar:has(.notebook-topbar-day-nav) .btn {
+    align-self: flex-end;
+  }
+
+  .notebook-topbar-week-label {
+    font-size: 2.2rem;
+    max-width: 100%;
+  }
+
+  .notebook-topbar h2 {
+    font-size: 2.2rem;
+    width: 100%;
+    max-width: 410px;
+  }
+
+  .notebook-content {
+    width: 100%;
+    margin: 0;
+    padding: 0 15px;
+  }
+
+  /* During editing, stack subject and editor vertically (matches mobile layout)
+     at the same breakpoint as the day tabs moving to the top row. */
+  .daily-view .homework-entry--editing {
+    flex-wrap: wrap;
+  }
+
+  .daily-view .homework-entry--editing .homework-entry-subject {
+    flex: 1;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .daily-view .homework-entry--editing .homework-entry-content {
+    flex-basis: 100%;
+  }
+}
+
+/* Responsive — small tablet */
+@media screen and (max-width: 600px) {
+  .weekly-view .homework-entry {
+    flex-wrap: wrap;
+  }
+
+  .weekly-view .homework-entry-subject {
+    flex-basis: 100%;
+    width: 100%;
+    padding: 10px 25px 0;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .weekly-view .homework-entry-content {
+    padding-left: 35px;
+  }
+
+  .daily-view .homework-entry {
+    flex-wrap: wrap;
+  }
+
+  .daily-view .homework-entry-subject {
+    flex: 1;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .daily-view .homework-entry-content {
+    flex-basis: 100%;
+  }
+}
+
+/* Utility */
+.hw-clickable {
+  cursor: pointer;
+}
+
+/* Recurrence indicator — shared style for icon (week) and button (day) */
+.hw-recurrence-icon,
+.hw-recurrence-btn {
+  flex-shrink: 0;
+  opacity: 0.6;
+  color: var(--hw-text);
+}
+
+.hw-recurrence-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.hw-entry-input {
+  width: 100%;
+  font: inherit;
+  border: 1px dashed rgba(0, 0, 0, 0.1);
+  padding: 4px 8px;
+  background: transparent;
+  border-radius: 4px;
+}
+
+.hw-entry-textarea {
+  width: 100%;
+  font: inherit;
+  border: 1px dashed rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  resize: vertical;
+  border-radius: 4px;
+}
+
+/* Recurrence modal */
+.recurrence-section-label {
+  font-size: 1.4rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.recurrence-count {
+  font-style: italic;
+  color: #888;
+}
+
+.recurrence-frequency-col {
+  flex: 0 0 200px;
+}
+
+@media screen and (max-width: 600px) {
+  .recurrence-row {
+    flex-direction: column;
+  }
+
+  .recurrence-frequency-col {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* Bootstrap forces position:absolute + content-box sizing on .modal-header .btn-close
+   which offsets the hover zone from the SVG icon. Reset to EFF btn-icon behaviour. */
+.modal-header .btn-close {
+  position: static;
+  margin-left: auto;
+  align-self: center;
+  flex-shrink: 0;
+  width: auto;
+  height: auto;
+  box-sizing: border-box;
+  padding: 0;
+}
+
+@media screen and (max-width: 600px) {
+  .notebook-card {
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* overflow:auto + z-index on a positioned element creates a stacking context
+     that traps modals (recurrence, multimedia linker) behind the notebook on
+     small screens. Switch to visible so the page scroll handles overflow. */
+  .notebook-content {
+    overflow: visible;
+    padding: 0;
+  }
+
+  /* Remove entry content padding for a flush mobile layout. */
+  .daily-view .homework-entry-content {
+    padding: 10px 0;
+  }
+}

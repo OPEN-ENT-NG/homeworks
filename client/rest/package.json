@@ -1,0 +1,62 @@
+{
+  "name": "@edifice.io/homeworks-client-rest",
+  "version": "1.0.0",
+  "description": "REST client for the Homeworks application",
+  "author": "Edifice",
+  "private": false,
+  "license": "GPL-3.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/browser/index.js",
+      "require": "./dist/node/index.js",
+      "node": "./dist/node/index.js",
+      "react-native": "./dist/browser/index.js",
+      "default": "./dist/browser/index.js"
+    }
+  },
+  "main": "dist/node/index.js",
+  "module": "dist/browser/index.js",
+  "types": "dist/node/index.d.ts",
+  "scripts": {
+    "build": "pnpm run build:node && pnpm run build:browser && pnpm run build:react-native",
+    "build:prod": "NODE_ENV=production pnpm run build:node && pnpm run build:browser && pnpm run build:react-native",
+    "build:browser": "tsc -p tsconfig.browser.json --outDir dist/browser && rest-client-base replace --module browser",
+    "build:node": "tsc -p tsconfig.node.json --outDir dist/node && tsc -p tsconfig.node.json --outDir dist/node",
+    "build:react-native": "tsc -p tsconfig.browser.json --outDir dist/react-native && rest-client-base replace --module react-native",
+    "clean": "rm -rf dist node_modules",
+    "format": "prettier --write src",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "prebuild": "pnpm clean && pnpm install",
+    "prune:prod": "CI=true NPM_CONFIG_IGNORE_SCRIPTS=true pnpm prune --prod --production --loglevel verbose",
+    "publish:main": "pnpm run sync:rn-version && npm publish --no-git-checks --access public --tag=$PUBLISH_TAG --dry-run=${DRY_RUN}",
+    "publish:react-native": "pnpm run sync:rn-version && cp package.json.rn dist/react-native/package.json && cp .npmrc dist/react-native/ && cd dist/react-native && npm publish --no-git-checks --access public --tag=$PUBLISH_TAG --dry-run=${DRY_RUN}",
+    "publish:all": "pnpm run publish:main && pnpm run publish:react-native",
+    "sync:rn-version": "edifice-update-rn-version",
+    "test": "pnpm run prebuild && vitest",
+    "test:coverage": "vitest --coverage",
+    "test:ui": "vitest --ui",
+    "test:watch": "vitest --watch"
+  },
+  "dependencies": {
+    "@edifice.io/rest-client-base": "develop",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.14.2",
+    "reflect-metadata": "0.2.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.35.0",
+    "@types/node": "22.16.0",
+    "eslint": "9.35.0",
+    "glob": "13.0.6",
+    "globals": "16.2.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.2",
+    "typescript-eslint": "8.43.0"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=8"
+  }
+}
