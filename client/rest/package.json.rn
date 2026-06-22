@@ -1,6 +1,6 @@
 {
   "name": "@edifice.io/homeworks-client-rest-rn",
-  "version": "",
+  "version": "4.0.0",
   "description": "React Native compatible version of homeworks-client-rest",
   "author": "Edifice",
   "private": false,
