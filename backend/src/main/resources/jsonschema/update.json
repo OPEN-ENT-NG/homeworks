@@ -22,6 +22,7 @@
 					 		"additionalProperties": false,
 					 		"required": [ "value" ],
 					 		"properties": {
+					 			"_id": { "type": "string" },
 					 			"title": { "type": "string" },
 								"value": { "type": "string" },
 								"repeatId": { "type": "string" }
