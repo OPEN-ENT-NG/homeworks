@@ -56,6 +56,12 @@ interface DayViewProps {
   onSaveRepeat?: (repeat: Repeat, date: string, entry: Entry) => void;
   /** Callback to remove a repeat pattern */
   onRemoveRepeat?: (repeat: Repeat, date: string, entry: Entry) => void;
+  /** Callback to reorder an entry within the day */
+  onReorderEntry?: (
+    date: string,
+    entryId: string,
+    direction: 'up' | 'down',
+  ) => void;
 }
 
 export interface DayViewHandle {
@@ -80,6 +86,7 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
       onDeleteRecurrence,
       onSaveRepeat,
       onRemoveRepeat,
+      onReorderEntry,
     },
     ref,
   ) => {
@@ -170,7 +177,7 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
     return (
       <div className="daily-view" data-testid="homeworks-day-view">
         <div className="notebook-table">
-          {entries.map((entry) => {
+          {entries.map((entry, index) => {
             const isEditing = editingId === entry._id;
             return (
               <div
@@ -198,6 +205,8 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
                     canToggleStatus={canToggleStatus}
                     isFinished={statusMap.get(entry._id) ?? false}
                     isLoading={isLoading}
+                    isFirst={index === 0}
+                    isLast={index === entries.length - 1}
                     onEdit={() => startEditing(entry)}
                     onDelete={() => handleDelete(entry)}
                     onToggleStatus={() =>
@@ -207,6 +216,10 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
                       )
                     }
                     onRecurrenceOpen={() => handleRecurrenceOpen(entry)}
+                    onMoveUp={() => onReorderEntry?.(dateStr, entry._id, 'up')}
+                    onMoveDown={() =>
+                      onReorderEntry?.(dateStr, entry._id, 'down')
+                    }
                   />
                 )}
               </div>

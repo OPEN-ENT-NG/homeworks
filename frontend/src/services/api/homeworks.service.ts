@@ -8,6 +8,7 @@ import type {
   RecurrenceEntriesDto,
   UpdateEntryStatusDto,
   UpdateHomeworkDto,
+  UpdateHomeworkEntriesDto,
 } from '@edifice.io/homeworks-client-rest';
 
 const client = new HomeworksClient({
@@ -28,6 +29,10 @@ export const homeworksService = {
   /** Update a notebook */
   updateHomework: (id: string, data: UpdateHomeworkDto) =>
     client.updateHomework(id, data),
+
+  /** Update a notebook entries */
+  updateHomeworkEntries: (id: string, data: UpdateHomeworkEntriesDto) =>
+    client.updateHomeworkEntries(id, data),
 
   /** Delete a notebook permanently */
   deleteHomework: (id: string) => client.deleteHomework(id),

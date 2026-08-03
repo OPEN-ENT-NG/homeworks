@@ -58,6 +58,7 @@ export const NotebookRoute = () => {
     handleDeleteRecurrence,
     handleSaveRepeat,
     handleRemoveRepeat,
+    handleReorderEntry,
   } = useNotebookMutations(homeworkId, days);
 
   const dayViewRef = useRef<DayViewHandle>(null);
@@ -233,6 +234,7 @@ export const NotebookRoute = () => {
                       onDeleteRecurrence={handleDeleteRecurrence}
                       onSaveRepeat={handleSaveRepeat}
                       onRemoveRepeat={handleRemoveRepeat}
+                      onReorderEntry={handleReorderEntry}
                     />
                   )}
                 </div>

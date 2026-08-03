@@ -7,6 +7,7 @@ import {
   useDeleteRepeat,
   useModifyRecurrenceEntries,
   useDeleteRecurrenceEntries,
+  useReorderEntries,
 } from '~/services/queries/homeworks.queries';
 import {
   computeCreateRecurrence,
@@ -14,6 +15,7 @@ import {
   computeModifyRecurrence,
 } from '~/utils/recurrence';
 import type { Day, Entry, RecurrenceScope, Repeat } from '~/models';
+import { DayDto } from '@edifice.io/homeworks-client-rest';
 
 export const useNotebookMutations = (homeworkId: string, days: Day[]) => {
   const updateEntryStatus = useUpdateEntryStatus(homeworkId);
@@ -23,6 +25,7 @@ export const useNotebookMutations = (homeworkId: string, days: Day[]) => {
   const deleteRepeatMutation = useDeleteRepeat(homeworkId);
   const modifyRecurrenceEntries = useModifyRecurrenceEntries(homeworkId);
   const deleteRecurrenceEntries = useDeleteRecurrenceEntries(homeworkId);
+  const reorderEntries = useReorderEntries(homeworkId);
 
   const isMutating =
     modifyEntry.isPending ||
@@ -30,7 +33,8 @@ export const useNotebookMutations = (homeworkId: string, days: Day[]) => {
     createRepeat.isPending ||
     deleteRepeatMutation.isPending ||
     modifyRecurrenceEntries.isPending ||
-    deleteRecurrenceEntries.isPending;
+    deleteRecurrenceEntries.isPending ||
+    reorderEntries.isPending;
 
   const handleToggleStatus = useCallback(
     (entryId: string, finished: boolean) => {
@@ -145,6 +149,33 @@ export const useNotebookMutations = (homeworkId: string, days: Day[]) => {
     [days, deleteRepeatMutation],
   );
 
+  const handleReorderEntry = useCallback(
+    (date: string, entryId: string, direction: 'up' | 'down') => {
+      const day = days.find((d) => d.date === date);
+      if (!day) return;
+
+      const entries = [...day.entries];
+      const idx = entries.findIndex((e) => e._id === entryId);
+      if (idx === -1) return;
+      if (direction === 'up' && idx === 0) return;
+      if (direction === 'down' && idx === entries.length - 1) return;
+
+      // swap entries index
+      const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+      const temp = entries[idx];
+      entries[idx] = entries[swapIdx];
+      entries[swapIdx] = temp;
+
+      const updatedDays = days.map((d) => ({
+        ...d,
+        entries: d.date === date ? entries : d.entries,
+      })) as unknown as DayDto[];
+
+      reorderEntries.mutate({ data: updatedDays });
+    },
+    [days, reorderEntries],
+  );
+
   return {
     isMutating,
     handleToggleStatus,
@@ -154,5 +185,6 @@ export const useNotebookMutations = (homeworkId: string, days: Day[]) => {
     handleDeleteRecurrence,
     handleSaveRepeat,
     handleRemoveRepeat,
+    handleReorderEntry,
   };
 };

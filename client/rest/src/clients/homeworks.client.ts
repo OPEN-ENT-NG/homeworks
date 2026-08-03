@@ -15,6 +15,7 @@ import {
   UpdateEntryStatusDto,
   EntryStatusDto,
   ShareRightDto,
+  UpdateHomeworkEntriesDto,
 } from "../dtos";
 
 /**
@@ -100,6 +101,26 @@ export class HomeworksClient extends BaseApiClient {
   ): Promise<HomeworkResponseDto> {
     return this.put<HomeworkResponseDto>(
       `/homeworks/${id}`,
+      data,
+      undefined,
+      options,
+    );
+  }
+
+  /**
+   * Update a homework notebook's entries.
+   * @param id - Unique identifier of the notebook to update
+   * @param data - Entries
+   * @param options - Additional request options
+   * @returns The updated notebook
+   */
+  async updateHomeworkEntries(
+    id: string,
+    data: UpdateHomeworkEntriesDto,
+    options?: RequestOptions,
+  ): Promise<HomeworkResponseDto> {
+    return this.put<HomeworkResponseDto>(
+      `/homeworks/${id}/entries`,
       data,
       undefined,
       options,

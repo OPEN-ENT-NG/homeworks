@@ -7,7 +7,9 @@ import type {
   EntryRefDto,
   RecurrenceEntriesDto,
   UpdateEntryStatusDto,
+  UpdateHomeworkEntriesDto,
 } from '@edifice.io/homeworks-client-rest';
+
 import { homeworksService } from '~/services/api/homeworks.service';
 
 /** Query key factory for homeworks */
@@ -166,6 +168,25 @@ export const useDeleteRecurrenceEntries = (homeworkId: string) => {
         queryKey: homeworkKeys.detail(homeworkId),
       });
       toast.success(t('homeworks.save.modification.remove'));
+    },
+    onError: () => {
+      toast.error(t('homeworks.error'));
+    },
+  });
+};
+
+/** Reorder entries within a day by updating the full notebook data */
+export const useReorderEntries = (homeworkId: string) => {
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const { t } = useTranslation('homeworks');
+  return useMutation({
+    mutationFn: (data: UpdateHomeworkEntriesDto) =>
+      homeworksService.updateHomeworkEntries(homeworkId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: homeworkKeys.detail(homeworkId),
+      });
     },
     onError: () => {
       toast.error(t('homeworks.error'));

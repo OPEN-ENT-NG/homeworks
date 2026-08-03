@@ -248,6 +248,12 @@ export class UpdateHomeworkDto {
   repeats?: RepeatDto[];
 }
 
+export class UpdateHomeworkEntriesDto {
+  @ApiPropertyOptional({ description: "Updated entries data", type: [DayDto] })
+  @IsArray()
+  data: DayDto[];
+}
+
 /** Entry reference for single entry operations */
 export class EntryRefDto {
   @ApiProperty({ description: "Target date for the entry (YYYY-MM-DD)", example: "2024-09-15" })

@@ -429,6 +429,12 @@
   border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+.homework-entry-arrows {
+  cursor: pointer;
+  padding: 8px 16px 8px 0px;
+  color: var(--hw-border);
+}
+
 .homework-entry-subject {
   width: 200px;
   flex-shrink: 0;

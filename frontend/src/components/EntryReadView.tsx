@@ -1,7 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton, Switch } from '@edifice.io/react';
 import { Editor } from '@edifice.io/react/editor';
-import { IconDelete, IconRefresh } from '@edifice.io/react/icons';
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconDelete,
+  IconRefresh,
+} from '@edifice.io/react/icons';
 import type { Entry, Repeat } from '~/models';
 
 interface RecurrenceBadgeProps {
@@ -65,10 +70,14 @@ export interface EntryReadViewProps {
   canToggleStatus: boolean;
   isFinished: boolean;
   isLoading: boolean;
+  isFirst?: boolean;
+  isLast?: boolean;
   onEdit: () => void;
   onDelete: () => void;
   onToggleStatus: () => void;
   onRecurrenceOpen: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }
 
 export const EntryReadView = ({
@@ -78,10 +87,14 @@ export const EntryReadView = ({
   canToggleStatus,
   isFinished,
   isLoading,
+  isFirst = false,
+  isLast = false,
   onEdit,
   onDelete,
   onToggleStatus,
   onRecurrenceOpen,
+  onMoveUp,
+  onMoveDown,
 }: EntryReadViewProps) => {
   const { t } = useTranslation('homeworks');
 
@@ -89,8 +102,22 @@ export const EntryReadView = ({
     if (canEdit && (e.key === 'Enter' || e.key === ' ')) onEdit();
   };
 
+  const handleArrowUpClick = () => {
+    if (canEdit && !isFirst) onMoveUp?.();
+  };
+
+  const handleArrowDownClick = () => {
+    if (canEdit && !isLast) onMoveDown?.();
+  };
+
   return (
     <>
+      <div className="homework-entry-arrows">
+        {!isFirst && (
+          <IconArrowUp className="mb-8" onClick={handleArrowUpClick} />
+        )}
+        {!isLast && <IconArrowDown onClick={handleArrowDownClick} />}
+      </div>
       <div
         className={`homework-entry-subject${canEdit ? ' hw-clickable' : ''}`}
         role={canEdit ? 'button' : undefined}
