@@ -23,6 +23,7 @@ public interface HomeworksService {
 	public void getHomework(String id, Handler<Either<String, JsonObject>> handler);
 	public void listHomeworks(UserInfos user, Handler<Either<String, JsonArray>> handler);
 	public void updateHomework(UserInfos user, String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
+	public void updateHomeworkEntries(UserInfos user, String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
 	public void deleteHomework(UserInfos user, String id, Handler<Either<String, JsonObject>> handler);
 	
 	//TRASHBIN

@@ -180,6 +180,21 @@ public class HomeworksController extends MongoDbControllerHelper {
 	}
 
 	/**
+	 * Updates a homework notebook entries
+	 * @param request Incoming request
+	 */
+	@Put("/:id/entries")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void updateHomeworkEntries(final HttpServerRequest request) {
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
+			final String id = request.params().get("id");
+			RequestUtils.bodyToJson(request, data -> {
+				homeworksService.updateHomeworkEntries(user, id, data, defaultResponseHandler(request));
+			});
+		});
+	}
+
+	/**
 	 * Deletes a single homework notebook based on its id.
 	 * @param request Incoming request
 	 */

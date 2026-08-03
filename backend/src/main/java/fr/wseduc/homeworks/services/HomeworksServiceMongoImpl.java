@@ -128,6 +128,10 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 		});
 	}
 
+	public void updateHomeworkEntries(UserInfos user, String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		super.update(id, data, handler);
+	}
+
 	public void trashHomework(String id, Handler<Either<String, JsonObject>> handler) {
 		Bson query = eq("_id", id);
 		MongoUpdateBuilder modifier = new MongoUpdateBuilder();
