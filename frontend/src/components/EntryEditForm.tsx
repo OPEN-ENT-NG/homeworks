@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Flex, FormControl, Input } from '@edifice.io/react';
 import { Editor } from '@edifice.io/react/editor';
 import type { EditorInstance } from '@edifice.io/react/editor';
 import { IconRefresh } from '@edifice.io/react/icons';
 import type { Entry } from '~/models';
+import { ConfirmSaveModal } from './ConfirmSaveModal';
 
 export interface EntryEditFormProps {
   entry: Entry;
@@ -15,6 +17,7 @@ export interface EntryEditFormProps {
   onSave: () => void;
   onCancel: () => void;
   onRecurrence: () => void;
+  shouldConfirmOnSave?: boolean;
 }
 
 export const EntryEditForm = ({
@@ -27,8 +30,24 @@ export const EntryEditForm = ({
   onSave,
   onCancel,
   onRecurrence,
+  shouldConfirmOnSave = false,
 }: EntryEditFormProps) => {
   const { t } = useTranslation('homeworks');
+  const [isConfirmSaveOpen, setIsConfirmSaveOpen] = useState(false);
+
+  const handleSave = () => {
+    if (shouldConfirmOnSave) {
+      setIsConfirmSaveOpen(true);
+      return;
+    }
+    onSave();
+  };
+
+  const handleConfirmSave = () => {
+    setIsConfirmSaveOpen(false);
+    onSave();
+  };
+
   return (
     <>
       <div className="homework-entry-subject">
@@ -65,7 +84,7 @@ export const EntryEditForm = ({
             <Button
               color="primary"
               variant="filled"
-              onClick={onSave}
+              onClick={handleSave}
               disabled={isLoading}
               data-testid={`homeworks-button-save-${testIdSuffix}`}
             >
@@ -93,6 +112,11 @@ export const EntryEditForm = ({
           </Flex>
         </Flex>
       </div>
+      <ConfirmSaveModal
+        isOpen={isConfirmSaveOpen}
+        handleCancel={() => setIsConfirmSaveOpen(false)}
+        handleSave={handleConfirmSave}
+      />
     </>
   );
 };

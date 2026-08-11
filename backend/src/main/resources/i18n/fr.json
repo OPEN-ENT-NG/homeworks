@@ -219,6 +219,8 @@
   "homeworks.week.of": "Semaine du",
   "homeworks.week.to": "au",
   "homeworks.weekTitle": "Semaine du [[getFormattedFirstOfWeek(display.pickedDayOfWeek)]] au [[getFormattedLastOfWeek(display.pickedDayOfWeek)]]",
+  "homeworks.deconnexion.modal.title": "Rappel sur le droit à la déconnexion",
+  "homeworks.deconnexion.modal.content": "Afin de préserver la sérénité des élèves et leur droit à la déconnexion, nous vous recommandons de donner les devoirs en classe et ensuite les reporter sous forme numérique dans un délai raisonnable.",
   "import.file": "Importer",
   "loading": "Chargement",
   "pushnotif.homeworks.modified1": "Le cahier de textes",

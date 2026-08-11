@@ -14,6 +14,7 @@ import {
   useEntryDeletion,
   useRecurrenceConfig,
 } from '~/hooks';
+import { hasRecurrenceWithinNext48Hours } from '~/utils/recurrence';
 import { DayViewModals } from './components';
 import emptyScreenImg from '~/assets/img/5illus-cahier-texte.svg';
 
@@ -158,6 +159,17 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
       onEditingChange?.(editingId !== null);
     }, [editingId, onEditingChange]);
 
+    const shouldConfirmSaveForEntry = (entry: Entry): boolean => {
+      const isNewEntry = entry._id === newEntry?._id;
+      const repeat = isNewEntry
+        ? pendingRepeat
+        : (repeats.find((r) => r.id === entry.repeatId) ?? null);
+
+      if (!repeat) return false;
+
+      return hasRecurrenceWithinNext48Hours(dateStr, repeat);
+    };
+
     const isAnyEditing = editingId !== null || newEntry !== null;
     const entries = day?.entries ?? [];
 
@@ -196,6 +208,7 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
                     onSave={() => handleSave(entry, openModifyScope)}
                     onCancel={handleCancelRequest}
                     onRecurrence={() => handleRecurrenceOpen(entry)}
+                    shouldConfirmOnSave={shouldConfirmSaveForEntry(entry)}
                   />
                 ) : (
                   <EntryReadView
@@ -241,6 +254,7 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
                 onSave={() => handleSave(newEntry, openModifyScope)}
                 onCancel={handleCancelRequest}
                 onRecurrence={() => handleRecurrenceOpen(newEntry)}
+                shouldConfirmOnSave={shouldConfirmSaveForEntry(newEntry)}
               />
             </div>
           )}

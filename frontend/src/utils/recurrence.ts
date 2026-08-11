@@ -235,3 +235,56 @@ export const countRecurrenceOccurrences = (
 
   return count + 1; // +1 for the original entry
 };
+
+/**
+ * Return true when at least one recurrence occurrence is scheduled for today
+ * or tomorrow (within the next 48h window).
+ *
+ * @param startDate - Start date (YYYY-MM-DD)
+ * @param repeat - The repeat pattern
+ */
+export const hasRecurrenceWithinNext48Hours = (
+  startDate: string,
+  repeat: Repeat,
+): boolean => {
+  if (!repeat.endDate) return false;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const in48hLimit = new Date(today);
+  in48hLimit.setDate(in48hLimit.getDate() + 2);
+
+  const start = new Date(startDate + 'T00:00:00');
+  const end = new Date(repeat.endDate + 'T00:00:00');
+
+  if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < today) {
+    return false;
+  }
+
+  const current = new Date(start);
+  while (current <= end) {
+    const isInWindow = current >= today && current < in48hLimit;
+    if (isInWindow) {
+      const isStartDate = current.getTime() === start.getTime();
+      if (isStartDate) return true;
+
+      const dow = getDayOfWeek(current);
+      const daysSinceStart = Math.floor(
+        (current.getTime() - start.getTime()) / (24 * 60 * 60 * 1000),
+      );
+
+      const matchesPattern =
+        !!dow &&
+        repeat.pattern.days.includes(dow) &&
+        (repeat.pattern.paceSize !== 2 ||
+          Math.floor(daysSinceStart / 7) % 2 !== 1);
+
+      if (matchesPattern) return true;
+    }
+
+    current.setDate(current.getDate() + 1);
+  }
+
+  return false;
+};
