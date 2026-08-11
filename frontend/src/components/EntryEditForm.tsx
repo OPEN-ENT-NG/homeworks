@@ -112,11 +112,13 @@ export const EntryEditForm = ({
           </Flex>
         </Flex>
       </div>
-      <ConfirmSaveModal
-        isOpen={isConfirmSaveOpen}
-        handleCancel={() => setIsConfirmSaveOpen(false)}
-        handleSave={handleConfirmSave}
-      />
+      {isConfirmSaveOpen && (
+        <ConfirmSaveModal
+          isOpen={isConfirmSaveOpen}
+          handleCancel={() => setIsConfirmSaveOpen(false)}
+          handleSave={handleConfirmSave}
+        />
+      )}
     </>
   );
 };
