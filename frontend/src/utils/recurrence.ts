@@ -288,3 +288,17 @@ export const hasRecurrenceWithinNext48Hours = (
 
   return false;
 };
+
+/** Return true when a selected date is today or tomorrow. */
+export const isDateWithinNext48Hours = (dateStr: string): boolean => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const selectedDate = new Date(dateStr + 'T00:00:00');
+  if (isNaN(selectedDate.getTime())) return false;
+
+  const in48hLimit = new Date(today);
+  in48hLimit.setDate(in48hLimit.getDate() + 2);
+
+  return selectedDate >= today && selectedDate < in48hLimit;
+};
