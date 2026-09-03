@@ -113,10 +113,10 @@ export const EntryReadView = ({
   return (
     <>
       <div className="homework-entry-arrows">
-        {!isFirst && (
+        {!isFirst && canEdit && (
           <IconArrowUp className="mb-8" onClick={handleArrowUpClick} />
         )}
-        {!isLast && <IconArrowDown onClick={handleArrowDownClick} />}
+        {!isLast && canEdit && <IconArrowDown onClick={handleArrowDownClick} />}
       </div>
       <div
         className={`homework-entry-subject${canEdit ? ' hw-clickable' : ''}`}
