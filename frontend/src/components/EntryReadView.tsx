@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Switch } from '@edifice.io/react';
+import { Button, IconButton, Switch, useDate } from '@edifice.io/react';
 import { Editor } from '@edifice.io/react/editor';
 import {
   IconArrowDown,
@@ -23,17 +23,14 @@ const RecurrenceBadge = ({
   onRecurrenceOpen,
 }: RecurrenceBadgeProps) => {
   const { t } = useTranslation('homeworks');
+  const { formatDate } = useDate();
   const repeat = repeats.find((r) => r.id === entry.repeatId);
   const freqLabel =
     repeat?.pattern.paceSize === 2
       ? t('homeworks.recurrence.biweekly.label')
       : t('homeworks.recurrence.weekly.label');
   const endDateLabel = repeat?.endDate
-    ? new Date(repeat.endDate + 'T00:00:00').toLocaleDateString('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      })
+    ? formatDate(new Date(repeat.endDate + 'T00:00:00'), 'short')
     : '';
 
   return (
@@ -41,7 +38,7 @@ const RecurrenceBadge = ({
       <IconButton
         icon={<IconRefresh />}
         size="sm"
-        variant="ghost"
+        variant="outline"
         color="primary"
         onClick={() => canEdit && onRecurrenceOpen()}
         aria-label={t('homeworks.recurrent')}

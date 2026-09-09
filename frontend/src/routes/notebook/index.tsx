@@ -4,6 +4,7 @@ import {
   AppHeader,
   Breadcrumb,
   LoadingScreen,
+  useDate,
   useEdificeClient,
   useUser,
 } from '@edifice.io/react';
@@ -38,7 +39,7 @@ import { useNotebookMutations } from '~/hooks';
  */
 export const NotebookRoute = () => {
   const { resourceId } = useParams<{ resourceId: string }>();
-  const { t, i18n } = useTranslation('homeworks');
+  const { t } = useTranslation('homeworks');
   const { currentApp } = useEdificeClient();
   const { user } = useUser();
 
@@ -65,6 +66,8 @@ export const NotebookRoute = () => {
   const weekPickerRef = useRef<HTMLInputElement>(null);
   // True while the day view has an entry being created/edited — disables "Créer"
   const [isDayEditing, setIsDayEditing] = useState(false);
+
+  const { formatDate } = useDate();
 
   const viewMode = useViewMode();
   const weekStart = useWeekStart();
@@ -113,8 +116,8 @@ export const NotebookRoute = () => {
   const weekLabel = useMemo(() => {
     const sundayDate = new Date(weekStart);
     sundayDate.setDate(sundayDate.getDate() + 6);
-    return `${t('homeworks.week.of')} ${weekDates[0].date.toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' })} ${t('homeworks.week.to')} ${sundayDate.toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' })}`;
-  }, [weekStart, weekDates, t, i18n.language]);
+    return `${t('homeworks.week.of')} ${formatDate(weekDates[0].date, 'long')} ${t('homeworks.week.to')} ${formatDate(sundayDate, 'long')}`;
+  }, [weekStart, weekDates, t, formatDate]);
 
   const modifiedLabel = useMemo(() => {
     const modifiedDate = notebook?.modified?.$date
@@ -122,15 +125,8 @@ export const NotebookRoute = () => {
       : notebook?.entriesModified?.$date
         ? new Date(notebook.entriesModified.$date)
         : null;
-    return modifiedDate
-      ? modifiedDate.toLocaleDateString(i18n.language, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
-      : '';
-  }, [notebook, i18n.language]);
+    return modifiedDate ? formatDate(modifiedDate, 'long') : '';
+  }, [notebook, formatDate]);
 
   if (isPending) return <LoadingScreen position={false} />;
 
@@ -151,12 +147,7 @@ export const NotebookRoute = () => {
     : undefined;
   const selectedDateStr = selectedDate?.dateStr ?? '';
   const selectedDateLabel = selectedDate
-    ? selectedDate.date.toLocaleDateString(i18n.language, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+    ? formatDate(selectedDate.date, 'dddd D MMMM YYYY')
     : '';
 
   return (

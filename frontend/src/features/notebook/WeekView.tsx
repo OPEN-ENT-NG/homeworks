@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, EmptyScreen } from '@edifice.io/react';
+import { Button, EmptyScreen, useDate } from '@edifice.io/react';
 import { Editor } from '@edifice.io/react/editor';
 import type { Day, Entry, EntryStatus, WeekdayName } from '~/models';
 import type { WeekDate } from '~/hooks';
@@ -55,7 +55,9 @@ export const WeekView = ({
   canToggleStatus = false,
   onDayClick,
 }: WeekViewProps) => {
-  const { t, i18n } = useTranslation('homeworks');
+  const { t } = useTranslation('homeworks');
+
+  const { formatDate } = useDate();
 
   const statusMap = useMemo(
     () => new Map(entryStatuses.map((s) => [s.entryId, s.finished])),
@@ -94,11 +96,7 @@ export const WeekView = ({
         const groups = groupsByDate.get(wd.dateStr);
         if (!groups) return null;
 
-        const dateLabel = wd.date.toLocaleDateString(i18n.language, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        });
+        const dateLabel = formatDate(wd.date, 'dddd D MMMM');
 
         return (
           <div
