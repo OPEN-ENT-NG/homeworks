@@ -11,7 +11,7 @@
   </parent>
   <groupId>fr.wseduc</groupId>
   <artifactId>homeworks</artifactId>
-  <version>4.0-SNAPSHOT</version>
+  <version>4.0.0-develop-pedago-SNAPSHOT</version>
   <scm>
     <connection>scm:git:https://github.com/edificeio/homeworks.git</connection>
     <developerConnection>scm:git:https://github.com/edificeio/homeworks.git</developerConnection>
@@ -25,7 +25,7 @@
     </repository>
   </repositories>
   <properties>
-    <modMongoVersion>4.2-SNAPSHOT</modMongoVersion>
+    <modMongoVersion>4.2-develop-pedago-SNAPSHOT</modMongoVersion>
     <modJsonSchemaValidatorVersion>2.2-SNAPSHOT</modJsonSchemaValidatorVersion>
     <entCoreLibsVersion>6.16-SNAPSHOT</entCoreLibsVersion>
     <entCoreVersion>6.17-SNAPSHOT</entCoreVersion>
