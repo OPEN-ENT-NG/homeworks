@@ -16,12 +16,9 @@ import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
 import io.vertx.core.Handler;
-import org.bson.Document;
 import org.bson.conversions.Bson;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
-
-import com.mongodb.DBObject;
 
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
@@ -305,28 +302,70 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 	}
 
 	@Override
-	public Future<List<EntryStatus>> getEntriesStatus(EntryStatusFilter filter, UserInfos user) {
+	public Future<List<EntryStatus>> getEntriesStatus(String homeworkId, String entryId, String repeatId, UserInfos user,
+													  JsonArray relatives) {
 		final Promise<List<EntryStatus>> promise = Promise.promise();
+
+		// mongo filter
+		final HomeworksService.EntryStatusFilter filter = new HomeworksService.EntryStatusFilter(homeworkId, entryId, repeatId);
+
+		// adding homeworkId, entryId and repeatId to the mongo filters
 		final List<Bson> filters = new ArrayList<>();
 		filters.add(eq("homeworkId", filter.homeworkId));
-		filters.add(eq("userId", user.getUserId()));
-		if(filter.entryId.isPresent()){
-			filters.add(eq("entryId", filter.entryId.get()));
-		}
-		if(filter.repeatId.isPresent()){
-			filters.add(eq("repeatId", filter.repeatId.get()));
-		}
+		filter.entryId.ifPresent(id -> filters.add(eq("entryId", id)));
+		filter.repeatId.ifPresent(id -> filters.add(eq("repeatId", id)));
+
+		// add userIds to the filters (see getStatusUserIds method for more information about userIds to retrieve)
+		final List<String> userIds = getStatusUserIds(user, relatives);
+		filters.add(in("userId", userIds));
+
 		mongo.find(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(and(filters)), MongoDbResult.validResultsHandler(event -> {
 			if (event.isRight()) {
-				promise.complete(event.right().getValue().stream().map(object -> {
-					return ((JsonObject)object).mapTo(EntryStatus.class);
-				}).collect(Collectors.toList()));
+				promise.complete(event.right().getValue()
+						.stream()
+						.map(object -> ((JsonObject)object).mapTo(EntryStatus.class))
+						.collect(Collectors.toList()));
 			} else {
 				log.error("[getEntryStatus]",event.left().getValue());
 				promise.fail(event.left().getValue());
 			}
 		}));
 		return promise.future();
+	}
+
+	/**
+	 * Get userIds to add to entry statys retrieval, rules to follow:
+	 * - current user is a student: get relative Ids + current user id
+	 * - current user is a relative: get children Ids + current user id
+	 * @param user the current user
+	 * @param relatives relatives retrieved from the bus call getUserRelatives, may be empty
+	 * @return List of user ids (String)
+	 */
+	protected List<String> getStatusUserIds(UserInfos user, JsonArray relatives) {
+		final List<String> userIds = new ArrayList<>();
+
+		userIds.add(user.getUserId());
+		if ("Relative".equals(user.getType()) && user.getChildrenIds() != null) {
+			userIds.addAll(user.getChildrenIds());
+		}
+
+		if ("Student".equals(user.getType()) && relatives != null && !relatives.isEmpty()) {
+			for (Object relative : relatives) {
+				if (!(relative instanceof JsonObject)) {
+					continue;
+				}
+				final JsonObject relativeData = ((JsonObject) relative)
+						.getJsonObject("relative", new JsonObject())
+						.getJsonObject("data");
+				if (relativeData != null) {
+					final String relativeId = relativeData.getString("id");
+					if (relativeId != null && !relativeId.isEmpty()) {
+						userIds.add(relativeId);
+					}
+				}
+			}
+		}
+		return userIds;
 	}
 
 	@Override
@@ -354,17 +393,25 @@ public class HomeworksServiceMongoImpl extends MongoDbCrudService implements Hom
 					}
 				}
 			}
-			final Bson query = and(eq("homeworkId", id.homeworkId),
+			final Bson query = and(
+					eq("homeworkId", id.homeworkId),
 					eq("entryId", id.entryId),
-					eq("userId", user.getUserId()));
+					eq("userId", user.getUserId())
+			);
+
 			final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
+			final JsonObject modified = MongoDb.now();
 			modifier.set("finished", finished);
-			if(repeatIdOpt.isPresent()){
-				modifier.set("repeatId",repeatIdOpt.get());
-			}
+			modifier.set("userName", user.getUsername());
+			modifier.set("modified", modified);
+
+            repeatIdOpt.ifPresent(s -> modifier.set("repeatId", s));
+
 			mongo.update(HOMEWORK_ENTRIES_STATUS, MongoQueryBuilder.build(query), modifier.build(), true, false, MongoDbResult.validResultHandler(event -> {
 				if (event.isRight()) {
-					promise.complete(event.right().getValue());
+					promise.complete(event.right().getValue()
+							.put("modified", modified)
+							.put("userName", user.getUsername()));
 				} else {
 					log.error("[updateEntryStatus]",event.left().getValue());
 					promise.fail(event.left().getValue());

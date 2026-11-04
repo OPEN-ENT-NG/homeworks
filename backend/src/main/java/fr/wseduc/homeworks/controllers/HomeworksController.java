@@ -1,18 +1,19 @@
 package fr.wseduc.homeworks.controllers;
 
+import static fr.wseduc.webutils.Utils.handlerToAsyncHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import fr.wseduc.homeworks.Homeworks;
 import fr.wseduc.homeworks.explorer.HomeworksExplorerPlugin;
 import fr.wseduc.homeworks.services.HomeworksService;
 import fr.wseduc.homeworks.services.HomeworksServiceMongoImpl;
+import fr.wseduc.homeworks.to.EntryStatus;
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.rs.*;
 import fr.wseduc.security.ActionType;
@@ -24,7 +25,6 @@ import fr.wseduc.webutils.request.RequestUtils;
 import io.vertx.core.*;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
-import org.entcore.common.controller.ControllerHelper;
 import org.entcore.common.events.EventHelper;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
@@ -633,21 +633,47 @@ public class HomeworksController extends MongoDbControllerHelper {
 	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void getEntryStatus(final HttpServerRequest request) {
 		final String homeworkId = request.params().get("id");
-		final String entryid = request.params().get("entryid");
-		final String repeatid = request.params().get("repeatid");
+		final String entryId = request.params().get("entryid");
+		final String repeatId = request.params().get("repeatid");
+
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(user -> {
-			// only students has status
+			// only students and relatives have status
 			if (!"Student".equals(user.getType()) && !"Relative".equals(user.getType())) {
 				renderJson(request, new JsonArray());
 				return;
 			}
-			final HomeworksService.EntryStatusFilter filter = new HomeworksService.EntryStatusFilter(homeworkId, entryid, repeatid);
-			this.homeworksService.getEntriesStatus(filter, user).onSuccess(e -> {
-				final List<JsonObject> jsons = e.stream().map(JsonObject::mapFrom).collect(Collectors.toList());
-				renderJson(request, new JsonArray(jsons));
-			}).onFailure(e->{
-				renderError(request, new JsonObject().put("error", e.getMessage()));
-			});
+			if ("Relative".equals(user.getType())) {
+				renderEntryStatuses(request,
+						this.homeworksService.getEntriesStatus(homeworkId, entryId, repeatId, user, null));
+				return;
+			}
+
+			// get relatives in order to retrieve potential relatives status change
+			JsonObject message = new JsonObject()
+					.put("action", "getUserRelatives")
+					.put("userId", user.getUserId());
+
+			eb.request("directory", message, handlerToAsyncHandler(messageRes -> {
+				JsonArray relatives = null;
+
+				JsonObject body = messageRes.body();
+				if ("ok".equals(body.getString("status"))) {
+					relatives = body.getJsonArray("result");
+				}
+
+				// call the homeworks service to get entries status
+				renderEntryStatuses(request,
+						this.homeworksService.getEntriesStatus(homeworkId, entryId, repeatId, user, relatives));
+			}));
+		});
+	}
+
+	private void renderEntryStatuses(HttpServerRequest request, Future<List<EntryStatus>> statuses) {
+		statuses.onSuccess(entries -> {
+			final List<JsonObject> jsons = entries.stream().map(JsonObject::mapFrom).collect(Collectors.toList());
+			renderJson(request, new JsonArray(jsons));
+		}).onFailure(error -> {
+			renderError(request, new JsonObject().put("error", error.getMessage()));
 		});
 	}
 	/**
@@ -664,6 +690,7 @@ public class HomeworksController extends MongoDbControllerHelper {
 				forbidden(request);
 				return;
 			}
+
 			RequestUtils.bodyToJson(request, pathPrefix + "entryStatus", data -> {
 				if(data==null){
 					badRequest(request);

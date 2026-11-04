@@ -4,6 +4,7 @@ import { Button, EmptyScreen, useDate } from '@edifice.io/react';
 import { Editor } from '@edifice.io/react/editor';
 import type { Day, Entry, EntryStatus, WeekdayName } from '~/models';
 import type { WeekDate } from '~/hooks';
+import { getLatestEntryStatusMap } from '~/utils/entryStatuses';
 import weekEmptyImg from '~/assets/img/5illus-fil-nouveautes.svg';
 
 interface WeekViewProps {
@@ -60,7 +61,7 @@ export const WeekView = ({
   const { formatDate } = useDate();
 
   const statusMap = useMemo(
-    () => new Map(entryStatuses.map((s) => [s.entryId, s.finished])),
+    () => getLatestEntryStatusMap(entryStatuses),
     [entryStatuses],
   );
 
@@ -114,9 +115,6 @@ export const WeekView = ({
               {dateLabel}
             </Button>
             {groups.map((group) => {
-              const allDone = group.entries.every(
-                (e) => statusMap.get(e._id) ?? false,
-              );
               return (
                 <div
                   key={group.title + group.entries[0]._id}
@@ -129,16 +127,33 @@ export const WeekView = ({
                         {group.title}
                       </span>
                     </div>
-                    {canToggleStatus && (
-                      <span
-                        className={
-                          allDone ? 'hw-status-done' : 'hw-status-todo'
-                        }
-                        data-testid={`homeworks-status-${group.entries[0]._id}`}
-                      >
-                        {allDone ? t('homeworks.done') : t('homeworks.todo')}
-                      </span>
-                    )}
+                    {canToggleStatus &&
+                      group.entries.map((entry) => {
+                        const status = statusMap.get(entry._id);
+                        const statusLabel = status?.finished
+                          ? t('homeworks.done')
+                          : t('homeworks.todo');
+                        return (
+                          <span
+                            key={entry._id}
+                            className={`${status?.finished ? 'hw-status-done' : 'hw-status-todo'} d-block text-break`}
+                            data-testid={`homeworks-status-${entry._id}`}
+                          >
+                            {status?.userName ? (
+                              <span
+                                data-testid={`homeworks-status-user-${entry._id}`}
+                              >
+                                {t('homeworks.entry.status.updatedBy', {
+                                  status: statusLabel.toLocaleLowerCase(),
+                                  userName: status.userName,
+                                })}
+                              </span>
+                            ) : (
+                              statusLabel
+                            )}
+                          </span>
+                        );
+                      })}
                   </div>
                   <div className="homework-entry-content">
                     {group.entries.map((entry) => (

@@ -94,6 +94,8 @@ export interface EntryStatus {
   userId: string;
   /** Completion flag */
   finished: boolean;
+  modified?: { $date: number } | null;
+  userName?: string | null;
 }
 
 /** View mode for the notebook */

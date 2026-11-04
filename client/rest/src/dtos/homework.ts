@@ -362,6 +362,17 @@ export class EntryStatusDto {
   @ApiProperty({ description: "Whether the student has marked the entry as done", example: true })
   @IsBoolean()
   finished: boolean;
+
+  @ApiPropertyOptional({ description: "Last status update date", type: MongoDateDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => MongoDateDto)
+  modified?: MongoDateDto | null;
+
+  @ApiPropertyOptional({ description: "Name of the user who updated this status" })
+  @IsOptional()
+  @IsString()
+  userName?: string | null;
 }
 
 /** Update entry status request */

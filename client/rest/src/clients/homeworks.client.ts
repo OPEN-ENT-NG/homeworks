@@ -239,8 +239,8 @@ export class HomeworksClient extends BaseApiClient {
     homeworkId: string,
     data: UpdateEntryStatusDto,
     options?: RequestOptions,
-  ): Promise<void> {
-    return this.put<void>(
+  ): Promise<Pick<EntryStatusDto, "modified" | "userName">> {
+    return this.put<Pick<EntryStatusDto, "modified" | "userName">>(
       `/homeworks/${homeworkId}/entry/status`,
       data,
       undefined,

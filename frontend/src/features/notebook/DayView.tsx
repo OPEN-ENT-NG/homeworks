@@ -15,6 +15,7 @@ import {
   useRecurrenceConfig,
 } from '~/hooks';
 import { isDateWithinNext48Hours } from '~/utils/recurrence';
+import { getLatestEntryStatusMap } from '~/utils/entryStatuses';
 import { DayViewModals } from './components';
 import emptyScreenImg from '~/assets/img/5illus-cahier-texte.svg';
 
@@ -93,9 +94,7 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
   ) => {
     const { t } = useTranslation('homeworks');
 
-    const statusMap = new Map(
-      entryStatuses.map((s) => [s.entryId, s.finished]),
-    );
+    const statusMap = getLatestEntryStatusMap(entryStatuses);
 
     const {
       editingId,
@@ -209,7 +208,7 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
                     repeats={repeats}
                     canEdit={canEdit && !isAnyEditing}
                     canToggleStatus={canToggleStatus}
-                    isFinished={statusMap.get(entry._id) ?? false}
+                    isFinished={statusMap.get(entry._id)?.finished ?? false}
                     isLoading={isLoading}
                     isFirst={index === 0}
                     isLast={index === entries.length - 1}
@@ -218,7 +217,7 @@ export const DayView = forwardRef<DayViewHandle, DayViewProps>(
                     onToggleStatus={() =>
                       onToggleStatus?.(
                         entry._id,
-                        !(statusMap.get(entry._id) ?? false),
+                        !(statusMap.get(entry._id)?.finished ?? false),
                       )
                     }
                     onRecurrenceOpen={() => handleRecurrenceOpen(entry)}

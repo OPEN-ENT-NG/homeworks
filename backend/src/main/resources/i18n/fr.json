@@ -76,6 +76,7 @@
   "homeworks.deconnexion.modal.title": "Saisie pour aujourd'hui ou demain",
   "homeworks.discard.modification": "Annuler",
   "homeworks.done": "Fait",
+  "homeworks.entry.status.updatedBy": "Devoir marqué [[status]] par [[userName]]",
   "homeworks.edit.properties": "Modifier les propriétés",
   "homeworks.empty.day": "Il n'y a pas d'activité aujourd'hui.",
   "homeworks.empty.mine.text": "Avec l'application Cahier de textes, plus d'excuse pour les jeunes étourdis. Notez toutes les activités, partagez-les avec les enfants, les parents et tout le monde est au courant !",
