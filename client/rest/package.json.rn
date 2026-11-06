@@ -1,13 +1,13 @@
 {
   "name": "@edifice.io/homeworks-client-rest-rn",
-  "version": "4.0.10",
+  "version": "4.0.10-dev.0",
   "description": "React Native compatible version of homeworks-client-rest",
   "author": "Edifice",
   "private": false,
   "license": "GPL-3.0",
   "main": "index.js",
   "dependencies": {
-    "@edifice.io/rest-client-base": "2.6.13",
+    "@edifice.io/rest-client-base": "develop",
     "class-transformer": "0.5.1",
     "class-validator": "0.14.2",
     "reflect-metadata": "0.2.2"
