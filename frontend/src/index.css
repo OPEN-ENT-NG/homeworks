@@ -508,6 +508,12 @@
   min-width: 0;
 }
 
+/* The design system Switch sets a regular weight on its label: keep the
+   done/todo status label bold, like the rest of the entry subject. */
+.homework-entry-subject .homework-entry-status-label {
+  font-weight: var(--font-weight-bold);
+}
+
 .hw-tooltip-wrapper {
   position: relative;
   display: inline-flex;

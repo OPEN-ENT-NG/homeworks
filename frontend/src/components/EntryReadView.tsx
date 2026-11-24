@@ -144,6 +144,7 @@ export const EntryReadView = ({
               checked={isFinished}
               onChange={onToggleStatus}
               label={isFinished ? t('homeworks.done') : t('homeworks.todo')}
+              labelClassName="homework-entry-status-label"
               data-testid={`homeworks-switch-status-${entry._id}`}
             />
           </div>
