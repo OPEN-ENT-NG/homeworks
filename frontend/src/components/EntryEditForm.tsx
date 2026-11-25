@@ -51,7 +51,10 @@ export const EntryEditForm = ({
   return (
     <>
       <div className="homework-entry-subject">
-        <FormControl id={`entry-title-${testIdSuffix}`}>
+        <FormControl
+          className="homework-entry-title-field"
+          id={`entry-title-${testIdSuffix}`}
+        >
           <Input
             type="text"
             size="md"

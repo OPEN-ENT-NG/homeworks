@@ -462,6 +462,10 @@
   padding: 0;
 }
 
+.homework-entry-title-field {
+  width: 100%;
+}
+
 .homework-entry--editing .homework-entry-editor .tiptap {
   min-height: 80px;
 }
