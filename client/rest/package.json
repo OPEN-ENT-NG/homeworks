@@ -1,6 +1,6 @@
 {
   "name": "@edifice.io/homeworks-client-rest",
-  "version": "4.0.0-develop-pedago.0",
+  "version": "4.0.13-dev.1",
   "description": "REST client for the Homeworks application",
   "author": "Edifice",
   "private": false,
@@ -40,7 +40,7 @@
     "test:watch": "vitest --watch"
   },
   "dependencies": {
-    "@edifice.io/rest-client-base": "develop-pedago",
+    "@edifice.io/rest-client-base": "develop",
     "class-transformer": "0.5.1",
     "class-validator": "0.14.2",
     "reflect-metadata": "0.2.2"
